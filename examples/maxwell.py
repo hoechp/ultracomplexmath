@@ -106,7 +106,9 @@ def render(output):
     )
     source = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
     output.write_text(
-        source.replace("__DATA__", json.dumps(data, separators=(",", ":"))), encoding="utf-8"
+        source.replace("__DATA__", json.dumps(data, separators=(",", ":"))),
+        encoding="utf-8",
+        newline="\n",
     )
 
 

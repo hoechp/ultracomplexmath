@@ -47,11 +47,13 @@ def main() -> None:
         "paths": [winding(p, m) for p, m in [(1, 0), (0, 1), (1, 1), (1, -1)]],
         "responses": [response(k / 20) for k in range(DAMPING_STEPS + 1)],
     }
-    template = Path(__file__).with_name("polar_motion.html").read_text()
+    template = Path(__file__).with_name("polar_motion.html").read_text(encoding="utf-8")
     (ROOT / "docs/gallery/polar-motion.html").write_text(
         template.replace(
             "__LAB_DATA__", json.dumps(samples, separators=(",", ":"), allow_nan=False)
-        )
+        ),
+        encoding="utf-8",
+        newline="\n",
     )
 
 

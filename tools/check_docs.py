@@ -46,7 +46,7 @@ def main():
     checked = 0
     errors = []
     for page in pages:
-        text = without_fences(page.read_text())
+        text = without_fences(page.read_text(encoding="utf-8"))
         for target in re.findall(r"!?\[[^\]\n]*\]\(([^\s)]+)\)", text):
             parts = urlsplit(target)
             if parts.scheme or parts.netloc:
@@ -56,7 +56,7 @@ def main():
             if not dest.exists():
                 errors.append(f"{page.relative_to(ROOT)}: missing {target}")
             elif parts.fragment and dest.suffix == ".md":
-                if unquote(parts.fragment) not in anchors(dest.read_text()):
+                if unquote(parts.fragment) not in anchors(dest.read_text(encoding="utf-8")):
                     errors.append(f"{page.relative_to(ROOT)}: missing anchor {target}")
     if errors:
         raise SystemExit("\n".join(errors))
@@ -65,7 +65,10 @@ def main():
     for name in GUIDES:
         namespace = {"__name__": "__documentation_example__"}
         for number, source in enumerate(
-            re.findall(r"^```python\n(.*?)^```", (ROOT / name).read_text(), re.M | re.S), 1
+            re.findall(
+                r"^```python\n(.*?)^```", (ROOT / name).read_text(encoding="utf-8"), re.M | re.S
+            ),
+            1,
         ):
             exec(compile(source, f"{name}:example-{number}", "exec"), namespace)
             snippets += 1

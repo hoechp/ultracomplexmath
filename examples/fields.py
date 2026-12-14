@@ -288,7 +288,9 @@ def main():
     if args.animate:
         animate_waves(args.output, 41 if args.quick else 65, frames)
     (args.output / "ultrafield-report.json").write_text(
-        json.dumps(report(size, surface_shape, frames), indent=2) + "\n"
+        json.dumps(report(size, surface_shape, frames), indent=2) + "\n",
+        encoding="utf-8",
+        newline="\n",
     )
 
 

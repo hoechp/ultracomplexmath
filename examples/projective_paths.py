@@ -54,9 +54,9 @@ def main():
         "pole": sample_path(pole_point, [k / 20 for k in range(-60, 61)]),
         "glass": sample_path(glass_point, [k / 40 for k in range(141)]),
     }
-    source = Path(__file__).with_suffix(".html").read_text()
+    source = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
     page = source.replace("__PATHS__", json.dumps(samples, allow_nan=False, separators=(",", ":")))
-    (ROOT / "docs/gallery/projective-paths.html").write_text(page)
+    (ROOT / "docs/gallery/projective-paths.html").write_text(page, encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

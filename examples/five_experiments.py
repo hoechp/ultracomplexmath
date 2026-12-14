@@ -157,7 +157,7 @@ def samples():
 def render(output):
     template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
     data = json.dumps(samples(), separators=(",", ":"), allow_nan=False)
-    output.write_text(template.replace("__DATA__", data), encoding="utf-8")
+    output.write_text(template.replace("__DATA__", data), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

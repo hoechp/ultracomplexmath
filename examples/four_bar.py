@@ -90,9 +90,9 @@ def samples(steps=16):
 
 
 def render(output):
-    template = Path(__file__).with_suffix(".html").read_text()
+    template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
     data = json.dumps(samples(), separators=(",", ":"))
-    output.write_text(template.replace("__SAMPLES__", data))
+    output.write_text(template.replace("__SAMPLES__", data), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

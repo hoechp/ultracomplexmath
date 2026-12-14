@@ -65,10 +65,14 @@ def presets() -> list[dict[str, object]]:
 
 
 def main() -> None:
-    template = Path(__file__).with_suffix(".html").read_text()
+    template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
     data = {"clearance": CLEARANCE, "presets": presets()}
     (ROOT / "docs/gallery/field-loops.html").write_text(
-        template.replace("__FIELD_DATA__", json.dumps(data, allow_nan=False, separators=(",", ":")))
+        template.replace(
+            "__FIELD_DATA__", json.dumps(data, allow_nan=False, separators=(",", ":"))
+        ),
+        encoding="utf-8",
+        newline="\n",
     )
 
 

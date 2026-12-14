@@ -637,9 +637,9 @@ def render_lab(output):
         "omega": OMEGA,
         "samples": [np.round(coupled_samples(times, float(k)), 8).tolist() for k in couplings],
     }
-    template = Path(__file__).with_name("gallery_lab.html").read_text()
+    template = Path(__file__).with_name("gallery_lab.html").read_text(encoding="utf-8")
     html = template.replace("/*__ULTRA_DATA__*/", json.dumps(data, separators=(",", ":")))
-    (output / "lab.html").write_text(html)
+    (output / "lab.html").write_text(html, encoding="utf-8", newline="\n")
     print("Rendered standalone lab.html", flush=True)
 
 
@@ -709,7 +709,9 @@ def main():
         if args.only in ("all", name):
             function()
     if args.only == "all":
-        (args.output / "verification.json").write_text(json.dumps(report, indent=2) + "\n")
+        (args.output / "verification.json").write_text(
+            json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n"
+        )
     print(json.dumps(report, indent=2), flush=True)
 
 

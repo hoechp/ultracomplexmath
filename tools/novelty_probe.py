@@ -454,7 +454,9 @@ def main():
     data = report(arguments.full)
     if arguments.output:
         arguments.output.parent.mkdir(parents=True, exist_ok=True)
-        arguments.output.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n")
+        arguments.output.write_text(
+            json.dumps(data, indent=2, allow_nan=False) + "\n", encoding="utf-8", newline="\n"
+        )
     print(
         json.dumps(
             {key: data[key] for key in ("full", "rank", "higher_power_rank", "critical_jet")},

@@ -604,12 +604,12 @@ def render_lab(output, optics, circuit, damping, formulas):
         },
         "formulas": {key: formulas[key] for key in ("steps", "fd", "ultra_errors")},
     }
-    template = (ROOT / "examples/impact_lab.html").read_text()
+    template = (ROOT / "examples/impact_lab.html").read_text(encoding="utf-8")
     html = template.replace(
         "__IMPACT_DATA__",
         json.dumps(serializable(payload, rounded=True), separators=(",", ":"), allow_nan=False),
     )
-    (output / "impact-lab.html").write_text(html)
+    (output / "impact-lab.html").write_text(html, encoding="utf-8", newline="\n")
     print(f"Rendered {output / 'impact-lab.html'}", flush=True)
 
 
@@ -663,7 +663,9 @@ def main():
         )
     name = f"impact-{args.only}-report.json" if args.only else "impact-report.json"
     (args.output / "assets" / name).write_text(
-        json.dumps(serializable(report), indent=2, allow_nan=False) + "\n"
+        json.dumps(serializable(report), indent=2, allow_nan=False) + "\n",
+        encoding="utf-8",
+        newline="\n",
     )
     print(f"Report: {args.output / 'assets' / name}", flush=True)
 
