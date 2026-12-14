@@ -5,6 +5,9 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import shutil
+import sys
+import tempfile
 from collections.abc import Iterator
 
 from .core import Ultra
@@ -31,17 +34,27 @@ def _print_roots(roots: UltraRoots | ExactSquareRoots, as_json: bool) -> None:
         }
         if isinstance(roots, ExactSquareRoots):
             metadata["coefficient_domain"] = "Q"
-        # Stream the finite list of representatives even for parametrized families.
-        print(json.dumps(metadata)[:-1] + ', "representatives": [', end="")
-        representatives: Iterator[ExactUltra | Ultra] = roots.representatives()
-        for i, root in enumerate(representatives):
-            coefficients = (
-                [[str(c.numerator), str(c.denominator)] for c in root]
-                if isinstance(root, ExactUltra)
-                else root.coefficients
-            )
-            print((", " if i else "") + json.dumps(coefficients, allow_nan=False), end="")
-        print("]}")
+        # Do not expose a JSON prefix if a later sheet or an exact
+        # coefficient cannot be represented. Spill large lists to disk.
+        with tempfile.SpooledTemporaryFile(
+            max_size=1 << 20, mode="w+t", encoding="utf-8", newline="\n"
+        ) as stream:
+            print(json.dumps(metadata)[:-1] + ', "representatives": [', end="", file=stream)
+            representatives: Iterator[ExactUltra | Ultra] = roots.representatives()
+            for i, root in enumerate(representatives):
+                coefficients = (
+                    [[str(c.numerator), str(c.denominator)] for c in root]
+                    if isinstance(root, ExactUltra)
+                    else root.coefficients
+                )
+                print(
+                    (", " if i else "") + json.dumps(coefficients, allow_nan=False),
+                    end="",
+                    file=stream,
+                )
+            print("]}", file=stream)
+            stream.seek(0)
+            shutil.copyfileobj(stream, sys.stdout)
     else:
         print("Roots:", "infinitely many" if free else count)
         if free:

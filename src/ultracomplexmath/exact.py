@@ -407,7 +407,8 @@ class ExactUltra:
         if (
             not isinstance(data, dict)
             or data.get("algebra") != "Q[i,j,eps]"
-            or data.get("version") != 1
+            or type(data.get("version")) is not int
+            or data["version"] != 1
         ):
             raise ValueError("Unsupported exact algebra serialization")
         coefficients = data.get("coefficients")

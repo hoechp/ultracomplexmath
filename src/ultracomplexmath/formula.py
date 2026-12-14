@@ -5,6 +5,8 @@ from __future__ import annotations
 import ast
 import math
 import operator
+import re
+import unicodedata
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import ClassVar
@@ -15,6 +17,31 @@ from .numbers import Binary, Complex, Dual, Hypercomplex
 
 class ExpressionError(ValueError):
     """Invalid syntax, unsupported operation, missing name or dependency cycle."""
+
+
+def _unambiguous(source: str) -> None:
+    if re.search(r"[²³]\s*[²³]", source):
+        raise ExpressionError(
+            "Use parentheses or an explicit exponent instead of consecutive superscripts"
+        )
+
+
+def _round_real(x: Ultra, operation: str) -> Ultra:
+    if any(x.coefficients[1:]):
+        raise ExpressionError(f"{operation} requires a real value. Use re(x) to select the scalar.")
+    if operation == "ceil":
+        return Ultra(math.ceil(x.real))
+    if operation == "floor":
+        return Ultra(math.floor(x.real))
+    # Compare the exact binary fractional part, including just below -1/2.
+    numerator, denominator = x.real.as_integer_ratio()
+    lower, rest = divmod(numerator, denominator)
+    return Ultra(lower + int(2 * rest >= denominator))
+
+
+def _limit_exponent(value: Ultra) -> None:
+    if abs(value) > 10000:
+        raise ExpressionError("Expression exponent exceeds magnitude limit 10000")
 
 
 _CONSTANTS = {"pi": Ultra(math.pi), "e": Ultra(math.e), "i": I, "j": J, "eps": EPS}
@@ -65,9 +92,9 @@ _FUNCTIONS.update(
         "eulerangle": lambda x: Ultra(_pair(x).euler_angle),
         "det": lambda x: Ultra(_pair(x).determinant),
         "normalized": lambda x: x / abs(x),
-        "round": lambda x: Ultra(math.floor(x.real + 0.5)),
-        "floor": lambda x: Ultra(math.floor(x.real)),
-        "ceil": lambda x: Ultra(math.ceil(x.real)),
+        "round": lambda x: _round_real(x, "round"),
+        "floor": lambda x: _round_real(x, "floor"),
+        "ceil": lambda x: _round_real(x, "ceil"),
         "dot": _dot,
         "project": _project,
         "reject": lambda a, b: a - _project(a, b),
@@ -99,6 +126,16 @@ _ALIASES = str.maketrans(
 )
 
 
+def _constant_key(name: str) -> str:
+    return unicodedata.normalize("NFKC", name.translate(_ALIASES))
+
+
+def _check_names(variables: Mapping[str, object]) -> None:
+    for name in variables:
+        if _constant_key(name) in _CONSTANTS:
+            raise ExpressionError(f"Cannot override constant: {name}")
+
+
 @dataclass(frozen=True, slots=True)
 class Formula:
     """Explicit operators, names and whitelisted calls; no Python eval/exec.
@@ -119,6 +156,7 @@ class Formula:
             raise TypeError("Expression must be a string")
         if len(self.source) > self.max_length:
             raise ExpressionError("Expression is too long")
+        _unambiguous(self.source)
         try:
             tree = ast.parse(self.source.translate(_ALIASES).strip(), mode="eval").body
         except (SyntaxError, RecursionError) as error:
@@ -169,8 +207,7 @@ class Formula:
 
     def evaluate(self, variables: Mapping[str, Scalar] | None = None) -> Ultra:
         supplied = dict(variables or {})
-        if reserved := _CONSTANTS.keys() & supplied.keys():
-            raise ExpressionError(f"Cannot override constants: {', '.join(sorted(reserved))}")
+        _check_names(supplied)
         if missing := self.variables - supplied.keys():
             raise ExpressionError(f"Missing variables: {', '.join(sorted(missing))}")
         values = _CONSTANTS | {name: Ultra.coerce(supplied[name]) for name in self.variables}
@@ -186,8 +223,8 @@ class Formula:
                 return -value if isinstance(node.op, ast.USub) else value
             if isinstance(node, ast.BinOp):
                 left, right = visit(node.left), visit(node.right)
-                if isinstance(node.op, ast.Pow) and abs(right) > 10000:
-                    raise ExpressionError("Expression exponent exceeds magnitude limit 10000")
+                if isinstance(node.op, ast.Pow):
+                    _limit_exponent(right)
                 return Ultra.coerce(_BINARY[type(node.op)](left, right))
             if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
                 return Ultra.coerce(_FUNCTIONS[node.func.id](*(visit(arg) for arg in node.args)))
