@@ -30,7 +30,7 @@ from ultracomplexmath import (
     ModeOperator,
     ProjectivePoint,
     Ultra,
-    solve,
+    solve_channels,
 )
 
 PLUS, MINUS = (ONE + J) / 2, (ONE - J) / 2
@@ -137,7 +137,12 @@ def circuit_system(omega, rs, rp, rct, cf, cdl, imaginary, zero, one):
 
 
 def impedance(frequency_hz, circuit=DEFAULT_CIRCUIT):
-    """Z, dZ/dlog(Rp), dZ/dlog(Rct) in one solve; both bodies coincide."""
+    """Packed response. Prefer impedance_channels for very unequal sensitivities."""
+    return Ultra.from_channels(*impedance_channels(frequency_hz, circuit))
+
+
+def impedance_channels(frequency_hz, circuit=DEFAULT_CIRCUIT):
+    """Z, dZ/dlog(Rp), dZ/dlog(Rct) before the loss of a small channel."""
     positive(frequency_hz=frequency_hz)
     matrix, rhs = circuit_system(
         2 * math.pi * frequency_hz,
@@ -150,7 +155,7 @@ def impedance(frequency_hz, circuit=DEFAULT_CIRCUIT):
         ZERO,
         ONE,
     )
-    return solve(matrix, rhs)[0]
+    return solve_channels(matrix, rhs)[0]
 
 
 def impedance_reference(frequency_hz, circuit=DEFAULT_CIRCUIT):
@@ -186,7 +191,7 @@ def impedance_design(frequencies, circuit, sigmas):
     values, jacobian = [], []
     for frequency, sigma in zip(frequencies, sigmas, strict=True):
         positive(sigma=sigma)
-        (z, u), (_, v) = impedance(frequency, circuit).channels()
+        (z, u), (_, v) = impedance_channels(frequency, circuit)
         values.append(z)
         jacobian.extend(((u.real / sigma, v.real / sigma), (u.imag / sigma, v.imag / sigma)))
     return np.array(values), np.array(jacobian)

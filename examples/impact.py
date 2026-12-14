@@ -42,7 +42,7 @@ from examples.impact_models import (
     exact_circuit_audit,
     exact_damping_audit,
     fit_impedance,
-    impedance,
+    impedance_channels,
     impedance_reference,
     information,
     oscillator_path,
@@ -218,7 +218,7 @@ def circuit_data():
     observations, sigmas = synthetic_spectrum(fs)
     fit = fit_impedance(fs, observations, sigmas)
     model = fit["circuit"]
-    responses = [impedance(f, model).channels() for f in fs]
+    responses = [impedance_channels(f, model) for f in fs]
     z = np.array([a[0] for a, _ in responses])
     derivatives = np.array([[a[1], b[1]] for a, b in responses])
     errors = np.array(
@@ -465,7 +465,7 @@ def render_damping(output, data):
 
 def formula_data():
     circuit, frequency = Circuit(), 8.0
-    (_, u), (_, v) = impedance(frequency, circuit).channels()
+    (_, u), (_, v) = impedance_channels(frequency, circuit)
     refs = impedance_reference(frequency, circuit)[1:]
     steps = np.logspace(-12, -1, 45)
     fd = []

@@ -59,6 +59,7 @@ from .linalg import (
     SingularSystemError,
     solution_space,
     solve,
+    solve_channels,
 )
 from .matrix import M2R, Matrix
 from .maxwell import MaxwellField, MaxwellMode, MaxwellState
@@ -143,6 +144,7 @@ __all__ = [
     "guess",
     "solution_space",
     "solve",
+    "solve_channels",
     "ExactUltra",
     "ExactSquareRoots",
     "PolynomialCauchyField",
