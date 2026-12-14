@@ -19,13 +19,13 @@ class Joint:
     axis: bool = False
 
     @property
+    def displacement_axis(self) -> g.Vector:
+        """World displacement per unit length, before the sign of length is applied."""
+        return g.to_frame(g.vector_from_angle(self.angle), self.normal, self.compare)
+
+    @property
     def endpoint(self) -> g.Vector:
-        return g.add(
-            self.position,
-            g.scale(
-                g.to_frame(g.vector_from_angle(self.angle), self.normal, self.compare), self.length
-            ),
-        )
+        return g.add(self.position, g.scale(self.displacement_axis, self.length))
 
     def shift(self, displacement: g.Vector) -> None:
         self.position = g.add(self.position, displacement)
@@ -87,10 +87,15 @@ class Mechanism:
             adjusted.position = g.to_frame(adjusted.position, p.normal, p.compare)
             axis, radians = p.normal, p.angle.real
             if not p.axis:
-                direction = g.sub(p.endpoint, p.position)
-                if g.length(direction) == 0:
+                # Zero leaves the frame fixed. A negative length reverses
+                # the axis. Recovering it from translated endpoints can
+                # erase the direction of a short but nonzero link.
+                if p.length == 0:
                     radians = 0.0
                 else:
+                    direction = g.unit(p.displacement_axis)
+                    if p.length < 0:
+                        direction = g.scale(direction, -1.0)
                     start = g.frame(p.normal, p.compare)[0]
                     perpendicular = g.cross(start, direction)
                     radians = g.angle(start, direction)

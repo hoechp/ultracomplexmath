@@ -6,7 +6,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from .geometry import BASE, Vector, rotate, scale, unit
+from ._vectors import BASE, Vector, rotate, scale, unit
 from .numbers import Binary, Complex, Dual, Hypercomplex
 
 

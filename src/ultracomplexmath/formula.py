@@ -50,7 +50,7 @@ def _dot(a: Ultra, b: Ultra) -> Ultra:
 
 
 def _project(a: Ultra, b: Ultra) -> Ultra:
-    from .geometry import project
+    from ._vectors import project
 
     return Ultra.from_coefficients(project(a.coefficients, b.coefficients))
 

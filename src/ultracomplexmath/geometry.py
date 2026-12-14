@@ -6,81 +6,59 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from ._vectors import (
+    BASE as BASE,
+)
+from ._vectors import (
+    ZERO3 as ZERO3,
+)
+from ._vectors import (
+    Frame as Frame,
+)
+from ._vectors import (
+    Vector as Vector,
+)
+from ._vectors import (
+    add as add,
+)
+from ._vectors import (
+    angle as angle,
+)
+from ._vectors import (
+    cross as cross,
+)
+from ._vectors import (
+    dot as dot,
+)
+from ._vectors import (
+    isclose as isclose,
+)
+from ._vectors import (
+    length as length,
+)
+from ._vectors import (
+    project as project,
+)
+from ._vectors import (
+    reject as reject,
+)
+from ._vectors import (
+    rotate as rotate,
+)
+from ._vectors import (
+    scale as scale,
+)
+from ._vectors import (
+    sub as sub,
+)
+from ._vectors import (
+    unit as unit,
+)
+from ._vectors import (
+    vector as vector,
+)
 from .core import DomainError
 from .numbers import Binary, Dual, Hypercomplex
-
-type Vector = tuple[float, ...]
-type Frame = tuple[Vector, Vector, Vector]
-BASE: Frame = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
-ZERO3: Vector = (0.0, 0.0, 0.0)
-
-
-def vector(values: Sequence[float]) -> Vector:
-    result = tuple(map(float, values))
-    if not result or not all(map(math.isfinite, result)):
-        raise ValueError("A vector must have finite coordinates and positive dimension")
-    return result
-
-
-def add(a: Sequence[float], b: Sequence[float]) -> Vector:
-    return tuple(x + y for x, y in zip(a, b, strict=True))
-
-
-def sub(a: Sequence[float], b: Sequence[float]) -> Vector:
-    return tuple(x - y for x, y in zip(a, b, strict=True))
-
-
-def scale(a: Sequence[float], factor: float) -> Vector:
-    return tuple(x * factor for x in a)
-
-
-def dot(a: Sequence[float], b: Sequence[float] | None = None) -> float:
-    return math.fsum(x * y for x, y in zip(a, a if b is None else b, strict=True))
-
-
-def length(a: Sequence[float]) -> float:
-    return math.hypot(*a)
-
-
-def unit(a: Sequence[float]) -> Vector:
-    values = vector(a)
-    magnitude = max(map(abs, values))
-    if magnitude == 0:
-        raise DomainError("A zero vector has no direction")
-    scaled = tuple(x / magnitude for x in values)
-    norm = math.hypot(*scaled)
-    return tuple(x / norm for x in scaled)
-
-
-def cross(a: Sequence[float], b: Sequence[float]) -> Vector:
-    x, y, z = a
-    u, v, w = b
-    return y * w - z * v, z * u - x * w, x * v - y * u
-
-
-def isclose(a: Sequence[float], b: Sequence[float], *, tolerance: float = 1e-10) -> bool:
-    return len(a) == len(b) and all(abs(x - y) <= tolerance for x, y in zip(a, b, strict=True))
-
-
-def project(a: Sequence[float], direction: Sequence[float]) -> Vector:
-    axis = unit(direction)
-    return scale(axis, dot(a, axis))
-
-
-def reject(a: Sequence[float], direction: Sequence[float]) -> Vector:
-    return sub(a, project(a, direction))
-
-
-def angle(a: Sequence[float], b: Sequence[float]) -> float:
-    u, v = unit(a), unit(b)
-    # The half-angle formula retains small angles and is stable near pi.
-    return 2 * math.atan2(length(sub(u, v)), length(add(u, v)))
-
-
-def rotate(value: Sequence[float], axis: Sequence[float], radians: float) -> Vector:
-    n = unit(axis)
-    c, s = math.cos(radians), math.sin(radians)
-    return add(add(scale(value, c), scale(cross(n, value), s)), scale(n, dot(n, value) * (1 - c)))
 
 
 def frame(normal: Sequence[float], compare: Sequence[float]) -> Frame:
@@ -170,25 +148,37 @@ class Line:
     def at(self, parameter: float) -> Vector:
         return add(self.point, scale(self.direction, parameter))
 
-    def closest_points(self, other: Line) -> tuple[Vector, Vector]:
+    def closest_points(
+        self, other: Line, *, angular_tolerance: float = 1e-12
+    ) -> tuple[Vector, Vector]:
+        """Closest pair. Parallelism uses the sine of the angle between unit axes."""
+        if not math.isfinite(angular_tolerance) or not 0 <= angular_tolerance < 1:
+            raise ValueError("Angular tolerance must belong to [0, 1)")
         v, w = self.direction, other.direction
-        offset = sub(self.point, other.point)
-        b, d, e = dot(v, w), dot(v, offset), dot(w, offset)
-        denominator = dot(cross(v, w))
-        if denominator <= 1e-24:
-            return self.point, other.at(e)
-        t, u = (b * e - d) / denominator, (e - b * d) / denominator
+        offset = sub(other.point, self.point)
+        normal = cross(v, w)
+        sine = length(normal)
+        if sine <= angular_tolerance:
+            return self.point, other.at(-dot(w, offset))
+        axis = unit(normal)
+        t = dot(cross(offset, w), axis) / sine
+        u = dot(cross(offset, v), axis) / sine
         return self.at(t), other.at(u)
 
     def connecting_normal(self, other: Line) -> Vector:
         first, second = self.closest_points(other)
         return sub(second, first)
 
-    def intersection(self, other: Line, *, tolerance: float = 1e-10) -> Vector:
-        first, second = self.closest_points(other)
+    def intersection(
+        self, other: Line, *, tolerance: float = 1e-10, angular_tolerance: float = 1e-12
+    ) -> Vector:
+        """Unique intersection with separate distance and parallelism tolerances."""
+        if tolerance < 0 or not math.isfinite(tolerance):
+            raise ValueError("Distance tolerance must be nonnegative and finite")
+        first, second = self.closest_points(other, angular_tolerance=angular_tolerance)
         if length(sub(first, second)) > tolerance:
             raise DomainError("Lines do not intersect")
-        if length(cross(self.direction, other.direction)) <= tolerance:
+        if length(cross(self.direction, other.direction)) <= angular_tolerance:
             raise DomainError("Coincident lines have no unique intersection")
         return scale(add(first, second), 0.5)
 

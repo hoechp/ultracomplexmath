@@ -396,7 +396,7 @@ class Hypercomplex:
         return self.real * other.real + self.imag * other.imag
 
     def normalized(self) -> Self:
-        from .geometry import unit
+        from ._vectors import unit
 
         x, y = unit((self.real, self.imag))
         return type(self)(x, y)
@@ -415,7 +415,7 @@ class Hypercomplex:
         return self.dot(other) > 0
 
     def part_in_direction(self, other: Hypercomplex) -> Self:
-        from .geometry import project
+        from ._vectors import project
 
         x, y = project((self.real, self.imag), (other.real, other.imag))
         return type(self)(x, y)
