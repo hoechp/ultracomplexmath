@@ -12,7 +12,9 @@ from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from typing import Literal, overload
 
-from ._projective import close_pairs
+from . import _mode_flow
+from ._dyadic import vanishing
+from ._projective import as_exact, close_pairs, homogeneous, unit_determinant
 from .core import NonFiniteError, NonInvertibleError, Ultra
 from .exact import ExactChannel, ExactComplex, ExactUltra
 
@@ -80,39 +82,41 @@ class ModeOperator[N: (Ultra, ExactUltra)]:
         increment = self.scaled(step)
         return (identity + increment) @ (identity - increment).inverse()
 
-    def flow(self: ModeOperator[Ultra], time: float = 1.0) -> ModeOperator[Ultra]:
-        """exp(time*A) for a constant complex-dual two-mode generator.
-
-        Scale the time step before evaluating the entire centered series, then
-        square the full map. The epsilon part differentiates every operation,
-        including at a repeated eigenvalue.
-        """
+    def _time(self: ModeOperator[Ultra], time: float) -> None:
         if type(self.alpha) is not Ultra:
             raise TypeError("Continuous flows require numerical Ultra coefficients")
         if isinstance(time, bool) or not isinstance(time, (int, float)) or not math.isfinite(time):
             raise ValueError("time must be a finite real number")
-        identity = ModeOperator(Ultra(1), Ultra())
-        if time == 0:
-            return identity
-        size = max(abs(x) for v in (self.alpha, self.beta) for x in v.coefficients[:4])
-        # A channel matrix entry combines at most four real body coefficients.
-        squarings = max(0, math.frexp(size)[1] + math.frexp(abs(time))[1] + 3) if size else 0
-        step = self.scaled(Ultra(math.ldexp(time, -squarings)))
-        (a, b), (c, d) = step.matrix()
-        mu, offset = (a + d) * 0.5, (a - d) * 0.5
-        delta = offset * offset + b * c
-        centered = step - identity.scaled(mu)
-        # Horner forms for cosh(sqrt(delta)) and sinh(sqrt(delta))/sqrt(delta).
-        # With the scaled body |delta| <= 1, the omitted body term is <= 1/34!;
-        # the differentiated tail is bounded by its differentiated scalar series.
-        even = odd = Ultra(1)
-        for k in range(16, 0, -1):
-            even = 1 + delta * (even / ((2 * k) * (2 * k - 1)))
-            odd = 1 + delta * (odd / ((2 * k) * (2 * k + 1)))
-        result = (identity.scaled(even) + centered.scaled(odd)).scaled(mu.exp())
-        for _ in range(squarings):
-            result = result @ result
-        return result
+
+    def flow_matrix(self: ModeOperator[Ultra], time: float = 1.0) -> _mode_flow.Matrix:
+        """Return exp(t A) in separate matrix entries even for unequal decay rates."""
+        self._time(time)
+        return _mode_flow.exponential(self.matrix(), time)
+
+    def flow(self: ModeOperator[Ultra], time: float = 1.0) -> ModeOperator[Ultra]:
+        """Pack exp(t A) as a mode operator, checking component loss.
+
+        Uncoupled modes reduce their scalar phases directly. A centered
+        skew-Hermitian part has a closed trigonometric formula. Other
+        generators use scaling and squaring of a centered entire series.
+        Use flow_matrix for outputs that cannot be packed accurately.
+        """
+        self._time(time)
+        if not self.beta:
+            result = ModeOperator((self.alpha * time).exp(), Ultra())
+            if self.alpha != self.alpha.conjugate("j"):
+                result._check_matrix(self.flow_matrix(time))
+            return result
+        (a, b), (c, d) = self.flow_matrix(time)
+        return ModeOperator.from_matrix(a, b, c, d)
+
+    def _check_matrix(self: ModeOperator[Ultra], requested: _mode_flow.Matrix) -> None:
+        for original, recovered in zip(requested, self.matrix(), strict=True):
+            for before, after in zip(original, recovered, strict=True):
+                if not after.isclose(before, rel_tol=1e-10, abs_tol=0.0):
+                    raise NonFiniteError(
+                        "Packed mode operator loses a matrix component. Keep separate entries or use flow_matrix()."
+                    )
 
     def determinant(self) -> N:
         """The 2x2 determinant, embedded without a j component."""
@@ -142,11 +146,27 @@ class ModeOperator[N: (Ultra, ExactUltra)]:
         _same_domain(a, b, c, d)
         if any(v.conjugate("j") != v for v in (a, b, c, d)):
             raise ValueError("Matrix entries must not contain j, ij, eps*j or eps*ij")
+        if isinstance(a, Ultra):
+            packed = ModeOperator(
+                Ultra.from_channels(a.channels()[0], d.channels()[0]),
+                Ultra.from_channels(b.channels()[0], c.channels()[0]),
+            )
+            packed._check_matrix(((a, b), (c, d)))
+            return packed
         one, j = type(a)(1), type(a).unit(1)
         plus, minus = (one + j) / 2, (one - j) / 2
         return cls(a * plus + d * minus, b * plus + c * minus)
 
     def matrix(self) -> tuple[tuple[N, N], tuple[N, N]]:
+        if isinstance(self.alpha, Ultra):
+
+            def central(channel: tuple[complex, complex]) -> Ultra:
+                z, w = channel
+                return Ultra(z.real, i=z.imag, eps=w.real, eps_i=w.imag)
+
+            a, d = map(central, self.alpha.channels())
+            b, c = map(central, self.beta.channels())
+            return ((a, b), (c, d))
         j = type(self.alpha).unit(1)
         a0 = (self.alpha + self.alpha.conjugate("j")) / 2
         a1 = j * (self.alpha - self.alpha.conjugate("j")) / 2
@@ -158,6 +178,8 @@ class ModeOperator[N: (Ultra, ExactUltra)]:
 def _vanishing_bodies(value: Ultra | ExactUltra) -> tuple[bool, bool]:
     # Check each channel for an exact zero without evaluating a potentially
     # overflowing sum or involving its tangent.
+    if isinstance(value, Ultra):
+        return vanishing(*value.coefficients[:4])
     return (
         (value.real, value.i) == (-value.j, -value.ij),
         (value.real, value.i) == (value.j, value.ij),
@@ -302,26 +324,55 @@ class Mobius[N: (Ultra, ExactUltra)]:
 
     def __post_init__(self) -> None:
         _same_domain(self.a, self.b, self.c, self.d)
-        if not self.determinant().is_invertible:
+        if isinstance(self.a, Ultra):
+            unit = unit_determinant(self.a, self.b, self.c, self.d)
+        else:
+            unit = self.determinant().is_invertible
+        if not unit:
             raise NonInvertibleError("A projective automorphism needs a unit determinant")
 
     def determinant(self) -> N:
+        """Determinant of the stored representative. Its magnitude can underflow."""
+        if isinstance(self.a, Ultra):
+            a, b, c, d = as_exact(self.a, self.b, self.c, self.d)
+            try:
+                return (a * d - b * c).approximate()
+            except OverflowError as error:
+                raise NonFiniteError("Determinant exceeds binary64") from error
         return self.a * self.d - self.b * self.c
 
     def apply(self, value: N) -> N:
         _same_domain(self.a, value)
+        if isinstance(self.a, Ultra):
+            a, b, c, d, x = as_exact(self.a, self.b, self.c, self.d, value)
+            try:
+                return ((a * x + b) / (c * x + d)).approximate()
+            except OverflowError as error:
+                raise NonFiniteError("Affine image exceeds binary64") from error
         return (self.a * value + self.b) / (self.c * value + self.d)
 
     __call__ = apply
 
     def apply_projective(self, point: ProjectivePoint[N]) -> ProjectivePoint[N]:
         _same_domain(self.a, point.x)
+        if isinstance(self.a, Ultra):
+            a, b, c, d, x, y = as_exact(self.a, self.b, self.c, self.d, point.x, point.y)
+            u, v = homogeneous(a * x + b * y, c * x + d * y)
+            return ProjectivePoint(u, v)
         return ProjectivePoint(
             self.a * point.x + self.b * point.y, self.c * point.x + self.d * point.y
         )
 
     def __matmul__(self, other: Mobius[N]) -> Mobius[N]:
         _same_domain(self.a, other.a)
+        if isinstance(self.a, Ultra):
+            a, b, c, d, x, y, u, v = as_exact(
+                self.a, self.b, self.c, self.d, other.a, other.b, other.c, other.d
+            )
+            aa, bb, cc, dd = homogeneous(a * x + b * u, a * y + b * v, c * x + d * u, c * y + d * v)
+            if not unit_determinant(aa, bb, cc, dd):
+                raise NonFiniteError("Composed map loses rank when rounded to binary64")
+            return Mobius(aa, bb, cc, dd)
         return Mobius(
             self.a * other.a + self.b * other.c,
             self.a * other.b + self.b * other.d,

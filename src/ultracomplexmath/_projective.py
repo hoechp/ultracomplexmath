@@ -3,7 +3,8 @@
 import math
 from fractions import Fraction
 
-from .core import Ultra
+from ._dyadic import integers
+from .core import NonFiniteError, Ultra
 from .exact import ExactChannel, ExactComplex, ExactUltra
 
 # A rank-one Hermitian projector has trace one. Store P00 and P01.
@@ -49,3 +50,32 @@ def close_pairs(x: Ultra, y: Ultra, u: Ultra, v: Ultra, rel_tol: float, abs_tol:
         if _distance_sq(dp, dq) > max(abs2, rel2 * max(_norm_sq(dp), _norm_sq(dq))):
             return False
     return True
+
+
+def unit_determinant(a: Ultra, b: Ultra, c: Ultra, d: Ultra) -> bool:
+    """Test both body determinants without forming floating-point products."""
+    values, _ = integers(k for entry in (a, b, c, d) for k in entry.coefficients[:4])
+    for sign in (1, -1):
+        x, y, u, v, p, q, w, z = (values[i] + sign * values[i + 1] for i in range(0, 16, 2))
+        if x * w - y * z == u * p - v * q and x * z + y * w == u * q + v * p:
+            return False
+    return True
+
+
+def homogeneous(*values: ExactUltra) -> tuple[Ultra, ...]:
+    """Round a projective result, changing its common scale only if necessary."""
+    largest = max(abs(x) for value in values for x in value)
+    if not largest:
+        raise NonFiniteError("Projective result has no representable coordinate")
+    exponent = largest.numerator.bit_length() - largest.denominator.bit_length()
+    if exponent >= 1023 or exponent < -1022:
+        scale = Fraction(2) ** (-exponent)
+        values = tuple(x * scale for x in values)
+    try:
+        return tuple(v.approximate() for v in values)
+    except OverflowError as error:
+        raise NonFiniteError("Homogeneous coordinates exceed binary64") from error
+
+
+def as_exact(*values: Ultra) -> tuple[ExactUltra, ...]:
+    return tuple(map(ExactUltra.from_approximate, values))
