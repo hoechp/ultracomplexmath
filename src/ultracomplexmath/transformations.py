@@ -12,6 +12,7 @@ from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from typing import Literal, overload
 
+from ._projective import close_pairs
 from .core import NonFiniteError, NonInvertibleError, Ultra
 from .exact import ExactChannel, ExactComplex, ExactUltra
 
@@ -195,11 +196,18 @@ class ProjectivePoint[N: (Ultra, ExactUltra)]:
     def equivalent(
         self, other: ProjectivePoint[N], *, rel_tol: float = 1e-9, abs_tol: float = 1e-12
     ) -> bool:
+        """Compare points including their variations in both split channels.
+
+        Exact inputs require a zero cross product. Numerical inputs use
+        chordal distance <= max(abs_tol, rel_tol) for the base point.
+        For the projector tangent, rel_tol scales the larger tangent norm.
+        Both distances use the Frobenius norm divided by sqrt(2). This
+        symmetric tolerance test need not be transitive.
+        """
         _same_domain(self.x, other.x)
-        determinant = self.x * other.y - self.y * other.x
-        if isinstance(determinant, ExactUltra):
-            return not determinant
-        return (self.x * other.y).isclose(self.y * other.x, rel_tol=rel_tol, abs_tol=abs_tol)
+        if isinstance(self.x, ExactUltra):
+            return self.x * other.y == self.y * other.x
+        return close_pairs(self.x, self.y, other.x, other.y, rel_tol, abs_tol)
 
 
 type Chart = Literal["x", "y"]

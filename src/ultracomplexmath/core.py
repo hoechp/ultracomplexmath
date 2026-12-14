@@ -12,6 +12,8 @@ from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, fields
 from typing import TYPE_CHECKING, Literal
 
+from . import _elementary
+
 if TYPE_CHECKING:
     from .polar import PolarForm, UltraRoots
 
@@ -31,6 +33,7 @@ class NonFiniteError(ArithmeticError):
 type Channel = tuple[complex, complex]
 type Scalar = "Ultra | int | float | complex"
 type ComplexFunction = Callable[[complex], complex]
+type Variation = Callable[[complex, complex], complex]
 BASIS = ("1", "j", "i", "i*j", "eps", "eps*j", "eps*i", "eps*i*j")
 
 
@@ -297,8 +300,8 @@ class Ultra:
     def __pow__(self, exponent: Scalar) -> Ultra:
         # An exact Python integer must never pass through binary64: parity and
         # the exponent itself may be lost, even for bounded results such as i**n.
-        if type(exponent) is int:
-            return self._integer_power(exponent)
+        if isinstance(exponent, int) and not isinstance(exponent, bool):
+            return self._integer_power(int(exponent))
         power = self.coerce(exponent)
         if not any(power.coefficients[1:]) and power.real.is_integer():
             return self._integer_power(int(power.real))
@@ -394,13 +397,15 @@ class Ultra:
             result.append((complex(math.atan2(z.imag, z.real)), _finite(complex((w / z).imag))))
         return Ultra.from_channels(result[0], result[1])
 
-    def _lift(self, name: str, function: ComplexFunction, derivative: ComplexFunction) -> Ultra:
+    def _lift(self, name: str, function: ComplexFunction, variation: Variation) -> Ultra:
         result = []
         for label, (z, w) in zip(("+", "-"), self.channels(), strict=True):
             try:
                 body = _finite(function(z))
                 # sqrt(0) and asin(1) exist when no tangent is requested.
-                tangent = _finite(w * derivative(z)) if w != 0 else 0j
+                tangent = _finite(variation(z, w)) if w else 0j
+            except OverflowError as error:
+                raise NonFiniteError(f"{name} overflow in {label} channel") from error
             except (ValueError, ZeroDivisionError) as error:
                 raise DomainError(
                     f"{name} undefined in {label} channel at {z}, tangent {w}"
@@ -437,7 +442,7 @@ class Ultra:
         """Channelwise logarithm; independent integer branches for + and - channels."""
         if len(branches) != 2 or any(type(k) is not int for k in branches):
             raise ValueError("branches must contain two integers")
-        result = self._lift("log", cmath.log, lambda z: 1 / z)
+        result = self._lift("log", cmath.log, lambda z, w: _elementary.quotient(w, z))
         if branches != (0, 0):
             result += Ultra.from_channels(
                 (2j * math.pi * branches[0], 0j), (2j * math.pi * branches[1], 0j)
@@ -448,7 +453,9 @@ class Ultra:
 
     def sqrt(self) -> Ultra:
         """Principal channel roots; reject nonzero nilpotent tangents at zero."""
-        return self._lift("sqrt", cmath.sqrt, lambda z: 0.5 / cmath.sqrt(z))
+        return self._lift(
+            "sqrt", cmath.sqrt, lambda z, w: _elementary.quotient(w, 2 * cmath.sqrt(z))
+        )
 
     def polar(self, *, previous: PolarForm | None = None) -> PolarForm:
         """Decompose a unit; optionally continue both phases from the previous sample."""
@@ -469,8 +476,8 @@ class Ultra:
         a, b = complex(self.real, self.i), complex(self.j, self.ij)
         if max(abs(b.real), abs(b.imag)) > 0.5 or abs(a.imag) > 700:
             if cosine:
-                return self._lift("cos", cmath.cos, lambda z: -cmath.sin(z))
-            return self._lift("sin", cmath.sin, cmath.cos)
+                return self._lift("cos", cmath.cos, lambda z, w: -w * cmath.sin(z))
+            return self._lift("sin", cmath.sin, lambda z, w: w * cmath.cos(z))
         sa, ca, sb, cb = cmath.sin(a), cmath.cos(a), cmath.sin(b), cmath.cos(b)
         s, sj = sa * cb, ca * sb
         c, cj = ca * cb, -sa * sb
@@ -487,16 +494,18 @@ class Ultra:
         return self._trig(True)
 
     def tan(self) -> Ultra:
-        return self._lift("tan", cmath.tan, lambda z: 1 + cmath.tan(z) ** 2)
+        return self._lift(
+            "tan", cmath.tan, lambda z, w: _elementary.tanh_seed(complex(-z.imag, z.real), w)
+        )
 
     def sinh(self) -> Ultra:
-        return self._lift("sinh", cmath.sinh, cmath.cosh)
+        return self._lift("sinh", cmath.sinh, lambda z, w: w * cmath.cosh(z))
 
     def cosh(self) -> Ultra:
-        return self._lift("cosh", cmath.cosh, cmath.sinh)
+        return self._lift("cosh", cmath.cosh, lambda z, w: w * cmath.sinh(z))
 
     def tanh(self) -> Ultra:
-        return self._lift("tanh", cmath.tanh, lambda z: 1 - cmath.tanh(z) ** 2)
+        return self._lift("tanh", cmath.tanh, _elementary.tanh_seed)
 
     def sec(self) -> Ultra:
         return self.cos().inverse()
@@ -517,28 +526,26 @@ class Ultra:
         return self.cosh() / self.sinh()
 
     def asin(self) -> Ultra:
-        return self._lift("asin", cmath.asin, lambda z: 1 / (cmath.sqrt(1 - z) * cmath.sqrt(1 + z)))
+        """Principal arcsine, with the local inverse tangent on the selected sheet."""
+        return self._lift("asin", cmath.asin, _elementary.asin_seed)
 
     def acos(self) -> Ultra:
-        return self._lift(
-            "acos", cmath.acos, lambda z: -1 / (cmath.sqrt(1 - z) * cmath.sqrt(1 + z))
-        )
+        """Principal arccosine. A nonzero seed at either endpoint is singular."""
+        return self._lift("acos", cmath.acos, lambda z, w: -_elementary.asin_seed(z, w))
 
     def atan(self) -> Ultra:
-        return self._lift("atan", cmath.atan, lambda z: 1 / (1 + z * z))
+        return self._lift("atan", cmath.atan, _elementary.atan_seed)
 
     def asinh(self) -> Ultra:
-        return self._lift(
-            "asinh", cmath.asinh, lambda z: 1 / (cmath.sqrt(1 - 1j * z) * cmath.sqrt(1 + 1j * z))
-        )
+        """Principal inverse hyperbolic sine, retaining the chosen cut side."""
+        return self._lift("asinh", cmath.asinh, _elementary.asinh_seed)
 
     def acosh(self) -> Ultra:
-        return self._lift(
-            "acosh", cmath.acosh, lambda z: 1 / (cmath.sqrt(z - 1) * cmath.sqrt(z + 1))
-        )
+        """Principal inverse hyperbolic cosine and its local inverse tangent."""
+        return self._lift("acosh", cmath.acosh, _elementary.acosh_seed)
 
     def atanh(self) -> Ultra:
-        return self._lift("atanh", cmath.atanh, lambda z: 1 / (1 - z * z))
+        return self._lift("atanh", cmath.atanh, _elementary.atanh_seed)
 
     def asec(self) -> Ultra:
         return self.inverse().acos()
