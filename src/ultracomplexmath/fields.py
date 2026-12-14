@@ -17,9 +17,9 @@ from types import MappingProxyType
 from typing import Any
 
 from .core import BASIS, Scalar, Ultra
-from .formula import Formula
+from .formula import Formula, _constant_key
 
-_RESERVED = frozenset(("i", "j", "eps", "pi", "e", "coefficient"))
+_RESERVED = frozenset(("i", "j", "eps", "pi", "e", "coefficient", "self"))
 type FieldRule = Callable[[SpaceTimePoint], Scalar]
 
 
@@ -39,6 +39,7 @@ def _name(name: str) -> None:
         or name.startswith("_")
         or keyword.iskeyword(name)
         or name in _RESERVED
+        or _constant_key(name) != name
     ):
         raise ValueError(f"Invalid or reserved coordinate/parameter name: {name!r}")
 
@@ -46,6 +47,28 @@ def _name(name: str) -> None:
 def _weighted_sum(terms: Sequence[tuple[float, Ultra]]) -> Ultra:
     """Accumulate each coefficient separately, including very small tangents."""
     return Ultra(*(math.fsum(w * v.coefficients[k] for w, v in terms) for k in range(8)))
+
+
+def _stencil(
+    coordinates: tuple[float, ...], center: float, h: float, order: int
+) -> tuple[float, ...]:
+    """Derivatives of the Lagrange basis at the center on the realized grid.
+
+    The central coefficient is implicit. Each noncentral sample will be
+    replaced by its difference from the center. Work in units of h to
+    prevent overflow in products of mesh spacings.
+    """
+    offsets = tuple((x - center) / h for x in coordinates)
+    if len(set((*offsets, 0.0))) != 5 or not all(map(math.isfinite, offsets)):
+        raise ValueError("Derivative step is not resolved at this coordinate")
+    weights = []
+    for x in offsets:
+        others = [y for y in offsets if y != x]
+        slope = math.prod(y / (y - x) for y in others) / x
+        if order == 2:
+            slope *= -2 * math.fsum(1 / y for y in others)
+        weights.append(slope)
+    return tuple(weights)
 
 
 @dataclass(frozen=True, slots=True)
@@ -294,10 +317,11 @@ class UltraField:
         return self.map(Ultra.exp)
 
     def partial(self, axis: str, *, order: int = 1, step: float = 1e-3) -> UltraField:
-        """Analytic first partial if supplied, otherwise a fourth-order stencil.
+        """Use an analytic first partial if supplied or five realized abscissae.
 
-        Stencils require values at x +/- h and x +/- 2h. No boundary extension
-        or error estimate is assumed. A smaller step is not always more accurate.
+        The stencil is fourth order on a symmetric uniform grid. Recompute
+        weights for unequal floating-point spacings and reject coincident
+        samples. There is no boundary extension or error estimate.
         """
         if axis not in self.space.coordinate_names:
             raise ValueError(f"Unknown coordinate: {axis}")
@@ -309,24 +333,17 @@ class UltraField:
             raise ValueError("Derivative step must have a finite positive stencil scale")
         if order == 1 and axis in self.partials:
             return UltraField(self.partials[axis], self.space, f"d{self.name}/d{axis}")
-        offsets = (-2, -1, 1, 2) if order == 1 else (-2, -1, 0, 1, 2)
-        weights = (1, -8, 8, -1) if order == 1 else (-1, 16, -30, 16, -1)
 
         def derivative(p: SpaceTimePoint) -> Ultra:
-            coordinates = tuple(p[axis] + k * h for k in offsets)
-            if len(set(coordinates + (p[axis],))) != 5:
-                raise ValueError("Derivative step is not resolved at this coordinate")
-            values = [self(p.replace(**{axis: x})) for x in coordinates]
-            # Subtract the central value before summing to reduce cancellation
-            # of constant terms. Never divide through Ultra's channel conversion.
-            center = self(p)
+            origin = p[axis]
+            coordinates = tuple(origin + k * h for k in (-2, -1, 1, 2))
+            weights = _stencil(coordinates, origin, h, order)
+            center = self(p).coefficients
+            values = [self(p.replace(**{axis: x})).coefficients for x in coordinates]
             return Ultra(
                 *(
-                    math.fsum(
-                        w * (v.coefficients[k] - center.coefficients[k])
-                        for w, v in zip(weights, values, strict=True)
-                    )
-                    / scale
+                    math.fsum(w * (v[k] - center[k]) for w, v in zip(weights, values, strict=True))
+                    / (h if order == 1 else h * h)
                     for k in range(8)
                 )
             )
@@ -362,8 +379,7 @@ class UltraField:
     ) -> Iterator[LocatedUltra]:
         """Stream a Cartesian product in supplied axis order, last axis fastest."""
         names, coordinates, constants = _sampling(self.space, axes, fixed or {})
-        for values in product(*coordinates):
-            point = self.space.from_coordinates(constants | dict(zip(names, values, strict=True)))
+        for point in _points(self.space, names, coordinates, constants):
             yield LocatedUltra(self(point), point)
 
     def sample(
@@ -373,14 +389,27 @@ class UltraField:
         fixed: Mapping[str, float] | None = None,
         max_points: int = 1_000_000,
     ) -> FieldGrid:
-        names, coordinates, constants = _sampling(self.space, axes, fixed or {})
         if type(max_points) is not int or max_points < 1:
             raise ValueError("max_points must be a positive integer")
+        if math.prod(len(v) for v in axes.values()) > max_points:
+            raise ValueError("Sampling exceeds max_points. Use fewer points or iter_samples")
+        names, coordinates, constants = _sampling(self.space, axes, fixed or {})
         if math.prod(map(len, coordinates)) > max_points:
-            raise ValueError("Sampling exceeds max_points; use fewer points or iter_samples")
-        copied = dict(zip(names, coordinates, strict=True))
-        values = tuple(sample.value for sample in self.iter_samples(copied, fixed=constants))
-        return FieldGrid(self.space, tuple(copied.items()), constants, values)
+            raise ValueError("Sampling exceeds max_points")
+        values = tuple(self(p) for p in _points(self.space, names, coordinates, constants))
+        return FieldGrid._sampled(
+            self.space, tuple(zip(names, coordinates, strict=True)), constants, values
+        )
+
+
+def _points(
+    space: CoordinateSpace,
+    names: tuple[str, ...],
+    coordinates: tuple[tuple[float, ...], ...],
+    constants: dict[str, float],
+) -> Iterator[SpaceTimePoint]:
+    for values in product(*coordinates):
+        yield space.from_coordinates(constants | dict(zip(names, values, strict=True)))
 
 
 def _sampling(
@@ -463,6 +492,22 @@ class FieldGrid:
     axes: tuple[tuple[str, tuple[float, ...]], ...]
     fixed: Mapping[str, float]
     values: tuple[Ultra, ...]
+
+    @classmethod
+    def _sampled(
+        cls,
+        space: CoordinateSpace,
+        axes: tuple[tuple[str, tuple[float, ...]], ...],
+        fixed: dict[str, float],
+        values: tuple[Ultra, ...],
+    ) -> FieldGrid:
+        # Only called with the private snapshot from _sampling and UltraField.__call__.
+        grid = object.__new__(cls)
+        object.__setattr__(grid, "space", space)
+        object.__setattr__(grid, "axes", axes)
+        object.__setattr__(grid, "fixed", MappingProxyType(fixed))
+        object.__setattr__(grid, "values", values)
+        return grid
 
     def __post_init__(self) -> None:
         if len(dict(self.axes)) != len(self.axes):

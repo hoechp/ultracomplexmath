@@ -1,6 +1,6 @@
 """A normalized electromagnetic Hopfion in the ij plane, with optional dual coordinates."""
 
-from .core import I, J, Scalar, Ultra
+from .core import I, J, NonFiniteError, Scalar, Ultra
 from .exact import QI, QJ, ExactScalar, ExactUltra
 from .maxwell import MaxwellState
 
@@ -30,6 +30,16 @@ def exact_hopfion(
 
 def hopfion(x: Scalar, y: Scalar, z: Scalar, *, time: Scalar = 0) -> MaxwellState:
     """The same finite-energy null solution in numerical normalized units."""
-    return MaxwellState(
-        _field(Ultra.coerce(x), Ultra.coerce(y), Ultra.coerce(z), Ultra.coerce(time), I * J)
-    )
+    args = tuple(Ultra.coerce(v) for v in (x, y, z, time))
+    # Large coordinates can overflow the cubed denominator, or cancel
+    # almost completely near the light cone. The exact polynomial form
+    # also keeps a large seed until after division.
+    if max(abs(c) for v in args for c in v) > 2.0**24:
+        qx, qy, qz, qt = map(ExactUltra.from_approximate, args)
+        a, b, c = exact_hopfion(qx, qy, qz, time=qt)
+        try:
+            return MaxwellState((a.approximate(), b.approximate(), c.approximate()))
+        except OverflowError as error:
+            raise NonFiniteError("Hopfion component exceeds binary64") from error
+    px, py, pz, pt = args
+    return MaxwellState(_field(px, py, pz, pt, I * J))
