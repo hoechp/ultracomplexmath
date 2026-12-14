@@ -1,0 +1,88 @@
+<header class="intro">
+  <p class="eyebrow">01 &nbsp; / &nbsp; Field loops &nbsp; · &nbsp; i² = −1 &nbsp; j² = 1 &nbsp; ε² = 0</p>
+  <h1>Which focus comes back?</h1>
+  <p>An electric vector traces an ellipse. Mark one focus. Follow it around a loop in space, then return to the same field. <strong>Is your mark on the same side?</strong></p>
+  <div class="guide-links">
+    <a href="#experiment">Try a loop</a><a href="#inside">See all eight coefficients</a>
+    <a href="#draw">Draw your own</a><a href="#wave">Move the field</a><a href="#origins">Compare the cosines</a>
+  </div>
+</header>
+<section id="experiment" aria-label="Guided focus experiment">
+  <div class="path-strip" id="loop-picker" role="group" aria-label="Choose what the path surrounds">
+    <span>Loop around</span>
+    <button data-path="right" aria-pressed="true">+1 only</button>
+    <button data-path="left" aria-pressed="false">−1 only</button>
+    <button data-path="both" aria-pressed="false">Both</button>
+    <button data-path="neither" aria-pressed="false">Neither</button>
+  </div>
+  <div class="observatory">
+    <div class="instruments">
+      <figure>
+        <figcaption><span>01</span> Where you walk <small>ζ plane</small></figcaption>
+        <svg id="walk" viewBox="0 0 400 266" role="img" aria-label="Path around the marked zeros of the two channels"></svg>
+      </figure>
+      <figure>
+        <figcaption><span>02</span> What you track <small>electric ellipse</small></figcaption>
+        <svg id="optic" viewBox="0 0 400 266" role="img" aria-label="Polarization ellipse and its two foci"></svg>
+      </figure>
+      <div class="readings">
+        <p>Marked position</p><output id="share">20%</output>
+        <p class="sub">From the right edge of the circle, in diameters.</p>
+        <hr>
+        <div><span>∂P / ∂p</span><strong id="rate"></strong></div>
+        <div><span>Root return</span><strong id="return"></strong></div>
+        <div><span>Steps</span><strong id="count"></strong></div>
+      </div>
+    </div>
+    <div class="transport">
+      <button id="run" type="button">Play loop</button>
+      <button id="rewind" type="button" aria-label="Return to the first sample">Reset</button>
+      <input id="scrub" aria-label="Step along the loop" type="range" min="0" max="240" value="0" />
+      <button id="finish" type="button">Go to end</button>
+    </div>
+  </div>
+  <div class="prediction">
+    <div role="group" aria-label="Predict the final position">
+      <strong>Predict the end</strong>
+      <button data-guess="same" aria-pressed="false">Same focus</button>
+      <button data-guess="swap" aria-pressed="false">Other focus</button>
+    </div>
+    <p id="verdict" role="status">Choose a prediction, then play. You can also move the slider with the arrow keys.</p>
+  </div>
+  <details id="sampling">
+    <summary>Try to fool the observer</summary>
+    <p>At each observation, put the mark on whichever focus lies closer to the last mark. Compare this with the continued algebraic root. Try <strong>+1 only</strong>, select two steps and go to the end.</p>
+    <div class="experiment-controls">
+      <label>Steps per loop
+        <select id="density"><option value="240">240 · resolved</option><option value="24">24</option><option value="8">8</option><option value="4">4</option><option value="2">2 · sparse</option></select>
+      </label>
+      <label>Readout
+        <select id="method"><option value="time">Two times, ¼ period apart</option><option value="analyzers">Three linear projections</option></select>
+      </label>
+    </div>
+    <p id="observed"></p><p id="sparse"></p>
+    <p class="fine">Gold follows the selected focus. A dashed red ring appears at the reference focus if the two choices disagree. A single ellipse contains no label. The sampling guarantee applies to the 240-step presets at p = 0.</p>
+  </details>
+</section>
+<section class="chapter" id="inside">
+  <p class="eyebrow">02 &nbsp; / &nbsp; Inside one number</p>
+  <h2>One square, four possible returns</h2>
+  <p>Write <i>X = ζ − j + (p + ε)D</i>, with <i>D = −0.21 + 1.2i</i>. At p = 0, the two body channels are ζ − 1 and ζ + 1. Start with one square root in each. Every full turn around its zero reverses that root.</p>
+  <div class="channel-pair">
+    <div><strong>r₊ &nbsp;·&nbsp; plus channel</strong><output id="plus-root"></output></div>
+    <div><strong>r₋ &nbsp;·&nbsp; minus channel</strong><output id="minus-root"></output></div>
+  </div>
+  <div class="formula-band">
+    <div><i>W</i> = <i>A</i> + j<i>B</i> + ε<i>D</i> / (2(<i>A</i> + j<i>B</i>))</div>
+    <small>W² = X &nbsp;·&nbsp; <span id="residual"></span></small>
+  </div>
+  <div id="basis-grid" aria-label="Eight coefficients of the continued root"></div>
+  <p><i>A</i> and <i>B</i> are the half-sum and half-difference of the two roots. The marked focus is <i>q = r₊ · conjugate(r₋)</i>. Reversing both signs changes W and leaves q unchanged.</p>
+  <div class="card">
+    <label for="shift">Translate the input by pD &nbsp; <output id="amount"></output></label>
+    <div class="inline"><input id="shift" type="range" min="-16" max="16" value="0"><button id="unshift">Set p = 0</button></div>
+    <p id="effect"></p>
+    <p class="fine">The ε coefficients differentiate the root with respect to the real perturbation p. Moving along the path is a separate operation. The percentage is a coordinate of the chosen focus, not a transfer of energy.</p>
+  </div>
+  <p class="links"><a href="#experiment">Back to the loop ↑</a> &nbsp; <a href="../focus.md">Derivation and exact Python check</a> &nbsp; <a href="maxwell.html">Seven waves and Maxwell’s equations</a></p>
+</section>

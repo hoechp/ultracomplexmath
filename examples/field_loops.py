@@ -8,6 +8,7 @@ import math
 from dataclasses import dataclass
 from pathlib import Path
 
+from examples.loop_model import experiment_data
 from ultracomplexmath import ONE, CoordinateSpace, DomainError, J, Ultra, UltraField
 
 FIELD = UltraField.from_formula("x+i*y-j", space=CoordinateSpace.cartesian(2, time_axis=None))
@@ -64,16 +65,32 @@ def presets() -> list[dict[str, object]]:
     return samples
 
 
-def main() -> None:
+def render(output: Path) -> None:
     template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
     data = {"clearance": CLEARANCE, "presets": presets()}
-    (ROOT / "docs/gallery/field-loops.html").write_text(
+    for marker, name in (
+        ("INTRO", "focus.html"),
+        ("END", "extension.html"),
+        ("STYLE", "focus.css"),
+        ("SCRIPT", "focus.js"),
+    ):
+        template = template.replace(
+            f"__GUIDE_{marker}__", (ROOT / "examples/guide" / name).read_text(encoding="utf-8")
+        )
+    template = template.replace(
+        "__GUIDE_DATA__", json.dumps(experiment_data(), allow_nan=False, separators=(",", ":"))
+    )
+    output.write_text(
         template.replace(
             "__FIELD_DATA__", json.dumps(data, allow_nan=False, separators=(",", ":"))
         ),
         encoding="utf-8",
         newline="\n",
     )
+
+
+def main() -> None:
+    render(ROOT / "docs/gallery/field-loops.html")
 
 
 if __name__ == "__main__":

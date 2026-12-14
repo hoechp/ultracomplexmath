@@ -1,0 +1,137 @@
+/* The guided experiment has one shared transport control for all readouts. */
+:root {
+  --ink: #103433;
+  --teal: #006960;
+  --rust: #a53d16;
+  --navy: #0c3034;
+  --sky: #80e6d5;
+  --gold: #ffd483;
+  --line: #cddbd2;
+  background: #f7f8f2;
+  accent-color: var(--teal);
+}
+main, footer { width: min(100% - 2.4rem, 72rem); }
+.intro { max-width: 67rem; margin: 2rem 0 1.65rem; }
+.intro h1 { font-size: clamp(2.6rem, 6vw, 4.65rem); line-height: 1.02; letter-spacing: -.05em; }
+.intro > p:nth-of-type(2) { font-size: 1.13rem; max-width: 49rem; line-height: 1.5; }
+.eyebrow, figcaption span, .readings > p:first-child {
+  font: 700 .76rem/1.45 ui-monospace, Consolas, monospace;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+}
+.eyebrow {color: var(--teal); margin: 0 0 .45rem;}
+.guide-links,.path-strip,.transport,.prediction,.prediction > div,.inline,.experiment-controls,.formula-band {
+  display:flex;
+  align-items:center;
+  gap:.65rem;
+  flex-wrap:wrap;
+}
+.guide-links {gap: .4rem 1.25rem; font-size: .94rem;}
+.guide-links a, .links a {text-underline-offset:.2em; text-decoration-color:#98b8ad;}
+.path-strip {margin:.3rem 0 1rem;}
+.path-strip > span {font-weight:600; margin-right:.35rem;}
+.path-strip button,.prediction button {border-radius:1.6rem; padding:.45rem 1.1rem;}
+button {transition: background-color .15s, color .15s;}
+button:hover {background:#dceee5;}
+button[aria-pressed=true] {color:white; background:var(--teal); border-color:var(--teal);}
+button:focus-visible, summary:focus-visible, input:focus-visible, a:focus-visible {outline:3px solid #d87c20;outline-offset:4px;}
+.observatory {
+  background: var(--navy);
+  color:#f7fcf9;
+  border-radius:1.2rem;
+  overflow:hidden;
+  box-shadow:0 12px 30px #25444112;
+}
+.instruments {display:grid; grid-template-columns:1fr 1fr 15.5rem;}
+figure {margin:0;min-width:0;}
+.instruments figure {padding:1.25rem .25rem .4rem 1.3rem; border-right:1px solid #ffffff25;}
+.instruments figcaption {padding-right:1rem; font-weight:530;}
+.instruments figcaption small {float:right; margin-top:.15rem; color:#b5cbc7; font-weight:400;}
+.instruments figcaption span {color:var(--sky); padding-right:.3rem;}
+.instruments svg, #moving {display:block; width:100%; overflow:visible;}
+.instruments svg text, #moving text {font: 13px ui-monospace,Consolas,monospace;}
+.readings {padding: 1.4rem; background:#12393c; font-variant-numeric:tabular-nums;}
+.readings p {margin:0 0 .4rem; color:#bcddd4;}
+.readings #share {font:normal clamp(2.45rem,4.2vw,3.8rem)/1.2 Georgia,serif; color:var(--gold);letter-spacing:-.04em;}
+.readings .sub {font-size:.88rem; line-height:1.4; max-width:20rem;}
+.readings hr {border:none; border-top:1px solid #ffffff35; margin:1.05rem 0 .65rem;}
+.readings div {display:flex;justify-content:space-between;align-items:baseline;color:#c4ddd7; font-size:.94rem; padding:.17rem 0; gap:.3rem;}
+.readings strong {color:#fff;font-weight:600;}
+.transport {padding:.95rem 1.3rem; gap:.8rem; border-top:1px solid #ffffff26;}
+.transport button {border-color:#81a6a4; background:transparent; color:white; padding:.46rem .95rem;}
+.transport button:hover {background:#1b4e50;}
+.transport #run {background:var(--sky); color:var(--ink); border-color:var(--sky); font-weight:650; min-width:7.6rem;}
+input[type=range] {display:block;width:100%;min-width:0;margin:.35rem 0;cursor:pointer;height:1.7rem;}
+#scrub {accent-color:var(--gold);flex:1;margin:0 .4rem;}
+.prediction {margin:1rem 0;gap:1.2rem;}
+.prediction strong {margin-right:.15rem;}
+.prediction p {flex:1;min-width:min(100%,19rem); margin:0;line-height:1.4;}
+details {border:1px solid var(--line);border-radius:.7rem; background:#ffffff75; padding:.9rem 1.1rem;}
+summary {font-weight:650;color:var(--teal);cursor:pointer;}
+.experiment-controls label {flex:1;}
+.experiment-controls select {width:100%;}
+.fine {color:#48635e;font-size:.95rem;}
+.chapter {margin:3.2rem 0 0;padding-top:1.75rem; border-top:1px solid #9db7ab;}
+.chapter>h2 {font:normal clamp(2rem,4vw,2.9rem)/1.07 Georgia,serif; letter-spacing:-.035em;margin:.2rem 0 1rem;}
+.chapter > p:not(.eyebrow),.chapter header p {max-width:51rem;font-size:1.05rem;}
+.channel-pair {display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.channel-pair>div {padding:1rem 1.3rem;background:#ddefe8; border-left:.25rem solid #178272;}
+.channel-pair>div+div {background:#f5e8dc;border-color:#bb633f;}
+.channel-pair div output {display:block; font-variant-numeric:tabular-nums;}
+.formula-band {justify-content:space-between; padding:1rem 0;}
+.formula-band div {font:1.36rem Georgia,serif;}
+#basis-grid{display:grid; grid-template-columns:repeat(8,1fr); gap:.45rem;}
+#basis-grid div{background:white; border:1px solid var(--line);padding:.7rem;border-radius:.5rem;}
+#basis-grid div:nth-child(n+5){background:#e8f2ee;}
+#basis-grid strong {display:block;font:italic 1.25rem Georgia,serif;}
+#basis-grid span {font: .97rem ui-monospace,Consolas,monospace;}
+#shift {flex:1;}
+#moving {background:var(--navy);border-radius:.75rem;}
+#cosines {display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
+#cosines figcaption {font-weight:650;margin-bottom:.6rem;}
+#cosines canvas {aspect-ratio:1;touch-action:pan-y;}
+#cosines output {display:block;font-variant-numeric:tabular-nums; margin-top:.45rem;}
+#vertices input {width:6.5rem;font:inherit; padding:.4rem;border:1px solid #86a79b; border-radius:.4rem;}
+#vertices label {display:inline-flex;align-items:center;gap:.45rem;margin:0;}
+#vertices {margin-top:.65rem;}
+#vertices output {font-size:.9rem;}
+@media(max-width:980px) {
+  .instruments{grid-template-columns:1fr 1fr;}
+  .readings{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr 1fr; gap:.35rem 1rem;align-items:center; padding:1rem;}
+  .readings div{display:block;}
+  .readings strong{display:block;}
+  .readings hr{display:none;}
+  .readings #share{grid-column:1;grid-row:2;}
+  .readings .sub{grid-column:2/4;grid-row:1/3;}
+  #basis-grid{grid-template-columns:repeat(4,1fr);}
+}
+@media(max-width:700px) {
+  main,footer{width:calc(100% - 1.6rem);}
+  .intro{margin:1.6rem 0 1.1rem;}
+  .intro .eyebrow{letter-spacing:.025em;font-size:.66rem;}
+  .intro>p:nth-of-type(2){font-size:1rem;}
+  .path-strip{gap:.4rem;}
+  .path-strip >span{width:100%;}
+  .path-strip button,.prediction button,.transport button {padding:.45rem .6rem;font-size:.92rem;}
+  .instruments figcaption small,.instruments figcaption span{display:none;}
+  .instruments figure{padding:.75rem .45rem .45rem; text-align:center;}
+  .instruments figcaption{font-size:.84rem;padding:0;}
+  .instruments svg text{font-size:21px;}
+  #walk .minor,#optic .minor{display:none;}
+  .transport {padding:.75rem;gap:.55rem;justify-content:space-between;}
+  .transport #run{min-width:6.25rem;}
+  #scrub{flex-basis:100%;order:-1;}
+  .prediction{gap:.65rem;}
+  .prediction strong{width:100%;}
+  .readings{padding:.9rem;gap:.35rem .65rem;}
+  .readings .sub{font-size:.81rem;}
+  .readings div{font-size:.83rem;}
+  .channel-pair,.experiment-controls,#cosines{display:grid;grid-template-columns:1fr;}
+  #cosines figure{max-width:22rem;width:100%;margin:auto;}
+  #basis-grid{grid-template-columns:repeat(2,1fr);}
+  .formula-band div{font-size:1.12rem;}
+  .chapter .layout{display:grid;grid-template-columns:1fr;}
+  select {max-width:100%;min-width:0;}
+  #vertices input{width:5.25rem;}
+}
+@media(prefers-reduced-motion:reduce){button{transition:none;}}

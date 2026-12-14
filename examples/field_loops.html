@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Draw a root path · Ultracomplex Math</title>
+    <title>Which focus comes back? · Ultracomplex Math</title>
     <style>
       :root {
         color-scheme: light;
@@ -135,19 +135,21 @@
           margin-top: 1.2rem;
         }
       }
+      #draw { margin-bottom:1.75rem; }
     </style>
+    <style>__GUIDE_STYLE__</style>
   </head>
   <body>
     <main>
-      <header>
-        <a href="polar-motion.html">Polar motion lab</a>
-        <h1>Draw a root path</h1>
+      __GUIDE_INTRO__
+      <section id="draw" class="chapter">
+        <p class="eyebrow">03 &nbsp; / &nbsp; Make your own prediction</p>
+        <h2>Draw a root path</h2>
         <p>
           Follow a square root of <i>F(z) = z − j</i>. Draw a path around the
           marked points, or choose a preset. The dashed segment shows how the
           loop will close.
         </p>
-      </header>
       <div class="layout">
         <section class="card" aria-label="Path drawing">
           <canvas
@@ -156,6 +158,15 @@
           ></canvas>
           <div class="buttons" id="presets" aria-label="Example paths"></div>
           <button id="clear">Clear path</button>
+          <button id="undo">Undo last point</button>
+          <form id="vertices">
+            <div class="inline">
+              <label>x <input type="number" step="any" min="-2.4" max="2.4" id="vx" value="0" required></label>
+              <label>y <input type="number" step="any" min="-1.9" max="1.9" id="vy" value="0" required></label>
+              <button type="submit">Add vertex</button>
+            </div>
+            <output id="vertex-count" aria-live="polite"></output>
+          </form>
         </section>
         <section class="card">
           <h2>Lifted phase changes</h2>
@@ -188,6 +199,8 @@
         restore it. A path through a marked disk cannot be lifted in this
         experiment.
       </p>
+      </section>
+      __GUIDE_END__
     </main>
     <footer>
       <a href="lab.html">Geometry lab</a> ·
@@ -245,6 +258,8 @@
         return { w, h, scale };
       }
       function render() {
+        el("undo").disabled = !path.length;
+        el("vertex-count").textContent = path.length + " vertices" + (path.length ? " · last at (" + path.at(-1).map(x => x.toFixed(3)).join(", ") + ")" : "");
         const { w, h, scale } = size(),
           ratio = window.devicePixelRatio || 1;
         plane.width = Math.round(w * ratio);
@@ -345,7 +360,7 @@
           });
       }
       function reset(vertices = []) {
-        path = vertices;
+        path = vertices.slice();
         closed = false;
         el("guess").value = "";
         render();
@@ -397,6 +412,14 @@
         el("presets").append(button);
       }
       el("clear").onclick = () => reset();
+      el("undo").onclick = () => reset(path.slice(0, -1));
+      el("vertices").onsubmit = (event) => {
+        event.preventDefault();
+        path.push([el("vx").valueAsNumber, el("vy").valueAsNumber]);
+        closed = false;
+        render();
+        el("vx").focus();
+      };
       el("guess").onchange = render;
       el("close").onclick = () => {
         closed = true;
@@ -405,5 +428,7 @@
       window.addEventListener("resize", queueRender);
       render();
     </script>
+    <script id="guide-data" type="application/json">__GUIDE_DATA__</script>
+    <script>__GUIDE_SCRIPT__</script>
   </body>
 </html>

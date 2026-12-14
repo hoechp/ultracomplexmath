@@ -318,7 +318,7 @@
         const index = +el("turn").value,
           [p, m, ...v] = data.paths[el("path").selectedIndex][index];
         el("turnLabel").textContent = num(index / 96);
-        el("oneTurn").textContent = index === 192 ? "Return to start" : "Advance one turn";
+        el("oneTurn").textContent = index === 192 ? "Return to start" : index > 96 ? "Finish second turn" : "Advance one turn";
         el("theta").textContent = num((p + m) / (2 * Math.PI)) + "π";
         el("phi").textContent = num((p - m) / (2 * Math.PI)) + "π";
         el("rootValue").textContent = expression(v, ["", "j", "i", "ij"]);
