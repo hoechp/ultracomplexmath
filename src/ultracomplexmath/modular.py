@@ -5,14 +5,21 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 
+def _integer(value: int) -> None:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise TypeError("Residues and moduli must be integers, excluding bool")
+
+
 @dataclass(frozen=True)
 class Residue:
     modulus: int
     value: int
 
     def __post_init__(self) -> None:
+        _integer(self.modulus)
         if self.modulus < 1:
             raise ValueError("Modulus must be positive")
+        _integer(self.value)
         object.__setattr__(self, "value", self.value % self.modulus)
 
     def _check(self, other: Residue) -> None:
@@ -52,6 +59,7 @@ class ModularRing:
     modulus: int
 
     def __post_init__(self) -> None:
+        _integer(self.modulus)
         if self.modulus < 1:
             raise ValueError("Modulus must be positive")
 

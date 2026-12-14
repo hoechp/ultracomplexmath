@@ -8,8 +8,9 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from fractions import Fraction
 
+from . import _dyadic, _elementary
 from .core import ZERO, Channel, DomainError, Ultra
-from .exact import ExactComplex, ExactUltra
+from .exact import ExactComplex
 
 
 def _near(angle: float, reference: float) -> float:
@@ -43,10 +44,9 @@ class PolarForm:
 
     @classmethod
     def from_value(cls, value: Ultra, *, previous: PolarForm | None = None) -> PolarForm:
-        (p, _), (m, _) = value.channels()
+        (p, _), (m, _) = value.primal.channels()
         if not p or not m:
             raise DomainError("Polar coordinates require both body channels to be nonzero")
-        lp, lm = math.log(abs(p)), math.log(abs(m))
         ap, am = cmath.phase(p), cmath.phase(m)
         if previous is not None:
             ref_p, ref_m = previous.phases
@@ -57,36 +57,11 @@ class PolarForm:
             ):
                 raise DomainError("Ambiguous half turn; add an intermediate path sample")
 
-        # Recover small angle differences and relative stretches before channel
-        # rounding erases them. Angles are lifted to the requested two sheets.
-        scale = max(abs(x) for x in value.coefficients[:4])
-        a = complex(value.real, value.i) / scale
-        b = complex(value.j, value.ij) / scale
-        product = a.conjugate() * b
-        norm = abs(a) ** 2 + abs(b) ** 2
-        ratio = 2 * product.real / norm
-        rho = math.atanh(ratio) / 2 if abs(ratio) < 0.5 else (lp - lm) / 2
-        phase_product = a * a - b * b
-        phase_ratio = complex(abs(a) ** 2 - abs(b) ** 2, 2 * product.imag)
-
-        def half_angle(z: complex, target: float) -> float:
-            if abs(z) < 1e-8 * norm:
-                return target / 2
-            return _near(cmath.phase(z), target) / 2
-
-        v = ZERO
-        if value.tangent:
-            v = (
-                ExactUltra.from_approximate(value.tangent)
-                / ExactUltra.from_approximate(value.primal)
-            ).approximate()
-        return cls(
-            math.exp((lp + lm) / 2),
-            rho,
-            half_angle(phase_product, ap + am),
-            half_angle(phase_ratio, ap - am),
-            v,
+        lr, rho, theta, phi = _elementary.log_coordinates(
+            complex(value.real, value.i), complex(value.j, value.ij), p, m, ap, am
         )
+        v = value.tangent / value.primal if value.tangent else ZERO
+        return cls(math.exp(lr), rho, theta, phi, v)
 
     def reconstruct(self) -> Ultra:
         body = Ultra(math.log(self.r), self.rho, self.theta, self.phi).exp()
@@ -141,12 +116,12 @@ class UltraRoots:
     def strata(self) -> tuple[str, str]:
         """Classify each input channel under multiplication by units."""
 
-        def kind(channel: Channel) -> str:
-            z, w = channel
-            return "regular" if z else ("nilpotent" if w else "zero")
+        def kind(body_zero: bool, seed_zero: bool) -> str:
+            return "regular" if not body_zero else ("zero" if seed_zero else "nilpotent")
 
-        p, m = self.value.channels()
-        return kind(p), kind(m)
+        a, b = _dyadic.vanishing(*self.value.coefficients[:4])
+        c, d = _dyadic.vanishing(*self.value.coefficients[4:])
+        return kind(a, c), kind(b, d)
 
     @property
     def sheet_counts(self) -> tuple[int, int]:
@@ -189,6 +164,21 @@ class UltraRoots:
         counts = self.sheet_counts
         if not all(counts):
             raise DomainError("A nonzero pure nilpotent channel has no such root")
+
+        if self.degree == 2 and counts == (2, 2):
+            if (
+                type(plus) is not int
+                or type(minus) is not int
+                or plus not in (0, 1)
+                or minus not in (0, 1)
+            ):
+                raise ValueError("Sheet index is outside the channel's range")
+            if plus_tangent or minus_tangent:
+                raise ValueError("Only a zero channel admits a free tangent for degree > 1")
+            root = self.value.sqrt()
+            if plus != minus:
+                root = root * Ultra(j=1)
+            return -root if plus else root
 
         def channel_root(channel: Channel, index: int, count: int, tangent: complex) -> Channel:
             if type(index) is not int or not 0 <= index < count:

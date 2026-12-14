@@ -12,7 +12,7 @@ from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, fields
 from typing import TYPE_CHECKING, Literal
 
-from . import _elementary
+from . import _dyadic, _elementary
 
 if TYPE_CHECKING:
     from .polar import PolarForm, UltraRoots
@@ -54,7 +54,7 @@ def _half_sum(a: float, b: float) -> float:
 
 
 def _integer_channel_quotient(
-    numerator: list[int], divisor: list[int], sign: int
+    numerator: tuple[int, ...], divisor: tuple[int, ...], sign: int
 ) -> tuple[tuple[int, int, int, int], int]:
     """Four integer numerators over one denominator for a complex-dual quotient.
 
@@ -222,15 +222,10 @@ class Ultra:
             value = self.coerce(other)
         except TypeError:
             return NotImplemented
-        # Coefficient multiplication avoids unnecessary channel cancellation.
-        terms: list[list[float]] = [[] for _ in range(8)]
-        for a, x in enumerate(self):
-            for b, y in enumerate(value):
-                common = a & b
-                if common & 4 or x == 0 or y == 0:  # eps² = 0
-                    continue
-                terms[a ^ b].append((-1 if common & 2 else 1) * x * y)
-        return Ultra(*(math.fsum(term) for term in terms))
+        try:
+            return Ultra(*_dyadic.product(self.coefficients, value.coefficients))
+        except OverflowError as error:
+            raise NonFiniteError("Product coefficient exceeds binary64") from error
 
     __rmul__ = __mul__
 
@@ -278,9 +273,7 @@ class Ultra:
 
         # All binary64 denominators are powers of two. A common scale cancels
         # from the quotient, so channel arithmetic needs only Python integers.
-        ratios = [x.as_integer_ratio() for x in (*self, *value)]
-        scale_bits = max(d.bit_length() for _, d in ratios)
-        scaled = [n << (scale_bits - d.bit_length()) for n, d in ratios]
+        scaled, _ = _dyadic.integers((*self, *value))
         numerator, divisor = scaled[:8], scaled[8:]
         plus, dp = _integer_channel_quotient(numerator, divisor, 1)
         minus, dm = _integer_channel_quotient(numerator, divisor, -1)
@@ -334,13 +327,13 @@ class Ultra:
 
     def determinant(self) -> float:
         """Determinant of the real 8×8 map y -> self*y (not Java's det())."""
-        (zp, _), (zm, _) = self.channels()
-        if zp == 0 or zm == 0:
-            return 0.0
-        result = (abs(zp) * abs(zm)) ** 4
-        if not math.isfinite(result):
-            raise NonFiniteError("Determinant overflow")
-        return result
+        (a, b, c, d), scale = _dyadic.integers(self.coefficients[:4])
+        plus = (a + b) ** 2 + (c + d) ** 2
+        minus = (a - b) ** 2 + (c - d) ** 2
+        try:
+            return (plus * minus) ** 2 / scale**8
+        except OverflowError as error:
+            raise NonFiniteError("Determinant overflow") from error
 
     @property
     def primal(self) -> Ultra:
@@ -382,7 +375,18 @@ class Ultra:
             else:
                 derivative = (z.real / radius) * w.real + (z.imag / radius) * w.imag
                 result.append((_finite(complex(radius)), _finite(complex(derivative))))
-        return Ultra.from_channels(result[0], result[1])
+        out = Ultra.from_channels(result[0], result[1])
+        if not out.real or abs(out.j) > out.real / 2:
+            return out
+        # The odd radius is Re(conj(A) B) divided by the even radius.
+        odd = _dyadic.real_dot_over(complex(self.real, self.i), complex(self.j, self.ij), out.real)
+        if not self.tangent:
+            return Ultra(out.real, odd)
+        try:
+            u, v = _dyadic.amplitude_seed(self.coefficients, out.real, odd)
+            return Ultra(out.real, odd, eps=u, eps_j=v)
+        except OverflowError as error:
+            raise NonFiniteError("Amplitude variation exceeds binary64") from error
 
     def phase(self) -> Ultra:
         """Per-mode principal phase and local unwrapped derivative Im(dz/z).
@@ -390,12 +394,7 @@ class Ultra:
         At the negative real cut the value is +pi; the tangent describes a
         continuous local lift, not the discontinuous principal-value map.
         """
-        result: list[Channel] = []
-        for z, w in self.channels():
-            if not z:
-                raise DomainError("Phase is undefined at a zero body channel")
-            result.append((complex(math.atan2(z.imag, z.real)), _finite(complex((w / z).imag))))
-        return Ultra.from_channels(result[0], result[1])
+        return self.log().imag_part()
 
     def _lift(self, name: str, function: ComplexFunction, variation: Variation) -> Ultra:
         result = []
@@ -422,6 +421,11 @@ class Ultra:
         Scaled real factors also avoid an overflowing cosh(b) when a is
         sufficiently negative that the complete result is representable.
         """
+        if abs(self.real) + abs(self.j) > 680:
+            try:
+                return Ultra(*_elementary.extreme_exp(self.coefficients))
+            except OverflowError as error:
+                raise NonFiniteError("Exponential exceeds binary64") from error
         if abs(self.j) < 0.5:
             scale = math.exp(self.real)
             even = scale * math.cosh(self.j)
@@ -442,7 +446,20 @@ class Ultra:
         """Channelwise logarithm; independent integer branches for + and - channels."""
         if len(branches) != 2 or any(type(k) is not int for k in branches):
             raise ValueError("branches must contain two integers")
-        result = self._lift("log", cmath.log, lambda z, w: _elementary.quotient(w, z))
+        (p, _), (m, _) = self.primal.channels()
+        if not p or not m:
+            raise DomainError("Logarithm undefined at a zero body channel")
+        parts = _elementary.log_coordinates(
+            complex(self.real, self.i),
+            complex(self.j, self.ij),
+            p,
+            m,
+            cmath.phase(p),
+            cmath.phase(m),
+        )
+        result = Ultra(*parts)
+        if self.tangent:
+            result = result.with_tangent(self.tangent / self.primal)
         if branches != (0, 0):
             result += Ultra.from_channels(
                 (2j * math.pi * branches[0], 0j), (2j * math.pi * branches[1], 0j)
@@ -453,9 +470,24 @@ class Ultra:
 
     def sqrt(self) -> Ultra:
         """Principal channel roots; reject nonzero nilpotent tangents at zero."""
-        return self._lift(
-            "sqrt", cmath.sqrt, lambda z, w: _elementary.quotient(w, 2 * cmath.sqrt(z))
-        )
+        if not self.is_invertible:
+            return self._lift(
+                "sqrt", cmath.sqrt, lambda z, w: _elementary.quotient(w, 2 * cmath.sqrt(z))
+            )
+        (p, _), (m, _) = self.primal.channels()
+        left, right = cmath.sqrt(p), cmath.sqrt(m)
+        u, v = (left + right) / 2, (left - right) / 2
+        # 2uv = B. On opposite sides of the cut the small component
+        # can be the even one. Recover it using the larger denominator.
+        b = complex(self.j, self.ij)
+        if abs(u) >= abs(v):
+            v = _elementary.quotient(b, 2 * u)
+        else:
+            u = _elementary.quotient(b, 2 * v)
+        result = Ultra(u.real, v.real, u.imag, v.imag)
+        if not self.tangent:
+            return result
+        return result.with_tangent(self.tangent / (2 * result))
 
     def polar(self, *, previous: PolarForm | None = None) -> PolarForm:
         """Decompose a unit; optionally continue both phases from the previous sample."""
@@ -471,10 +503,10 @@ class Ultra:
 
     def _trig(self, cosine: bool) -> Ultra:
         # sin(a+j*b) = sin(a)cos(b) + j*cos(a)sin(b), and likewise for cos.
-        # Keep the original channel path for large split angles (argument
-        # reduction) or imaginary parts close to the hyperbolic overflow range.
+        # Reduce the real arguments separately, even at very different scales.
+        # Only the hyperbolic factors can overflow.
         a, b = complex(self.real, self.i), complex(self.j, self.ij)
-        if max(abs(b.real), abs(b.imag)) > 0.5 or abs(a.imag) > 700:
+        if abs(a.imag) + abs(b.imag) > 700:
             if cosine:
                 return self._lift("cos", cmath.cos, lambda z, w: -w * cmath.sin(z))
             return self._lift("sin", cmath.sin, lambda z, w: w * cmath.cos(z))

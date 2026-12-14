@@ -5,6 +5,7 @@ multiplying by the seed afterwards can overflow even for a unit answer.
 """
 
 import cmath
+import math
 from fractions import Fraction
 
 
@@ -63,3 +64,67 @@ def tanh_seed(z: complex, w: complex) -> complex:
         return ((w * small) * 4) * small
     ch = cmath.cosh(z)
     return quotient(w, ch * ch)
+
+
+def log_coordinates(
+    a: complex, b: complex, p: complex, m: complex, ap: float, am: float
+) -> tuple[float, float, float, float]:
+    """Log moduli and phases in the coefficient basis on the selected sheets."""
+    lp, lm = cmath.log(p).real, cmath.log(m).real
+    scale = max(abs(a.real), abs(a.imag), abs(b.real), abs(b.imag))
+    x, y = a / scale, b / scale
+    dot = x.conjugate() * y
+    norm = abs(x) ** 2 + abs(y) ** 2
+    ratio = 2 * dot.real / norm
+    rho = math.atanh(ratio) / 2 if abs(ratio) < 0.5 else (lp - lm) / 2
+    radius = (lp + lm) / 2
+    if not a.imag and not b.imag and abs(b.real) < abs(a.real) / 2:
+        t = b.real / a.real
+        radius = math.log(abs(a.real)) + 0.5 * math.log1p(-t * t)
+        rho = math.atanh(t)
+
+    def half_angle(z: complex, target: float) -> float:
+        if abs(z) < 1e-8 * norm:
+            return target / 2
+        angle = cmath.phase(z)
+        return (angle + math.tau * round((target - angle) / math.tau)) / 2
+
+    product = x * x - y * y
+    relative = complex(abs(x) ** 2 - abs(y) ** 2, 2 * dot.imag)
+    return radius, rho, half_angle(product, ap + am), half_angle(relative, ap - am)
+
+
+def extreme_exp(coefficients: tuple[float, ...]) -> tuple[float, ...]:
+    """Delay binary64 rounding until both the phase and the seed are applied."""
+    from decimal import Context, Decimal, localcontext
+
+    def scaled(t: Decimal) -> Decimal:
+        if t > 712:
+            raise OverflowError("Exponential exceeds every finite coefficient pair")
+        return t.exp() if t >= -1600 else Decimal(0)
+
+    with localcontext(Context(prec=90)):
+        a, b, _, _, u, v, w, x = map(Decimal.from_float, coefficients)
+        if abs(b) < Decimal("1e-24"):
+            even = scaled(a)
+            odd = even * b
+        else:
+            p, m = scaled(a + b), scaled(a - b)
+            even, odd = (p + m) / 2, (p - m) / 2
+        i, j = coefficients[2:4]
+        c, s, d, t = map(Decimal.from_float, (math.cos(i), math.sin(i), math.cos(j), math.sin(j)))
+        re = c * even * d - s * odd * t
+        split = c * odd * d - s * even * t
+        im = s * even * d + c * odd * t
+        cross = s * odd * d + c * even * t
+        result = (
+            re,
+            split,
+            im,
+            cross,
+            re * u + split * v - im * w - cross * x,
+            re * v + split * u - im * x - cross * w,
+            re * w + split * x + im * u + cross * v,
+            re * x + split * w + im * v + cross * u,
+        )
+        return tuple(map(float, result))

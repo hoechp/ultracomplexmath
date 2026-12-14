@@ -85,7 +85,12 @@ class Hypercomplex:
 
     @property
     def euler_length(self) -> float:
-        return math.sqrt(abs(self.determinant))
+        if self.square == -1:
+            return self.length
+        x, y = sorted((abs(self.real), abs(self.imag)), reverse=True)
+        if x == y:
+            return 0.0
+        return x * (math.sqrt((x - y) / x) * math.sqrt(1 + y / x))
 
     @property
     def euler_angle(self) -> float:
@@ -489,8 +494,7 @@ class Binary(Hypercomplex):
             else Binary(0, math.copysign(1, self.imag))
         )
         a, b = self.real / scale, self.imag / scale
-        norm = math.sqrt(abs(a - b)) * math.sqrt(abs(a + b))
-        length = scale * norm
+        length = self.euler_length
         parameter = math.atanh(b / a if abs(a) > abs(b) else a / b)
         return length, direction, parameter
 
