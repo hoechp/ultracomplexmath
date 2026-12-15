@@ -40,7 +40,7 @@ This table is the status record for the nineteen original questions. A version i
 2. **Fit a second thickness.** The [optical example](../gallery/measurements.md) fits one scale and a background and checks for drift in a second scale. Explore a fourth reading, reserving one setting for testing the enlarged fit. G10 and G14 determine whether the experiment is informative.
 3. **Keep the algebra and observation distinct.** In [the channel experiment](observation.md), couple an explicit pair of amplitudes and test a change of basis before comparing projections. G05, G06 and G19 rule out reusing the same nilpotent for two independent perturbations.
 
-For the separate matrix-function investigation see [exact block ranks](higher-power-rank.md) and [the equal-size even-power family](equal-even-rank.md). Computational checks and project proofs have distinct roles. Independent specialist review and publication priority remain open.
+For the separate matrix-function investigation see [exact block ranks](higher-power-rank.md), the [proposed profile reduction](central-rank.md) and [the equal-size even-power family](equal-even-rank.md). Computational checks and project proofs have distinct roles. Independent specialist review and publication priority remain open.
 
 ## Decisions that remain explicit
 

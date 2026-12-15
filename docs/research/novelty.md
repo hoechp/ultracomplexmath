@@ -12,7 +12,9 @@ The strongest candidate is a **rank reduction for all positive powers of structu
 
 The connection is **independent nilpotent directions**. An operator's critical geometry and the coefficient epsilon variation can coexist; their mixed product must survive. This leads naturally from the eight-dimensional scalar algebra to operators, their derivatives and rank questions. Arbitrarily large Jordan blocks are not encoded inside one `Ultra`. The rank investigation is an operator-side research extension, while the critical and reciprocal experiments directly use existing algebra types.
 
-## 1. A small part of a real open problem
+## 1. From individual blocks to a rank profile
+
+The separate [central-window note](central-rank.md) proposes a way to obtain the total rank and every block loss from one middle rank. It includes a further closed subfamily, a proof for review and a finite independent monomial check. The existing per-window functions keep their original contracts.
 
 [Noferini, arXiv:2512.08399v5](https://arxiv.org/abs/2512.08399v5), Problem 4.19, requests a characterization of rank losses in structured Toeplitz blocks arising in matrix-function derivatives. We derive a complete formula **for power ℓ=1**, including rectangular blocks and all admissible sizes. The [boundary note](boundary-rank.md) also gives a first-power proof by divisibility and a second-power classification over characteristic zero.
 

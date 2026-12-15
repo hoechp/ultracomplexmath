@@ -6,7 +6,7 @@ How far can one number take us from a calculation at a point to a prediction abo
 
 The [geometry inside the full union](geometric-structure.md) follows the three commuting generators through polar coordinates, critical motion, optical cells and a tangent quadric. The [operation atlas](operations.md) organizes questions by domain. The [roadmap](roadmap.md) records the implemented subset, linked tests and remaining decision for each question.
 
-Three independent investigations concern [weighted block ranks, a critical flow and a numerical reciprocal](novelty.md). The rank notes cover [power one](first-power-rank.md), [boundary moments through power two](boundary-rank.md), [every positive power blockwise](higher-power-rank.md) and [equal sizes at even powers](equal-even-rank.md). The derivations and verification ranges are stated separately from publication priority.
+Three independent investigations concern [weighted block ranks, a critical flow and a numerical reciprocal](novelty.md). The rank notes cover [power one](first-power-rank.md), [boundary moments through power two](boundary-rank.md), [every positive power blockwise](higher-power-rank.md) and [equal sizes at even powers](equal-even-rank.md). A separate [research note for review](central-rank.md) proposes a reduction of the full profile to one window. The derivations and verification ranges are stated separately from publication priority.
 
 ## The strongest findings
 
