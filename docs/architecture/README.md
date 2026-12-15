@@ -25,4 +25,4 @@ The [import graph](imports.json) records direct module imports and deferred or t
 
 The [vector primitives](../../src/ultracomplexmath/_vectors.py) are shared by geometry, plane conversions and formulas. Their existing names in ¤geometry¤ and their ¤DomainError¤ behaviour are retained. The [architecture test](../../tests/test_architecture.py) checks for other cycles, including local imports. Run ¤python -m tools.imports¤ after changing imports. Use ¤--write¤ to inspect an intentional graph change in the diff.
 
-See the [contribution checks](../../CONTRIBUTING.md) and [documentation map](../README.md).
+See [what the shorter equation costs](costs.md), the [contribution checks](../../CONTRIBUTING.md) and [documentation map](../README.md).
