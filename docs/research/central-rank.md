@@ -36,7 +36,7 @@ $$
 Take missing coefficients to be zero. Compute just one rank over $F$,
 
 $$
-\rho=\mathrm{rank}\left(\gamma_{m-b+j-i}\right)_{0\le i<a,\ 0\le j<b}.
+\rho=\mathrm{rank}\left(\gamma_{m-b+j-i}\right)_{0\le i\lt a,\ 0\le j\lt b}.
 $$
 
 **Claim.** For $L+1\le k\le m+n-1$, the rank of the block $R_k$ and the rank of the full operator are
@@ -60,7 +60,7 @@ Write $e=a-\rho$. For these powers of $h_d$, this is always $e(e+(T\bmod 2))$. I
 
 Write $R_j$ for a graded piece of the ring when it is the source or target of a multiplication map. In expressions involving block ranks, $R_k$ denotes the matrix in the cited definition. Power zero enters only when counting Jordan blocks, where the operator is the identity.
 
-Write $N=T-2$ and let $M_s:R_s\to R_{s+L}$ multiply by $f$ for $0\le s\le N$. Put $s=k-L-1$. Order the degree-$s$ monomials by increasing exponent of $x$. Their first such exponent is $\max(0,s-n+1)$. The corresponding first exponent in degree $s+L$ is $\max(0,s+L-n+1)$. The difference is $\min(L,\max(0,k-n))$. Consequently $M_s^{\mathsf T}$ has exactly the entries of $R_k$ in Definition 4.10. The dimensions are $u(k-L)$ and $u(k)$ for $u(t)=\min(t,m,n,m+n-t)$. Their smaller value reduces to the stated capacity. At $s=\lfloor N/2\rfloor$ we have $k=L+\lfloor T/2\rfloor$. The shape is $a$ by $b$ with offset $m-b$, including the case $T\ge 2m$.
+Write $N=T-2$ and let $M_s:R_s\to R_{s+L}$ multiply by $f$ for $0\le s\le N$. Put $s=k-L-1$. Order the monomials of degree $s$ by increasing exponent of $x$. Their first such exponent is $\max(0,s-n+1)$. The corresponding first exponent in degree $s+L$ is $\max(0,s+L-n+1)$. The difference is $\min(L,\max(0,k-n))$. Consequently $M_s^{\mathsf T}$ has exactly the entries of $R_k$ in Definition 4.10. The dimensions are $u(k-L)$ and $u(k)$ for $u(t)=\min(t,m,n,m+n-t)$. Their smaller value reduces to the stated capacity. At $s=\lfloor N/2\rfloor$ we have $k=L+\lfloor T/2\rfloor$. The shape is $a$ by $b$ with offset $m-b$, including the case $T\ge 2m$.
 
 ### Symmetry
 
@@ -108,7 +108,7 @@ $$
 
 If the $b$ entries of an input vector are the coefficients of a polynomial in reverse order, the central window requires the coefficients in $[m-a,m)$ of its product with $K^\ell$ to vanish, where $K=1+\cdots+z^d$. Thus the kernel is identified with polynomials $W$ supported on $E$ that are divisible by $K^\ell$. The quotient automatically has degree below $b$.
 
-In characteristic zero the nontrivial $D$th roots of unity are simple roots of $K$. Divisibility is equivalent to $K$ dividing $(z\,d/dz)^i W$ for $0\le i<\ell$. Modulo $z^D-1$, a polynomial of degree below $D$ divisible by $K$ is a scalar multiple of $K$. The vectors of moments of orders $0,\ldots,\ell-1$ of the tail weights must therefore agree in all residue classes. Each class contributes a local kernel of dimension $(m_t-\ell)_+$ by the Vandermonde determinant. The common vector must belong to every class image.
+In characteristic zero the nontrivial roots of unity of order dividing $D$ are simple roots of $K$. Divisibility is equivalent to $K$ dividing $(z\,d/dz)^i W$ for $0\le i<\ell$. Modulo $z^D-1$, a polynomial of degree below $D$ divisible by $K$ is a scalar multiple of $K$. The vectors of moments of orders $0,\ldots,\ell-1$ of the tail weights must therefore agree in all residue classes. Each class contributes a local kernel of dimension $(m_t-\ell)_+$ by the Vandermonde determinant. The common vector must belong to every class image.
 
 Make a matrix $C$ of width $\ell$. For each class with $m_t<\ell$, include the coefficient vectors, in increasing powers of $X$, of
 
@@ -138,6 +138,7 @@ $$
 $$
 
 Consequently **there is a deficient block exactly when**
+
 $$
 2\ell+2\le T\le 2m-2.
 $$

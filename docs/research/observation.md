@@ -63,6 +63,6 @@ assert outer @ inner == inner @ outer
 assert (outer @ inner).matrix()[0][1].eps == 1
 ```
 
-Here $N$ is an operator and ε differentiates its coefficient. To model two independent variable directions without dedicating a physical operator to one of them, a separate outer tangent type would be needed. This example has no general Hessian interface. For numerical mixed steps, specify the analytic extension and report the [step-size error curve](experiments.md#mixed-higher-derivatives). Intensity, conjugation and projection of real Fourier data need their actual real-linear derivatives.
+Here $N$ is an operator and ε differentiates its coefficient. To model two independent variable directions without dedicating a physical operator to one of them, a separate outer tangent type would be needed. This example has no general Hessian interface. For numerical mixed steps, specify the analytic extension and report the [step-size error curve](experiments.md#mixed-higher-derivatives). The [tests of real-linear derivatives](../../tests/test_real_observations.py) show that conjugation and intensity preserve real combinations of directions while multiplication by i can change the derivative law. Separate cosine and sine variations probe independent quadratures of a real vacuum field.
 
 [Executable tests](../../tests/test_loop_experiment.py) · [Two independent first variations](../formula-compression.md) · [Next questions](roadmap.md)
