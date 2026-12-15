@@ -14,7 +14,7 @@ The practical settings are established. The numbers below come from specified, r
 
 ## Explore the lab
 
-[Download the standalone HTML](https://raw.githubusercontent.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/impact-lab.html) and open the saved file locally. GitHub displays HTML source rather than executing it. The four tabs offer:
+[Download the standalone HTML](https://raw.githubusercontent.com/hoechp/ultracomplexmath/acf18a75a7488e25097c81bfdcbb2d4382e55a75/docs/gallery/impact-lab.html) and open the saved file locally. GitHub displays HTML source rather than executing it. The four tabs offer:
 
 1. Thickness and angle controls, plus a first-order prediction checked against the adjacent computed thickness.
 2. A frequency cursor and a full-band/high-band information comparison.

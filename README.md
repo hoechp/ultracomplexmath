@@ -2,15 +2,15 @@
 
 **An electric vector traces an ellipse. Mark one focus. Walk around a point of circular polarization and come back to the same field. Which focus carries your mark?**
 
-[**Try the experiment in your browser**](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/field-loops.html) · [Download all eight labs · 0.7.0 ZIP](https://raw.githubusercontent.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/downloads/ultracomplexmath-labs-0.7.0.zip) · [Derive the result](docs/focus.md) · [Open all eight labs](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/index.html)
+[**Try the experiment in your browser**](https://rawcdn.githack.com/hoechp/ultracomplexmath/acf18a75a7488e25097c81bfdcbb2d4382e55a75/docs/gallery/field-loops.html) · [Download all eight labs · 0.7.1 ZIP](https://raw.githubusercontent.com/hoechp/ultracomplexmath/acf18a75a7488e25097c81bfdcbb2d4382e55a75/docs/downloads/ultracomplexmath-labs-0.7.1.zip) · [Derive the result](docs/focus.md) · [Open all eight labs](https://rawcdn.githack.com/hoechp/ultracomplexmath/acf18a75a7488e25097c81bfdcbb2d4382e55a75/docs/gallery/index.html)
 
-[![On the path around +1 the mark moves from 20% to 80% of a diameter from the right edge. The starting and ending ellipses coincide.](docs/gallery/assets/focus.svg)](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/field-loops.html)
+[![On the path around +1 the mark moves from 20% to 80% of a diameter from the right edge. The starting and ending ellipses coincide.](docs/gallery/assets/focus.svg)](https://rawcdn.githack.com/hoechp/ultracomplexmath/acf18a75a7488e25097c81bfdcbb2d4382e55a75/docs/gallery/field-loops.html)
 
 Try **Both** next. Each square root changes sign. Will the mark switch sides again? To run offline, extract the ZIP and open `index.html`. The experiments need no server or installation.
 
 ## See the union at work
 
-Philipp Kolodziej's [original experiment](docs/history.md) started with one cosine in three planes. Replace the unit in $\cos(x+uy)$ and the same series gives hyperbolic growth, bounded oscillation or an exact first variation. [Move one point through all three maps](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/field-loops.html#origins).
+Philipp Kolodziej's [original experiment](docs/history.md) started with one cosine in three planes. Replace the unit in $\cos(x+uy)$ and the same series gives hyperbolic growth, bounded oscillation or an exact first variation. [Move one point through all three maps](https://rawcdn.githack.com/hoechp/ultracomplexmath/acf18a75a7488e25097c81bfdcbb2d4382e55a75/docs/gallery/field-loops.html#origins).
 
 Now **multiply the units**. Together with 1 they give eight real directions in one commutative number.
 
@@ -62,4 +62,4 @@ The first coefficients are $1/5$ and $4/5$. The response to the same perturbatio
 
 A field assigns an eight-component value to a space-time point. Which of those components can you recover from measurements, and which depend on your choice of representation? The [research programme](docs/research/README.md) separates established results, project derivations and open questions. The [cost comparison](docs/architecture/costs.md) tests what shorter formulas cost in actual computations.
 
-[Documentation](docs/README.md) · [Changes in 0.7.0](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [History](docs/history.md) · [0BSD](LICENSE)
+[Documentation](docs/README.md) · [Changes in 0.7.1](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [History](docs/history.md) · [0BSD](LICENSE)
