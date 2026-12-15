@@ -4,6 +4,8 @@
 
 A Hopfion is a pulse of light whose electric field lines are linked in space. The laboratory draws four of those curves. In the spacetime explorer you can follow its energy, compare it with a standing wave and change the observer measuring the fields. Both experiments use the same representation.
 
+For the [marked focus experiment](focus.md), seven traveling modes give a specific polarization ellipse on the observation plane $z=0$. The field lines below belong to a different solution.
+
 ![Four linked Hopfion field lines and the electric energy, magnetic energy and flux of a standing wave](gallery/assets/maxwell.png)
 
 ## One law for six real field components
@@ -54,7 +56,7 @@ The zero mode stays constant. The implementation evaluates this solution directl
 
 ### Start with sampled electric and magnetic fields
 
-With the optional arrays extra, `periodic_maxwell_field` accepts real arrays of shape `(nx, ny, nz, 3)` sampled without the duplicate endpoint over three positive periods. It reconstructs the real modes from conjugate Fourier pairs. The resulting field can be evaluated at arbitrary coordinates and times. Matching optional `electric_tangent` and `magnetic_tangent` arrays seed a first variation.
+Install `python -m pip install -e ".[arrays]"` for the next block. With this extra, `periodic_maxwell_field` accepts real arrays of shape `(nx, ny, nz, 3)` sampled without the duplicate endpoint over three positive periods. It reconstructs the real modes from conjugate Fourier pairs. The resulting field can be evaluated at arbitrary coordinates and times. Matching optional `electric_tangent` and `magnetic_tangent` arrays seed a first variation.
 
 ```python
 # Optional: python -m pip install -e '.[arrays]'
@@ -65,11 +67,11 @@ n = 7
 x = 2 * np.pi * np.arange(n) / n
 E = np.zeros((n, 3, 3, 3))
 E[..., 1] = np.cos(x)[:, None, None]
-field = periodic_maxwell_field(E, np.zeros_like(E), (2 * pi, 2 * pi, 2 * pi))
+field = periodic_maxwell_field(E, np.zeros_like(E), (2 * np.pi,) * 3)
 assert field.at(0.3, 0.2, -1, time=0.4).electric[1].isclose(np.cos(0.3) * np.cos(0.4))
 ```
 
-The adapter drops amplitudes below the larger of the supplied absolute tolerance and a per-layer roundoff floor (32 machine epsilons times the largest absolute input). It removes divergence residuals within roundoff, and rejects resolved longitudinal content. A non-negligible mode on an even grid's Nyquist plane has ambiguous off-grid continuation. Use a finer grid to resolve it. The adapter imports a spectrum once. Dense, repeated full-grid output would require a batched inverse-FFT backend.
+`atol` applies to the reconstructed real harmonic, including the factor of two for a conjugate pair. The roundoff floor on an FFT coefficient is 32 machine epsilons times the largest input magnitude in its layer. This floor doubles along with a conjugate pair. Longitudinal content is checked before amplitude filtering against the larger of `divergence_atol` and four times the reconstructed noise floor. Increasing `atol` cannot hide a resolved violation of transversality. Components within the divergence budget are projected onto the transverse plane. A non-negligible mode on an even grid's Nyquist plane has ambiguous off-grid continuation. Use a finer grid to resolve it. The adapter imports a spectrum once. Dense, repeated full-grid output would require a batched inverse-FFT backend.
 
 ## Energy and the moving observer
 

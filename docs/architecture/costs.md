@@ -6,11 +6,11 @@ The [two-seed identity](../formula-compression.md) changes what a model author w
 
 Run from a checkout with the core installed.
 
-¤¤¤sh
+```sh
 python -m tools.benchmark --systems --iterations 20 --repeats 9
 python -m tools.benchmark --iterations 1000
 python -m tools.workloads --large
-¤¤¤
+```
 
 The first command solves a family with fixed right-hand side and two diagonal perturbations. At the origin the body is
 
@@ -18,7 +18,7 @@ $$
 A=(1+i/2)\left(I+\frac{\kappa-1}{n}\mathbf{1}\mathbf{1}^{T}\right).
 $$
 
-Its two-norm condition number is exactly $\kappa$. The [benchmark](../../tools/benchmark.py) computes $x$, $u$ and $v$ for two known diagonal matrices $B,C$. The explicit route solves $Ax=b$, $Au=-Bx$, $Av=-Cx$. The channel route places $B,C$ in the two variations and calls ¤solve_channels¤. Both reuse one factorization for three right-hand sides. The [test](../../tests/test_benchmark.py) counts calls and checks all three results against an independent inverse obtained by projecting onto the all-ones vector and its orthogonal complement. It also checks the residual of each equation.
+Its two-norm condition number is exactly $\kappa$. The [benchmark](../../tools/benchmark.py) computes $x$, $u$ and $v$ for two known diagonal matrices $B,C$. The explicit route solves $Ax=b$, $Au=-Bx$, $Av=-Cx$. The channel route places $B,C$ in the two variations and calls `solve_channels`. Both reuse one factorization for three right-hand sides. The [test](../../tests/test_benchmark.py) counts calls and checks all three results against an independent inverse obtained by projecting onto the all-ones vector and its orthogonal complement. It also checks the residual of each equation.
 
 In this local run on Windows with CPython 3.12.10, the largest absolute output error across the six cases was $5.75\times10^{-13}$ and the largest equation residual was $3.28\times10^{-12}$. Both methods achieved the same errors. The timings are microseconds per operation, with the median absolute deviation after ±.
 
@@ -35,7 +35,7 @@ The explicit derivative is especially cheap for these diagonal directions. Const
 
 ## Where the algorithm changed
 
-The [second workload](../../tools/workloads.py) compares the [earlier implementation](https://github.com/hoechp/ultracomplexmath/tree/f76a0c3af13ddbfad9881394cdeeca92431774c8) to 0.7.0. These are individual runs with ¤tracemalloc¤ active throughout, on the same interpreter. Values and both inverse identities were checked separately.
+The [second workload](../../tools/workloads.py) compares the [earlier implementation](https://github.com/hoechp/ultracomplexmath/tree/f76a0c3af13ddbfad9881394cdeeca92431774c8) to 0.7.0. These are individual runs with `tracemalloc` active throughout, on the same interpreter. Values and both inverse identities were checked separately.
 
 | Workload | Earlier seconds | 0.7.0 seconds | Earlier peak bytes | 0.7.0 peak bytes |
 | --- | ---: | ---: | ---: | ---: |

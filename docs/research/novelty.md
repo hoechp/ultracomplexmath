@@ -38,26 +38,26 @@ The large example illustrates the formula's representation advantage; that speci
 
 Let A be a constant 2×2 matrix over complex-dual coefficients, represented by `ModeOperator`. Suppose its body has a repeated eigenvalue. Center the **full** trace, including epsilon:
 
-\[
+$$
 \mu=\tfrac12\operatorname{tr}A,\qquad B=A-\mu I.
-\]
+$$
 
 Cayley–Hamilton gives B²=δI. Criticality makes the body of δ zero, so δ²=0 and B⁴=0. Consequently,
 
-\[
+$$
 \boxed{e^{tA}=e^{t\mu}
 \left(I+tB+\frac{t^2}{2}B^2+\frac{t^3}{6}B^3\right).}
-\]
+$$
 
 This is exact for the whole first variation. It is not a Taylor approximation in time. The scalar factor e^(tμ) may be transcendental; the rational implementation keeps it separate. Criticality concerns the body only: the perturbation may move the system away from criticality to first order.
 
 For the existing Cayley map, define C_h=(I+hB/2)(I−hB/2)^(−1). Nilpotence gives
 
-\[
+$$
 C_h=I+hB+\frac{h^2}{2}B^2+\frac{h^3}{4}B^3,
 \qquad
 \boxed{e^{nhB}=C_h^n-\frac{nh^3}{12}B^3.}
-\]
+$$
 
 To see the second identity, C_h=e^(hB)(I+h³B³/12). These factors commute, (B³)²=0, and e^(nhB)B³=B³. Integer powers therefore yield exactly one correction term, also for negative n.
 
@@ -89,10 +89,10 @@ The underlying mathematics follows established Fréchet/block-matrix methods, in
 
 Write x=a+jb+epsilon(c+jd), where a,b,c,d are ordinary complex numbers. If a²−b²≠0, then
 
-\[
+$$
 u=\frac{a-jb}{a^2-b^2},\qquad
 \boxed{x^{-1}=u-\varepsilon u(c+jd)u.}
-\]
+$$
 
 This familiar conjugate identity follows from j²=1 and epsilon²=0. It avoids reconstructing tiny basis components by subtracting nearly equal split-channel answers. The prototype first scales a,b and deliberately excludes ill-conditioned cancellation in a²−b².
 

@@ -27,6 +27,7 @@ with `σ = 0.85`, `k = 5.5`, `a = 3` and `c = 1`. In Python:
 ```python
 from ultracomplexmath import I, J, EPS
 
+x, speed, t = 0.25, 1.0, 0.5
 q = x - J * ((speed + EPS) * t - 3.0)
 W = (-(q * q) / 0.85**2 + I * 5.5 * q).exp()
 u = W.real
@@ -75,6 +76,7 @@ Seed the angles differently in the two channels:
 ```python
 from ultracomplexmath import I, J, EPS, ONE
 
+theta1, theta2 = 0.3, -0.2
 p_plus, p_minus = (ONE + J) / 2, (ONE - J) / 2
 a = theta1 + EPS * p_plus
 b = theta2 + EPS * p_minus

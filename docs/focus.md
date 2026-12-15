@@ -1,6 +1,6 @@
 # Can you follow one focus all the way around?
 
-[Documentation](README.md) · [Open the offline field lab](gallery/field-loops.html) · [Polar motion](polar-motion.md) · [Maxwell field](maxwell.md)
+[Documentation](README.md) · [Start the experiment](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/field-loops.html) · [Offline HTML](gallery/field-loops.html) · [Polar motion](polar-motion.md) · [Maxwell field](maxwell.md)
 
 Choose **+1 only** and make a prediction before pressing **Play loop**. The first chart shows where you walk, in the coordinates of the algebraic input. The second shows what you could infer from a synthetic electric field. All units are normalized. The code below needs only the Python core.
 

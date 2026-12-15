@@ -4,7 +4,17 @@
 
 Ultracomplex Math originated as Philipp Kolodziej's [Java project](https://github.com/hoechp/ultracomplexmath/tree/954c19190ea862ee93e5e1a18295cc15f69649dd). The Python project preserves the full commutative complex/split-complex/dual algebra, its geometric motivation and author attribution. The owner selected the [0BSD license](../LICENSE).
 
-The current documentation is organized by mathematical purpose and use case. The earlier migration records remain available in an immutable snapshot, rather than competing with current guidance:
+## One operation, three geometries, one field
+
+The [Java README](https://github.com/hoechp/ultracomplexmath/blob/954c19190ea862ee93e5e1a18295cc15f69649dd/README.md#L4-L69) begins with three pictures of a single function. Change the multiplication rule for the second coordinate and cosine paints three different planes. Then follow the exponential. The unit circle, a branch of the unit hyperbola and a straight line are the first three trajectories of the same power series.
+
+A second question follows. What can one compute when all three units commute and their products survive? The answer needs more than placing three numbers side by side. For instance, multiplying a complex phase by the split generator makes two phases run in opposite directions. A seed in the mixed direction $\varepsilon ij$ carries their relative change. You can [try one input on all three planes](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/field-loops.html#origins) or [follow all eight coefficients](focus.md).
+
+The original author also proposed assigning one such value to every point in space and time, and invited attempts to test whether that could simplify physics. Today [UltraField](fields.md) separates four independent coordinates from eight coefficients of the value. Their counts have different meanings. There is no inference of additional spatial dimensions from the coefficient count.
+
+Three ways to test the idea now are to derive a shorter [Maxwell evolution](maxwell.md), test a predicted [exchange of foci](focus.md) against an independent reconstruction, and measure the [cost of propagating two sensitivities](architecture/costs.md). The first uses a classical representation. The second asks what a local observation can recover about a path. The third exposes a practical tradeoff. Each question has a concrete calculation that can fail.
+
+## Pinned records
 
 | Historical record | Pinned source |
 | --- | --- |
