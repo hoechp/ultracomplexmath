@@ -22,6 +22,7 @@ from examples.impact_models import (
     oscillator_reference,
     synthetic_spectrum,
 )
+from examples.measurement_data import measurement_data
 from ultracomplexmath import ONE
 
 
@@ -253,6 +254,7 @@ def serializable(value, rounded=False):
 def engineering_data(optics, circuit, damping, formulas):
     stride = damping["stride"]
     payload = {
+        "measurement": measurement_data(),
         "optics": {
             key: optics[key]
             for key in (

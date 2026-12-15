@@ -8,6 +8,7 @@
 - Align formula, CLI and display behaviour. Reject implicit rounding of non-real values, guard calculator inputs and avoid partial JSON on batch failures. See the [migration guide](docs/compatibility.md) and [selected contracts](docs/contracts.md).
 - Separate the [models, independent references and renderers](docs/architecture/README.md), check the public imports, verify executable documentation and generate text artifacts with portable encoding and line endings.
 
+- Add a [two-sided optical model and a measurement plan](docs/gallery/measurements.md). Resolve the weak transmission of a long stack and test a fit with a held-out synthetic reading.
 - Add source-free Maxwell fields in 3+1 dimensions, periodic Fourier initial data, observer boosts and an exact electromagnetic Hopfion. The [linked-light lab](docs/maxwell.md) shows field-line topology alongside energy transport.
 - Add exact square-root families, polynomial Cauchy fields, reversible tangent-quadric coordinates and Jones/Stokes optics. Explore them with an audible two-path filter in the [five-experiment lab](docs/five-experiments.md).
 - Add exact circle intersections and pinned planar bar frameworks with driven velocities and second-order compatibility. The offline four-bar lab follows both finite assemblies through their toggles.

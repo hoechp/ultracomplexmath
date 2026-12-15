@@ -46,6 +46,9 @@ def compare(actual: object, expected: object, path: str) -> None:
         # The engineering lab rounds to seven significant figures. Detect changes
         # of selection and parameters separately from last-place platform noise.
         rel, floor = (1.1e-6, 2e-14) if path.startswith("impact-lab") else (1e-12, 2e-14)
+        if path.endswith(".noiseless"):
+            # Subtract two fitted responses and divide by a noise floor near 2e-4.
+            floor = 2e-11
         if ".formulas.fd[" in path:
             # Differences subtract binary64 values and divide by twice the step.
             i = int(path.split(".fd[")[1].split("]")[0])

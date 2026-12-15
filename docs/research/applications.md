@@ -55,9 +55,9 @@ A complex pair can represent forward/backward fields. Interfaces and layers mix 
 
 Epsilon carries thickness, refractive-index or frequency sensitivity through a network. Transmission-line impedance and Riccati propagation share this **mathematical pattern**, with different physical meanings and admissibility conditions.
 
-**Implemented baseline:** the [optical demo](../gallery/impact.md#1-antireflection-coatings-with-manufacturing-tolerances) composes a small lossless stack with stated field conventions, both polarizations and thickness sensitivity. It checks Fresnel recursion, R+T and its derivative, and a sampled design/tolerance problem. Optical parameter recovery, stable long-stack scattering and loss remain open; the separate impedance demo supplies an inverse-problem baseline in a different physical model.
+**Implemented baseline:** the [optical demo](../gallery/impact.md#1-antireflection-coatings-with-manufacturing-tolerances) composes a small lossless stack with stated field conventions, both polarizations and thickness sensitivity. It checks Fresnel recursion, R+T and its derivative, and a sampled design/tolerance problem. The [third-reading experiment](../gallery/measurements.md) now fits one thickness and a shared background locally. It tests a second thickness against synthetic data. A two-sided scattering model checks long lossless stacks against a 90-digit calculation. Loss, correlated errors and device validation remain open.
 
-Long stacks and evanescent fields can make transfer matrices ill-conditioned. Provide scattering composition and conversions alongside them. Loss, total internal reflection and normalization affect the relevant metric/group; SU(1,1) is not a universal label. Full 3D Maxwell simulation is outside this first project.
+Long stacks and evanescent fields can make transfer matrices ill-conditioned. Check the amplitude and its variation independently before converting between scattering and transfer coordinates. Loss, total internal reflection and normalization affect the relevant metric/group; SU(1,1) is not a universal label. Full 3D Maxwell simulation is outside this first project.
 
 ## Projective continuation: a coordinate pole can be traversable
 

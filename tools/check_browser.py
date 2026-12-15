@@ -140,6 +140,21 @@ def check_controls(page) -> None:
     print("Checked projections, exchange, seed removal and keyboard path editing.")
 
 
+def check_holdout(page) -> None:
+    for choice, drift, expected in (
+        ("1", "1", "85.94%"),
+        ("0", "1", "4.82%"),
+        ("0", "0", "4.31%"),
+        ("1", "0", "4.58%"),
+    ):
+        page.locator("#holdout-choice").select_option(choice)
+        page.locator("#holdout-drift").select_option(drift)
+        assert page.locator("#holdout-metrics strong").last.text_content() == expected
+        assert "5.37537" in page.locator("#holdout-alias").text_content()
+        assert page.locator("#holdout-bars p").count() == 2
+    print("Checked both held-out readings with and without second-layer drift")
+
+
 def main() -> None:
     from playwright.sync_api import sync_playwright
 
@@ -163,6 +178,8 @@ def main() -> None:
         page.goto((args.gallery / "field-loops.html").resolve().as_uri())
         check_focus(page)
         check_controls(page)
+        page.goto((args.gallery / "impact-lab.html").resolve().as_uri())
+        check_holdout(page)
         page.goto((args.gallery / "lab.html").resolve().as_uri())
         page.locator("#play").click()
         page.wait_for_function("document.getElementById('time').value !== '0'")

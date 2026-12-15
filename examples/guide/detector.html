@@ -1,0 +1,24 @@
+<div class="card wide" id="holdout">
+  <div class="kicker">A second experiment · synthetic readings</div>
+  <h2>Which third reading would expose an error?</h2>
+  <p>Two readings can fit the first thickness and a shared background perfectly even when the second layer is wrong. First fit 400 nm at 0° and 700 nm at 60°, both s. Keep the third reading out of the fit. Compare the familiar design wavelength with the best local score on the grid.</p>
+  <div class="controls">
+    <div class="control">
+      <label for="holdout-choice">Third reading</label>
+      <select id="holdout-choice"><option value="0">550 nm · 0° · s</option><option value="1" selected>500 nm · 60° · s</option></select>
+    </div>
+    <div class="control">
+      <label for="holdout-drift">True second thickness</label>
+      <select id="holdout-drift"><option value="1">101% of nominal</option><option value="0">100% of nominal</option></select>
+    </div>
+  </div>
+  <div aria-live="polite" aria-atomic="true">
+    <div class="metrics" id="holdout-metrics"></div>
+    <div id="holdout-bars"></div>
+    <p id="holdout-reading"></p>
+  </div>
+  <p class="note">Each bar counts 10,000 synthetic trials. Flag a reading when the absolute prediction error exceeds two local standard deviations. The true first thickness is nominal. All four readings have independent Gaussian noise with σ = 0.0002 in reflectance and the same offset of 0.001. A flag signals a mismatch. Several causes could explain it.</p>
+  <details><summary>Can two thicknesses explain the same pair?</summary>
+  <p id="holdout-alias"></p>
+  <p>The second solution lies outside the assumed ±10% manufacturing band. That prior knowledge matters. The third reading independently separates these two particular candidates.</p></details>
+</div>

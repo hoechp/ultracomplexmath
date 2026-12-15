@@ -20,7 +20,7 @@ Open an experiment from the middle column. Each HTML file contains its own data,
 | | [What disappears in a projection?](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/five-experiments.html) | [Five experiments](../five-experiments.md) · [HTML](five-experiments.html) |
 | 3 · Physics | [Where does the energy flow?](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/maxwell.html) | [Linked light](../maxwell.md) · [HTML](maxwell.html) |
 | | [Can you see a relative phase?](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/five-experiments.html#light) | [Stokes parameters](../five-experiments.md) · [HTML](five-experiments.html#light) |
-| | [Which frequency band distinguishes the parameters?](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/impact-lab.html) | [Engineering models](impact.md) · [HTML](impact-lab.html) |
+| | [Which frequency band distinguishes the parameters?](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/impact-lab.html) | [Engineering models](impact.md) · [Select a third reading](measurements.md) · [HTML](impact-lab.html) |
 
 ### Rebuild one lab or the collection
 

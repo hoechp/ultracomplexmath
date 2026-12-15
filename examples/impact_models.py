@@ -60,6 +60,8 @@ def coating_response(wavelength_nm, angle_deg=0.0, scale=1.0, layers=LAYERS, sub
 
     e^(+i omega t) convention; tangential E, H. Homogeneous coordinates are [H:E].
     The plus channel is s; the minus channel is p. Scale is dimensionless.
+    For long stacks use examples.scattering.coating_scattering. Transfer
+    entries can become ill-conditioned even with a finite reflected field.
     """
     indices, cosines = optical_media(wavelength_nm, angle_deg, layers, substrate_index, scale)
     admittances = [n * c * PLUS + n / c * MINUS for n, c in zip(indices, cosines, strict=True)]

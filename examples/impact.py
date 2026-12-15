@@ -17,7 +17,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from examples._labs import write_lab
 from examples._plotting import (
     CYAN,
     FG,
@@ -40,6 +39,7 @@ from examples.impact_data import (
     optical_data as optical_data,
     serializable as serializable,
 )
+from examples.labs import write_impact
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -343,10 +343,8 @@ def render_formulas(output, data):
 
 
 def render_lab(output, optics, circuit, damping, formulas):
-    write_lab(
+    write_impact(
         output / "impact-lab.html",
-        "impact-lab",
-        "__IMPACT_DATA__",
         engineering_data(optics, circuit, damping, formulas),
     )
     print(f"Rendered {output / 'impact-lab.html'}", flush=True)

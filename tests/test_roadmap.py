@@ -34,10 +34,12 @@ def test_roadmap_status():
         for name in entries.split(", "):
             assert name.startswith("`") and name.endswith("`"), key
             assert resolve(name.strip("`")) is not None
-        match = re.fullmatch(r"\[[^\]]+\]\((\.\./\.\./tests/test_\w+\.py)\)", evidence)
-        assert match, key
-        test = Path(page.parent, match[1])
-        tree = ast.parse(test.read_text(encoding="utf-8"))
-        assert any(
-            isinstance(n, ast.FunctionDef) and n.name.startswith("test_") for n in ast.walk(tree)
-        ), key
+        for link in re.split(r"(?<=\)) and (?=\[)", evidence):
+            match = re.fullmatch(r"\[[^\]]+\]\((\.\./\.\./tests/test_\w+\.py)\)", link)
+            assert match, key
+            test = Path(page.parent, match[1])
+            tree = ast.parse(test.read_text(encoding="utf-8"))
+            assert any(
+                isinstance(n, ast.FunctionDef) and n.name.startswith("test_")
+                for n in ast.walk(tree)
+            ), key

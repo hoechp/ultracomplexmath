@@ -11,6 +11,19 @@ from examples._labs import GUIDE, LABS, ROOT, ROUTES, embed, link, write_lab
 from ultracomplexmath import __version__
 
 
+def write_impact(output: Path, data: object) -> None:
+    write_lab(
+        output,
+        "impact-lab",
+        "__IMPACT_DATA__",
+        data,
+        parts={
+            "__HOLDOUT_PANEL__": (GUIDE / "detector.html").read_text(encoding="utf-8"),
+            "__HOLDOUT_SCRIPT__": (GUIDE / "detector.js").read_text(encoding="utf-8"),
+        },
+    )
+
+
 def render(name: str, folder: Path) -> None:
     output = folder / f"{name}.html"
     if name == "lab":
@@ -27,7 +40,7 @@ def render(name: str, folder: Path) -> None:
         )
 
         data = engineering_data(optical_data(), circuit_data(), damping_data(), formula_data())
-        write_lab(output, name, "__IMPACT_DATA__", data)
+        write_impact(output, data)
     else:
         import_module(f"examples.{LABS[name].template}").render(output)
 
