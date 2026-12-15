@@ -45,8 +45,8 @@ channel angles θ+φ and θ−φ. `.shifted(k,l)` adds 2πk and 2πl to them.
 The corresponding changes of θ and φ are π(k+l) and π(k−l).
 
 Continuation selects the nearest lifts. Sample each channel more finely than
-half a revolution per step. An antipodal step is ambiguous, and a zero body
-channel has no phase. Both raise `DomainError`. An undersampled complete turn
+half a revolution per step. Steps within four ulps of a half turn in either channel raise `DomainError`. A zero body
+channel has no phase and also raises `DomainError`. An undersampled complete turn
 can have the same sampled endpoints as a constant path. Near a zero channel
 phases are ill-conditioned. Reconstruction and noninteger powers use binary64
 transcendental functions; branch angles that differ below float resolution
@@ -110,7 +110,7 @@ extend through δ=0 and propagate the epsilon variation of the matrix, including
 when the body and perturbation do not commute. Small scaled steps followed by
 squaring cover positive and negative times. Unbounded growth, large phases and
 ill-conditioned matrix exponentials remain subject to binary64 range and
-conditioning. Exact rational Cayley steps and the [critical polynomial](research/novelty.md)
+conditioning. For widely separated decay rates, use `generator.flow_matrix(t)` to preserve separate entries. Packing checks each coefficient as described in the [flow contract](contracts.md#modeoperatorflow). Exact rational Cayley steps and the [critical polynomial](research/novelty.md)
 are available separately. Time-dependent generators require ordered evolution.
 
 ## Component accuracy

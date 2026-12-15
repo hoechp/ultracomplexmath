@@ -32,3 +32,11 @@ def test_reject_legacy_math_outside_code(tmp_path):
         check_pages(tmp_path)
     page.write_text("```text\n\\[ a=b \\]\n```\n", encoding="utf-8")
     check_pages(tmp_path)
+
+
+def test_signatures_boundaries_and_source_links_are_current():
+    from tools.api_reference import OUTPUT, render
+
+    assert OUTPUT.read_text(encoding="utf-8") == render(), (
+        "Run python -m tools.api_reference --write"
+    )

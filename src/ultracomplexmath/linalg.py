@@ -220,9 +220,10 @@ def solve_channels(
 
     Solve A*x=b for a nonempty square matrix with invertible body channels.
 
-    Scaled partial pivoting happens separately in each complex channel. Thus a
-    matrix may be invertible even if every individual entry is a zero divisor.
-    Singular/underdetermined and rectangular systems are not handled here.
+    A pivot of magnitude at most rtol times its original row maximum
+    raises SingularSystemError. This dimensionless threshold must be finite
+    and nonnegative. It does not bound the error in a small component.
+    Positive and negative channels retain their own variations.
     """
     if not math.isfinite(rtol) or rtol < 0:
         raise ValueError("rtol must be finite and nonnegative")
@@ -289,9 +290,11 @@ def solve(
 ) -> tuple[Ultra, ...]:
     """Solve A*x=b for a nonempty square matrix with invertible body channels.
 
-    Scaled partial pivoting happens separately in each complex channel. Thus a
-    matrix may be invertible even if every individual entry is a zero divisor.
-    Singular/underdetermined and rectangular systems are not handled here.
+    For order one use direct division and test invertibility exactly.
+    Otherwise a pivot of magnitude at most rtol times its original row
+    maximum raises SingularSystemError. The finite nonnegative threshold
+    is dimensionless. Use solution_space for free directions and
+    solve_channels to retain separate channel variations.
     """
     if not math.isfinite(rtol) or rtol < 0:
         raise ValueError("rtol must be finite and nonnegative")

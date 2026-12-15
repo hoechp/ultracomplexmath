@@ -89,7 +89,12 @@ class ModeOperator[N: (Ultra, ExactUltra)]:
             raise ValueError("time must be a finite real number")
 
     def flow_matrix(self: ModeOperator[Ultra], time: float = 1.0) -> _mode_flow.Matrix:
-        """Return exp(t A) in separate matrix entries even for unequal decay rates."""
+        """Return exp(t A) in separate entries for a constant numerical generator.
+
+        Time must be a finite real number. This avoids packing the result
+        across modes. It cannot remove overflow or ill-conditioning of
+        the matrix exponential itself.
+        """
         self._time(time)
         return _mode_flow.exponential(self.matrix(), time)
 
@@ -99,7 +104,9 @@ class ModeOperator[N: (Ultra, ExactUltra)]:
         Uncoupled modes reduce their scalar phases directly. A centered
         skew-Hermitian part has a closed trigonometric formula. Other
         generators use scaling and squaring of a centered entire series.
-        Use flow_matrix for outputs that cannot be packed accurately.
+        A finite real time and numerical coefficients are required. A
+        failed packing check raises NonFiniteError. Use flow_matrix to
+        keep separate entries when modes have very different magnitudes.
         """
         self._time(time)
         if not self.beta:
@@ -142,7 +149,13 @@ class ModeOperator[N: (Ultra, ExactUltra)]:
 
     @classmethod
     def from_matrix(cls, a: N, b: N, c: N, d: N) -> ModeOperator[N]:
-        """a,b,c,d are row-major and must belong to the complex-dual subalgebra."""
+        """Pack four row-major entries from one complex-dual subalgebra.
+
+        Reject j components with ValueError. Numerical entries must survive
+        unpacking within relative tolerance 1e-10 per real coefficient,
+        with zero absolute tolerance, or NonFiniteError is raised.
+        Exact inputs retain their rational coefficients.
+        """
         _same_domain(a, b, c, d)
         if any(v.conjugate("j") != v for v in (a, b, c, d)):
             raise ValueError("Matrix entries must not contain j, ij, eps*j or eps*ij")
@@ -292,6 +305,8 @@ def projective_path(
     The first sample chooses the larger body denominator in each channel. A
     subsequent sample switches when the other denominator is at least twice as
     large. Coordinates in adjacent charts are reciprocals on their overlap.
+    Mixing exact and numerical domains raises TypeError. No event between
+    successive input samples is inferred.
     """
     previous_plus: Chart | None = None
     previous_minus: Chart | None = None

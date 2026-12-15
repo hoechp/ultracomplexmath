@@ -319,6 +319,8 @@ class UltraField:
     def partial(self, axis: str, *, order: int = 1, step: float = 1e-3) -> UltraField:
         """Use an analytic first partial if supplied or five realized abscissae.
 
+        Order is 1 or 2. Step is a positive finite displacement in the
+        axis units. A missing axis or invalid scale raises ValueError.
         The stencil is fourth order on a symmetric uniform grid. Recompute
         weights for unequal floating-point spacings and reject coincident
         samples. There is no boundary extension or error estimate.

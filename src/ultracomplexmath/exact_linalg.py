@@ -220,7 +220,12 @@ class ExactMatrix:
         return self.solve_many(ExactMatrix.identity(n))
 
     def solve_many(self, rhs: ExactMatrix) -> ExactMatrix:
-        """Solve AX=B with one exact reduction, even for zero-divisor entries."""
+        """Solve AX=B for a square A and any positive number of RHS columns.
+
+        Reduce all columns together over the rationals. A mismatch in
+        heights raises ValueError. A nonunique or missing solution raises
+        SingularSystemError. Individual entries may be zero divisors.
+        """
         n, m = self.shape
         if n != m or rhs.shape[0] != n:
             raise ValueError("Expected square coefficient matrix and matching RHS")

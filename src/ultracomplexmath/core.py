@@ -291,6 +291,12 @@ class Ultra:
         return self.coerce(other) / self
 
     def __pow__(self, exponent: Scalar) -> Ultra:
+        """Raise to a scalar power, preserving the parity of integer exponents.
+
+        Zero exponents return one. Negative integers require a unit.
+        The real half power uses sqrt. Other nonintegral powers use
+        exp(log(self) * exponent) with the two principal phases.
+        """
         # An exact Python integer must never pass through binary64: parity and
         # the exponent itself may be lost, even for bounded results such as i**n.
         if isinstance(exponent, int) and not isinstance(exponent, bool):
@@ -443,7 +449,12 @@ class Ultra:
         return body.with_tangent(body * self.tangent)
 
     def log(self, base: Scalar | None = None, *, branches: tuple[int, int] = (0, 0)) -> Ultra:
-        """Channelwise logarithm; independent integer branches for + and - channels."""
+        """Logarithm with integer turns in positive and negative channel order.
+
+        Add 2π times each branch index to the respective principal phase
+        in radians. A vanishing body channel raises DomainError. With a
+        base, divide by its principal logarithm, which must be a unit.
+        """
         if len(branches) != 2 or any(type(k) is not int for k in branches):
             raise ValueError("branches must contain two integers")
         (p, _), (m, _) = self.primal.channels()
@@ -469,7 +480,12 @@ class Ultra:
     ln = log
 
     def sqrt(self) -> Ultra:
-        """Principal channel roots; reject nonzero nilpotent tangents at zero."""
+        """Choose the principal complex square root in each body channel.
+
+        At a zero body, a nonzero variation raises DomainError. The zero
+        channel gets the zero representative of its free tangent family.
+        Regular tangents use the derivative on the selected sheet.
+        """
         if not self.is_invertible:
             return self._lift(
                 "sqrt", cmath.sqrt, lambda z, w: _elementary.quotient(w, 2 * cmath.sqrt(z))
@@ -490,13 +506,23 @@ class Ultra:
         return result.with_tangent(self.tangent / (2 * result))
 
     def polar(self, *, previous: PolarForm | None = None) -> PolarForm:
-        """Decompose a unit; optionally continue both phases from the previous sample."""
+        """Decompose a unit and optionally lift both phases from the last sample.
+
+        Each true phase increment must be smaller than π in magnitude.
+        A zero body channel or a half turn within four ulps of π raises
+        DomainError. An entire missed turn cannot be detected from endpoints.
+        """
         from .polar import PolarForm
 
         return PolarForm.from_value(self, previous=previous)
 
     def roots(self, degree: int = 2) -> UltraRoots:
-        """Describe all roots, including empty and free tangent families."""
+        """Describe all roots for a positive integer degree without enumerating them.
+
+        Above degree one, a nonzero pure tangent channel makes the set
+        empty. A zero channel admits any complex tangent. Use count, strata
+        and at to distinguish these cases before enumerating representatives.
+        """
         from .polar import UltraRoots
 
         return UltraRoots(self, degree)

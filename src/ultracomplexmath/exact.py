@@ -356,7 +356,12 @@ class ExactUltra:
         return ExactUltra.from_channels(_channel_sqrt(plus), _channel_sqrt(minus))
 
     def square_roots(self) -> ExactSquareRoots:
-        """All square roots with rational coefficients, including singular families."""
+        """Describe all square roots over rational coefficients.
+
+        Empty families include irrational channel roots and nonzero pure
+        tangents. A zero channel has a free rational complex tangent.
+        Calling at on an empty family raises DomainError.
+        """
         return ExactSquareRoots(self)
 
     @property

@@ -183,6 +183,13 @@ class Hypercomplex:
         return self._coerce(base) ** self
 
     def power(self, exponent: Hypercomplex | float, *, branch: int = 0) -> Self:
+        """Return a power in the same closed plane.
+
+        A nonzero integer branch selects an extra turn of the complex
+        logarithm. Split and dual planes reject that choice with DomainError.
+        Integer powers bypass the logarithm. A negative power needs a unit.
+        For the default half power use the principal root in this plane.
+        """
         if type(branch) is not int:
             raise TypeError("Logarithm branch must be an integer")
         if branch and self.square != -1:
@@ -322,7 +329,12 @@ class Hypercomplex:
     ln = log
 
     def roots(self, degree: int) -> RootSet:
-        """All discrete roots, or the pure-dual line of roots of zero."""
+        """Return roots of positive integer degree in this plane.
+
+        A missing root gives an empty RootSet. Zero in the dual plane
+        has a whole line of roots for every degree above one. The list
+        of discrete roots is eager, so keep the degree modest.
+        """
         if type(degree) is not int or degree <= 0:
             raise ValueError("Root degree must be a positive integer")
         if degree == 1:
