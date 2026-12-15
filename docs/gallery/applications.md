@@ -37,8 +37,10 @@ du_dc = W.eps
 The complex body in the plus channel is `F(x − ct + a)`; the minus channel
 is `F(x + ct − a)`. Their average has real part
 
-$$u(x,t)=\tfrac12\Re\{F(x-ct+a)+F(x+ct-a)\},\qquad
-u_{tt}=c^2u_{xx}.$$
+```math
+u(x,t)=\tfrac12\Re\{F(x-ct+a)+F(x+ct-a)\},\qquad
+u_{tt}=c^2u_{xx}.
+```
 
 The packets meet, interfere and pass through each other by linear
 superposition. This is a sampled exact solution of the one-dimensional wave
@@ -88,8 +90,10 @@ One evaluation gives the position and both columns of the real Jacobian `D`
 of `(Re P, Im P)`. The body position is duplicated across channels, so six
 independent real quantities are encoded here. Each target is solved using
 
-$$(D^T D+10^{-8}I_2)\,\Delta\theta
-  =D^T(\text{target}-\text{position}),$$
+```math
+(D^T D+10^{-8}I_2)\,\Delta\theta
+  =D^T(\text{target}-\text{position}),
+```
 
 limiting each step to a norm of `0.3` radians and stopping below endpoint error
 `10⁻¹⁰`. The previous joint configuration initializes the next target.
@@ -129,9 +133,11 @@ G=\frac{e^{i(2\pi/\lambda)R}}{R}.$$
 The plus and minus channels contain the two fields and their separation
 derivatives. Their sum is the complex amplitude
 
-$$A=2(G_{1}+iG_i),\qquad
+```math
+A=2(G_{1}+iG_i),\qquad
 \partial_d A=2(G_\varepsilon+iG_{\varepsilon i}),\qquad
-\partial_d|A|^2=2\Re(\overline A\,\partial_d A).$$
+\partial_d|A|^2=2\Re(\overline A\,\partial_d A).
+```
 
 The last identity handles the non-holomorphic intensity explicitly: extract
 the complex amplitude and its derivative before taking the squared magnitude.

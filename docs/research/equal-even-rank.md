@@ -2,7 +2,7 @@
 
 Let $h_d(x,y)=\sum_{j=0}^d x^j y^{d-j}$ act by multiplication on $F[x,y]/(x^m,y^m)$, with $m\ge1$, $d\ge0$ and $F$ a field of characteristic zero. For every positive even power $\ell=2s$, **each existing graded block has its maximum possible rank**, and the total rank is
 
-$$\operatorname{rank}(h_d^{2s})=\max(0,m-sd)^2.$$
+$$\mathrm{rank}(h_d^{2s})=\max(0,m-sd)^2.$$
 
 The following proof applies directly to the indexing in [Noferini, Definition 4.10 and Problem 4.19](https://arxiv.org/html/2512.08399v5#S4.SS3). It gives a family recognizable from the parameters alone.
 
@@ -15,7 +15,7 @@ Since $u(t)=t-2(t-m)_+$ on this interval and its translate back by $D$, we get $
 
 ## The centered square is a Gram matrix
 
-Let $v_a=[z^a]K^s$, extended by zero outside $0,\ldots,H$. Symmetry gives $v_{H-a}=v_a$. Hence $\gamma_{H+t}=\sum_a v_a v_{a-t}$. The centered square is the Gram matrix of the coefficient vectors of $K^s,zK^s,\ldots,z^{b-1}K^s$ under the ordinary real dot product. These vectors are independent: any relation gives $K^s\sum_j c_j z^j=0$ in the polynomial ring. Their Gram determinant is therefore a positive integer. It stays nonzero in every field of characteristic zero. This proves $\operatorname{rank} R_k=b$.
+Let $v_a=[z^a]K^s$, extended by zero outside $0,\ldots,H$. Symmetry gives $v_{H-a}=v_a$. Hence $\gamma_{H+t}=\sum_a v_a v_{a-t}$. The centered square is the Gram matrix of the coefficient vectors of $K^s,zK^s,\ldots,z^{b-1}K^s$ under the ordinary real dot product. These vectors are independent: any relation gives $K^s\sum_j c_j z^j=0$ in the polynomial ring. Their Gram determinant is therefore a positive integer. It stays nonzero in every field of characteristic zero. This proves $\mathrm{rank} R_k=b$.
 
 **More general shortcut.** For an admissible rectangular window with offset $c$ and even power, the same minor fits whenever $H$ lies between $c$ and $c+q-r$, inclusive. Select columns starting at $H-c$ for a wide window or rows starting at $c-H$ for a tall one. The [block algorithm](../../examples/moment_ranks.py) uses this sufficient condition and its existing moment reduction for the remaining windows.
 

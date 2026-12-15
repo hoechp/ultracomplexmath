@@ -143,8 +143,10 @@ $$z_1=e^{i\omega t}\cos(\kappa t),\qquad
 It implies `|z1|² + |z2|² = 1`. The ε coefficients agree with the derivatives
 of these formulas. A finite change is only approximated:
 
-$$z(\kappa+\Delta\kappa)
-  =z(\kappa)+\Delta\kappa\,\partial_\kappa z+O(\Delta\kappa^2).$$
+```math
+z(\kappa+\Delta\kappa)
+  =z(\kappa)+\Delta\kappa\,\partial_\kappa z+O(\Delta\kappa^2).
+```
 
 The static chart compares the actual change with the prediction error for
 mode 1; the interactive lab reports the Euclidean error over both modes.

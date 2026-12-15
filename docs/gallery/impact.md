@@ -54,16 +54,16 @@ The selected change reduces the nominal score by about **11.2% relative**, or **
 
 Let $p_\pm=(1\pm j)/2$. The plus channel holds s polarization, the minus channel p polarization. With conserved transverse wavevector and real layer angle $\theta_n$, pack the tangential-field admittances as
 
-$$
+```math
 q=n\cos\theta_n\,p_+ + \frac{n}{\cos\theta_n}\,p_-.
-$$
+```
 
 For phase $\delta=2\pi n d\cos\theta_n/\lambda$, each layer acts on homogeneous coordinates $[H:E]$:
 
-$$
+```math
 M=\begin{pmatrix}\cos\delta&i q\sin\delta\\i\sin\delta/q&\cos\delta\end{pmatrix},
 \qquad \det M=1.
-$$
+```
 
 The time convention is $e^{+i\omega t}$. The incident-to-substrate order is `M1 @ M2`; reversing layers changes the response. `Mobius` is an **operator** with noncommuting composition even though its scalar coefficients commute. `ProjectivePoint` carries the final field ratio without prematurely dividing by a potentially poor affine coordinate.
 
@@ -120,10 +120,10 @@ The reduced chi-squared is about 1.040. At the fitted model, local standard devi
 
 Use normalized time $\tau=\omega_0t$ and
 
-$$
+```math
 q''+2\zeta q'+q=0,\qquad (q(0),q'(0))=(1,0),\qquad
 A_\zeta=\begin{pmatrix}0&1\\-1&-2\zeta\end{pmatrix}.
-$$
+```
 
 For a 5 Hz natural frequency, $\tau=12$ means about 0.382 seconds. Displacement is normalized by its initial value. This is free decay of one passive linear mode.
 

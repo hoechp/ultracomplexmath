@@ -16,9 +16,9 @@ $$
 
 The first-power block has r=u(k−d) rows, q=u(k) columns, offset c=min(d,max(0,k−n)), and zero-based entries
 
-$$
+```math
 (R_k)_{ij}=\begin{cases}1&0\le j-i+c\le d,\\0&\text{otherwise}.\end{cases}
-$$
+```
 
 Let N_s be the nilpotent Jordan block of size s. The block ranks sum to the rank of
 
@@ -41,9 +41,9 @@ $$
 
 Then the closed formula is
 
-$$
-\boxed{\operatorname{rank}R=q-\max\{0,F_c(q+c)-F_c(r-1)-1\}.}
-$$
+```math
+\boxed{\mathrm{rank}R=q-\max\{0,F_c(q+c)-F_c(r-1)-1\}.}
+```
 
 ### Proof
 
@@ -80,7 +80,7 @@ Define the total defect relative to the maximum possible block ranks by
 
 $$
 \Delta(m,n,d)=\sum_{k=d+1}^{m+n-1}
- \bigl(\min(u(k),u(k-d))-\operatorname{rank}R_k\bigr).
+ \bigl(\min(u(k),u(k-d))-\mathrm{rank}R_k\bigr).
 $$
 
 If d≥m+n−1, there are no blocks, H_d=0 and Δ=0. Otherwise set
@@ -91,11 +91,11 @@ $$
 
 If K≤0, then Δ=0. If K>0, set
 
-$$
+```math
 v=m\bmod(d+1),\quad
 h=\max\{\min(K,v-1),K-v\},\quad
 L=\max\left(0,h-\left\lceil K/2\right\rceil\right).
-$$
+```
 
 The complete first-power classification is
 
@@ -106,7 +106,7 @@ $$
 Thus **some block is rank deficient exactly when L>0**. The total defect is a square for even K and a product of consecutive integers for odd K. For d<m+n−1, define S=m+n−d and a=min(m,⌊S/2⌋). This also gives
 
 $$
-\boxed{\operatorname{rank}H_d=a(S-a)-\Delta(m,n,d).}
+\boxed{\mathrm{rank}H_d=a(S-a)-\Delta(m,n,d).}
 $$
 
 This calculation uses a fixed number of integer operations, with no matrices and no sum over k. It is not a constant-bit-cost claim for arbitrarily large integers.

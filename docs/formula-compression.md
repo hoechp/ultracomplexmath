@@ -22,7 +22,7 @@ $$
 Then one expression suffices:
 
 $$
-\boxed{x_\star=\operatorname{solve}(A_\star,b_\star)
+\boxed{x_\star=\mathrm{solve}(A_\star,b_\star)
 =x_0+\varepsilon(p_+u+p_-v).}
 $$
 
@@ -51,7 +51,7 @@ assert abs(d_log_g1 - (-2 * d * d / determinant**2)) < 1e-14
 assert abs(d_log_g2 - (-3 / determinant**2)) < 1e-14
 ```
 
-The [protective-coating demo](gallery/impact.md#2-impedance-diagnostics-identify-the-parameters-not-just-a-curve) uses this pattern in a three-node Kirchhoff system and passes both derivatives directly to an inverse fit. Log seeds preserve positive parameters during fitting and make derivative scales interpretable: $\partial Z/\partial\log R=R\,\partial Z/\partial R$.
+The [protective-coating demo](gallery/impact.md#2-impedance-diagnostics-identify-the-parameters-not-just-a-curve) uses this pattern in a three-node Kirchhoff system and passes both derivatives directly to an inverse fit. Log seeds preserve positive parameters during fitting and make derivative scales interpretable: $`\partial Z/\partial\log R=R\,\partial Z/\partial R`$.
 
 ## Exactness has a precise meaning
 

@@ -36,14 +36,16 @@ This is immediately useful for model fitting, sensitivity maps and inverse probl
 
 For an embedding `X(u,v)` with Jacobian `J`, the induced metric is `g=JᵀJ`. The implementation uses
 
-$$\nabla_M F=Jg^{-1}\begin{pmatrix}\partial_uF\\\partial_vF\end{pmatrix},\qquad
-\Delta_MF=\frac{1}{\sqrt{\det g}}\partial_a\left(\sqrt{\det g}\,g^{ab}\partial_bF\right).$$
+```math
+\nabla_M F=Jg^{-1}\begin{pmatrix}\partial_uF\\\partial_vF\end{pmatrix},\qquad
+\Delta_MF=\frac{1}{\sqrt{\det g}}\partial_a\left(\sqrt{\det g}\,g^{ab}\partial_bF\right).
+```
 
 These act coefficientwise while preserving algebraic products. The formula is the standard local-coordinate Laplace–Beltrami operator; see the University of Toronto [lecture on coordinate Laplacians](https://www.math.toronto.edu/courses/mat394h1/20139/L22.html). The tests use independent closed expressions rather than a second implementation of the same stencil.
 
 For a torus with major radius `R` and minor radius `r`,
 
-$$g=\operatorname{diag}((R+r\cos v)^2,r^2),\qquad
+$$g=\mathrm{diag}((R+r\cos v)^2,r^2),\qquad
 \Delta_M e^{imu}=-\frac{m^2}{(R+r\cos v)^2}e^{imu}.$$
 
 Even this simple mode has a position-dependent geometric factor. Using an ordinary parameter-space Laplacian would miss it. A stretched plane gives another check: the surface Laplacian of `x²+y²` is `4`, independent of the parameter stretching. Surface quadrature reproduces the torus area `4π²Rr` to rounding accuracy on the stated periodic midpoint grids.

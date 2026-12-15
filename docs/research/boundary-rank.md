@@ -50,9 +50,9 @@ This proves the first assertion, including in positive characteristic.
 (the nontrivial $D$-th roots of unity in a splitting field). Thus $K^2\mid W$
 exactly when both $W$ and $zW'$ are divisible by $K$.
 Applying the preceding remainder argument twice requires the pairs
-$$
+```math
 \left(\sum_{k\equiv t}w_k,\ \sum_{k\equiv t}k\,w_k\right)
-$$
+```
 to be the same pair $(A,B)$ for all $t$. In class $t$ the moment map has
 columns $(1,k)$. Two different exponents give determinant $k'-k\ne0$.
 The local kernel contributes $(m_t-2)_+$. The set of feasible common pairs is

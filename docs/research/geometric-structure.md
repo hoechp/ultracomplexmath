@@ -10,7 +10,9 @@ This chapter works over real coefficients unless stated otherwise. It derives co
 
 For a commuting generator with $u^2=s$, multiplication by $u$ on $x+uy$ has matrix
 
-$$U_s=\begin{pmatrix}0&s\\1&0\end{pmatrix},\qquad U_s^2=sI.$$
+```math
+U_s=\begin{pmatrix}0&s\\1&0\end{pmatrix},\qquad U_s^2=sI.
+```
 
 | Algebra | Exponential | Action on the plane | Preserved quadratic form |
 | --- | --- | --- | --- |
@@ -46,7 +48,7 @@ The vanished square removes quadratic feedback, not motion. Epsilon is a formal 
 
 Take any real matrix $M$ and write
 
-$$a=\frac{\operatorname{tr}M}{2},\qquad B=M-aI,\qquad
+$$a=\frac{\mathrm{tr}M}{2},\qquad B=M-aI,\qquad
 \Delta=a^2-\det M.$$
 
 Cayley–Hamilton gives **$B^2=\Delta I$**. If $B\ne0$, the algebra spanned by $I,B$ is complex for $\Delta<0$, split-complex for $\Delta>0$, and dual for $\Delta=0$. Normalize $B$ by $\sqrt{|\Delta|}$ in the first two cases. If $B=0$, only scalar scaling remains; it is not a faithful dual algebra.
@@ -72,8 +74,10 @@ The series are entire in $\Delta$. The parabolic case is the regular meeting poi
 
 After dividing by mass or inductance, both a linear damped mechanical oscillator and a series RLC circuit's unforced charge equation have the form
 
-$$\ddot q+2\gamma\dot q+\omega_0^2 q=0,\qquad
-M=\begin{pmatrix}0&1\\-\omega_0^2&-2\gamma\end{pmatrix}.$$
+```math
+\ddot q+2\gamma\dot q+\omega_0^2 q=0,\qquad
+M=\begin{pmatrix}0&1\\-\omega_0^2&-2\gamma\end{pmatrix}.
+```
 
 For the RLC model, $\gamma=R/(2L)$ and $\omega_0^2=1/(LC)$. Here $a=-\gamma$ and $\Delta=\gamma^2-\omega_0^2$:
 
@@ -91,13 +95,17 @@ For sinusoidal steady state, voltage and current are each separate complex phaso
 
 Consider normalized, lossless paraxial ray coordinates. Free propagation through length $L$ and a thin lens of focal length $f\ne0$ act by
 
-$$P_L=\begin{pmatrix}1&L\\0&1\end{pmatrix},\qquad
-F_f=\begin{pmatrix}1&0\\-1/f&1\end{pmatrix}.$$
+```math
+P_L=\begin{pmatrix}1&L\\0&1\end{pmatrix},\qquad
+F_f=\begin{pmatrix}1&0\\-1/f&1\end{pmatrix}.
+```
 
 Both are $I+N$ with nonzero $N^2=0$ when their parameters are nonzero. Their ordered product is
 
-$$T=P_LF_f=\begin{pmatrix}1-L/f&L\\-1/f&1\end{pmatrix},\qquad
-\det T=1,\quad\operatorname{tr}T=2-L/f.$$
+```math
+T=P_LF_f=\begin{pmatrix}1-L/f&L\\-1/f&1\end{pmatrix},\qquad
+\det T=1,\quad\mathrm{tr}T=2-L/f.
+```
 
 For a periodically repeated cell with $L/f>0$, $0<L/f<4$ is elliptic and has bounded ray iterates; $L/f>4$ is hyperbolic with a growing direction. At $L/f=4$, $N=T+I\ne0$ satisfies $N^2=0$:
 
@@ -107,7 +115,7 @@ This boundary has linear growth for generic rays. The scalar exceptional matrice
 
 There is a second description using the fractional-linear map $z\mapsto(az+b)/(cz+d)$. Its fixed-point equation is
 
-$$cz^2+(d-a)z-b=0,\qquad D=(\operatorname{tr}T)^2-4\det T.$$
+$$cz^2+(d-a)z-b=0,\qquad D=(\mathrm{tr}T)^2-4\det T.$$
 
 Thus the same discriminant controls fixed-point collision on the real projective boundary. In the usual complex Gaussian-beam description, the upper-half-plane fixed point of an elliptic cell provides its repeated beam parameter. Real rays, complex beam parameters and critical shear meet in one transformation law.
 
@@ -117,7 +125,9 @@ Thus the same discriminant controls fixed-point collision on the real projective
 
 Let $H$ be a positive Hermitian coherency matrix, with $H=\psi\psi^\dagger$ for a fully coherent Jones vector $\psi=(u,v)$. Choose
 
-$$H=\frac12\begin{pmatrix}S_0+S_1&S_2+iS_3\\S_2-iS_3&S_0-S_1\end{pmatrix}.$$
+```math
+H=\frac12\begin{pmatrix}S_0+S_1&S_2+iS_3\\S_2-iS_3&S_0-S_1\end{pmatrix}.
+```
 
 Then
 
@@ -127,9 +137,9 @@ For any Jones matrix $G$ with determinant one, $H\mapsto GHG^\dagger$ preserves 
 
 | Determinant-one Jones action | Stokes geometry |
 | --- | --- |
-| $\operatorname{diag}(e^{i\phi/2},e^{-i\phi/2})$ | Rotation of $(S_2,S_3)$ by $\phi$ |
-| $\operatorname{diag}(e^\rho,e^{-\rho})$ | Boost of $(S_0,S_1)$ with rapidity $2\rho$ |
-| $\begin{pmatrix}1&t\\0&1\end{pmatrix}$, real $t\ne0$ | Parabolic Lorentz transformation |
+| $\mathrm{diag}(e^{i\phi/2},e^{-i\phi/2})$ | Rotation of $(S_2,S_3)$ by $\phi$ |
+| $\mathrm{diag}(e^\rho,e^{-\rho})$ | Boost of $(S_0,S_1)$ with rapidity $2\rho$ |
+| $(u,v)\mapsto(u+tv,v)$, real $t\ne0$ | Parabolic Lorentz transformation |
 
 This established bridge is described by [Han, Kim and Noz](https://arxiv.org/abs/physics/9707016). Our rational examples check determinant preservation and explicit rotation/boost coefficients. An arbitrary determinant-one matrix need not be passive; attenuation factors must be restored for a physical device. Depolarizing Mueller maps require a larger model. The algebra alone does not identify physical space-time with polarization.
 
@@ -139,7 +149,9 @@ In the library, a Jones state can occupy the two split components of a CS value.
 
 Write a value as $X=A+\varepsilon B$, where $A,B$ are complex–split values, and assume $A$ is invertible. Define
 
-$$v=A^{-1}B=v_0+v_j\,j+v_i\,i+v_{ij}\,ij.$$
+```math
+v=A^{-1}B=v_0+v_j\,j+v_i\,i+v_{ij}\,ij.
+```
 
 Let $z_+,z_-$ be the two nonzero complex components of $A$. Select arguments $\alpha_+,\alpha_-$ and set
 
@@ -150,7 +162,9 @@ $$r=\sqrt{|z_+||z_-|},\quad
 
 Every such value has the factorization
 
-$$\boxed{X=r\,e^{j\rho}\,e^{i\theta}\,e^{ij\phi}\,(1+\varepsilon v).}$$
+```math
+\boxed{X=r\,e^{j\rho}\,e^{i\theta}\,e^{ij\phi}\,(1+\varepsilon v).}
+```
 
 It follows by evaluating $j$ at $+1$ and $-1$, then using $\varepsilon^2=0$. The factors themselves live in the full union.
 
@@ -220,8 +234,10 @@ The [reversible exact Segre map](../five-experiments.md#two-rulings-and-a-tangen
 
 A further algebraic connection is the determinant
 
-$$\det\begin{pmatrix}t+z&x-iy\\x+iy&t-z\end{pmatrix}
-=t^2-x^2-y^2-z^2.$$
+```math
+\det\begin{pmatrix}t+z&x-iy\\x+iy&t-z\end{pmatrix}
+=t^2-x^2-y^2-z^2.
+```
 
 Over complex coordinates, its projectivized null cone is the same smooth quadric after an invertible linear coordinate change. Real space-time requires a Hermitian reality condition, which relates the two projective factors. It does not follow merely from having eight scalar coefficients. This gives a precise research path toward conformal/null geometry, with explicit reality conditions instead of an assertion of additional physical dimensions.
 

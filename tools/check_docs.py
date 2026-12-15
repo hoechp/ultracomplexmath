@@ -57,7 +57,11 @@ def check_pages(root: Path):
         plain = re.sub(r"`[^`\n]+`", "", text)
         if re.search(r"\\(?:\[|\]|\(|\))", plain):
             errors.append(f"{name}: use GitHub math delimiters")
-        if plain.count("$$") % 2:
+        if r"\operatorname{" in source:
+            errors.append(f"{name}: use mathrm for named operators in GitHub mathematics")
+        if any(r"\begin{" in eq for eq in re.findall(r"\$\$(.*?)\$\$", plain, re.S)):
+            errors.append(f"{name}: matrices and cases need a math fence to retain row breaks")
+        if text.count("$$") % 2:
             errors.append(f"{name}: unpaired display math delimiter")
         if len(re.findall(r"^[ \t]*(?:`{3,}|~{3,})", source, re.M)) != 2 * len(
             FENCE.findall(source)

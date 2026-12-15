@@ -39,7 +39,7 @@ The large example illustrates the formula's representation advantage; that speci
 Let A be a constant 2×2 matrix over complex-dual coefficients, represented by `ModeOperator`. Suppose its body has a repeated eigenvalue. Center the **full** trace, including epsilon:
 
 $$
-\mu=\tfrac12\operatorname{tr}A,\qquad B=A-\mu I.
+\mu=\tfrac12\mathrm{tr}A,\qquad B=A-\mu I.
 $$
 
 Cayley–Hamilton gives B²=δI. Criticality makes the body of δ zero, so δ²=0 and B⁴=0. Consequently,

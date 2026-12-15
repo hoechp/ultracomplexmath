@@ -38,11 +38,15 @@ The correction factors the body as `exp(a+i*c) * (cosh(b+i*d)+j*sinh(b+i*d))` an
 
 Let
 
-$$B_\kappa=\begin{pmatrix}0&1\\\kappa&0\end{pmatrix},\qquad M_h=(I+\tfrac h2B_\kappa)(I-\tfrac h2B_\kappa)^{-1}.$$
+```math
+B_\kappa=\begin{pmatrix}0&1\\\kappa&0\end{pmatrix},\qquad M_h=(I+\tfrac h2B_\kappa)(I-\tfrac h2B_\kappa)^{-1}.
+```
 
 The API call is `B.cayley(h/2)`: its argument is a Cayley parameter, not the physical time step h. Where the denominator is invertible, `M_(-h)=M_h⁻¹`. Define
 
-$$\Omega=\begin{pmatrix}0&1\\-1&0\end{pmatrix},\qquad H_\kappa=\begin{pmatrix}-\kappa&0\\0&1\end{pmatrix}.$$
+```math
+\Omega=\begin{pmatrix}0&1\\-1&0\end{pmatrix},\qquad H_\kappa=\begin{pmatrix}-\kappa&0\\0&1\end{pmatrix}.
+```
 
 From `BᵀΩ+ΩB=0` and `BᵀH+HB=0`, direct expansion gives
 

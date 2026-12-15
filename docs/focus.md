@@ -10,11 +10,11 @@ Picture an electric vector tracing an ellipse over one optical period. Put a dot
 
 ## 1 · Predict the exchange
 
-Write the complex amplitudes of the two electric components as $u,v$. The real vector at phase $\theta$ is $\operatorname{Re}((u,v)e^{-i\theta})$. We will arrange $u=\zeta+pD$ and $v=i$. Here $p$ is a real parameter and $D$ is a fixed complex direction.
+Write the complex amplitudes of the two electric components as $u,v$. The real vector at phase $\theta$ is $\mathrm{Re}((u,v)e^{-i\theta})$. We will arrange $u=\zeta+pD$ and $v=i$. Here $p$ is a real parameter and $D$ is a fixed complex direction.
 
 The circular combinations, with a common normalization removed, are $c_+=u+iv$ and $c_-=u-iv$. At $p=0$ these are $\zeta-1$ and $\zeta+1$. They are the two channels of $\zeta-j$. Choose square roots $r_+$ and $r_-$ and continue them along a path. Going once around just one of the two marked points changes exactly one sign.
 
-The product $q=r_+\overline{r_-}$ changes sign when exactly one root does. To see why this matters, set $M=[\operatorname{Re}(u,v),\operatorname{Im}(u,v)]$ with those vectors as columns. It maps the unit circle onto the ellipse. The eigenvalues of $G=MM^\mathsf{T}$ are the squared semiaxes $a^2\ge b^2$. If the major axis makes an angle $\psi$ with the horizontal, then
+The product $q=r_+\overline{r_-}$ changes sign when exactly one root does. To see why this matters, set $M=[\mathrm{Re}(u,v),\mathrm{Im}(u,v)]$ with those vectors as columns. It maps the unit circle onto the ellipse. The eigenvalues of $G=MM^\mathsf{T}$ are the squared semiaxes $a^2\ge b^2$. If the major axis makes an angle $\psi$ with the horizontal, then
 
 $$
 q^2=c_+\overline{c_-}
@@ -25,10 +25,10 @@ Thus $\pm q$ are the two foci. For circular polarization they coincide. The squa
 
 ## 2 · Check the arithmetic, including a small perturbation
 
-Write $r_\pm=A\pm B$. Then $a=(|c_+|+|c_-|)/2=|A|^2+|B|^2$ and $\operatorname{Re}q=|A|^2-|B|^2$. The horizontal position measured from the right edge of the circumscribed circle, in units of its diameter, is
+Write $r_\pm=A\pm B$. Then $a=(|c_+|+|c_-|)/2=|A|^2+|B|^2$ and $\mathrm{Re}q=|A|^2-|B|^2$. The horizontal position measured from the right edge of the circumscribed circle, in units of its diameter, is
 
 $$
-P=\frac{a-\operatorname{Re}q}{2a}=\frac{|B|^2}{|A|^2+|B|^2}.
+P=\frac{a-\mathrm{Re}q}{2a}=\frac{|B|^2}{|A|^2+|B|^2}.
 $$
 
 This ratio depends on a chosen basis and on the chosen focus. It is not a fraction of transported energy.
@@ -67,7 +67,7 @@ At the start $P=1/5$ and $\partial P/\partial p=-8/25$. After winding around $+1
 
 Use seven plane waves in free space, each with angular frequency 5 and wavevector of length 5. The electric amplitude is perpendicular to its wavevector. For each wave [MaxwellMode.traveling](../src/ultracomplexmath/maxwell.py) supplies the corresponding magnetic amplitude. The field in the plane $z=0$ has electric phasor $(3(\sin 3x+i\sin 3y)+pD,i,0)$. Here we set $p=0$.
 
-Construct the path by taking $A$ along a straight segment from $A_0$ to $-B_0$, $B=-1/(2A)$ and $\zeta=A^2+B^2$. It winds around $+1$ once and misses $-1$. The physical coordinates are $x=\arcsin(\operatorname{Re}\zeta/3)/3$ and $y=\arcsin(\operatorname{Im}\zeta/3)/3$. This selects one patch of a periodic field.
+Construct the path by taking $A$ along a straight segment from $A_0$ to $-B_0$, $B=-1/(2A)$ and $\zeta=A^2+B^2$. It winds around $+1$ once and misses $-1$. The physical coordinates are $x=\arcsin(\mathrm{Re}\zeta/3)/3$ and $y=\arcsin(\mathrm{Im}\zeta/3)/3$. This selects one patch of a periodic field.
 
 The next block uses only two real field samples per spatial point. The two samples are separated by a quarter period. The formula for the angle solves the real two-by-two ellipse problem. No channel phase routine is involved.
 
@@ -135,9 +135,9 @@ The factor two accounts for the time average of a squared sinusoid. Since $L=q^2
 
 **Why include the diagonal reading?** Consider two paths of local ellipses independent of the prescribed Maxwell construction, each with $S_0=2$. Take $L_A=e^{it}$ and $L_B=\cos t+i$, for $0\le t\le 2\pi$. Both are attainable. In each case the symmetric matrix
 
-$$
+```math
 G=\frac{1}{2}\begin{pmatrix}2+S_1&S_2\\S_2&2-S_1\end{pmatrix}
-$$
+```
 
 is positive definite since $|L|<2$. Its positive square root can serve as the real matrix $M$. The readings $I_0=(2+\cos t)/4$ and $I_{90}=(2-\cos t)/4$ coincide for the entire two paths. $L_A$ has winding one. $L_B$ retraces a segment above zero. Only the first path swaps the foci. This is a limitation of that orthogonal pair over the general class. It does not establish a lower bound for every instrument or a known parametric field.
 
@@ -179,7 +179,7 @@ At each sample let the readout be $Y_\theta=g(I_\theta+e_\theta)+b$ for a common
 
 In the absence of error, a common gain alone changes the length scale of both the focus and the semiaxis by the same factor. A common unknown baseline can change their ratio. Here is an exact ambiguity for a local ellipse with no further prior.
 
-At the start the semimajor axis is $5/4$ and $\operatorname{Re}q=3/4$. The normalized position is $1/5$. Add $11/16$ times the identity to $G$. Both squared semiaxes increase by $11/16$ and $q^2$ stays fixed. The new semimajor axis is $3/2$, giving position $1/4$. At unit gain every ideal squared projection increases by $11/32$. The original ellipse with background $11/32$ and the new ellipse with background zero produce identical readings in **every** direction. This is a pointwise ambiguity for unrestricted ellipses. Prior knowledge of the seven-wave field, a calibrated reference, or a separately determined background can remove it.
+At the start the semimajor axis is $5/4$ and $\mathrm{Re}q=3/4$. The normalized position is $1/5$. Add $11/16$ times the identity to $G$. Both squared semiaxes increase by $11/16$ and $q^2$ stays fixed. The new semimajor axis is $3/2$, giving position $1/4$. At unit gain every ideal squared projection increases by $11/32$. The original ellipse with background $11/32$ and the new ellipse with background zero produce identical readings in **every** direction. This is a pointwise ambiguity for unrestricted ellipses. Prior knowledge of the seven-wave field, a calibrated reference, or a separately determined background can remove it.
 
 The robust claim concerns **which side the mark ends on** on the given paths. Exact recovery of 20% and 80% needs the additional information. The bounds do not cover a displaced observation plane, inaccurate angles, unequal responses, spatial averaging, model mismatch, temporal incoherence or unsampled windings on a different path.
 
