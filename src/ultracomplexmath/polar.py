@@ -6,11 +6,9 @@ import cmath
 import math
 from collections.abc import Iterator
 from dataclasses import dataclass
-from fractions import Fraction
 
 from . import _dyadic, _elementary
-from .core import ZERO, Channel, DomainError, Ultra
-from .exact import ExactComplex
+from .core import ZERO, Channel, DomainError, NonFiniteError, Ultra
 
 
 def _near(angle: float, reference: float) -> float:
@@ -191,18 +189,16 @@ class UltraRoots:
             if self.degree == 2:
                 u = cmath.sqrt(z) * (1 if index == 0 else -1)
             else:
-                u = cmath.rect(
-                    abs(z) ** (1 / self.degree), (cmath.phase(z) + math.tau * index) / self.degree
-                )
+                scale = max(abs(z.real), abs(z.imag))
+                radius = scale ** (1 / self.degree) * abs(z / scale) ** (1 / self.degree)
+                u = cmath.rect(radius, (cmath.phase(z) + math.tau * index) / self.degree)
             if not w:
                 return u, 0j
 
-            # u*w/(n*z); avoid intermediate overflow with exact binary inputs.
-            def exact(x: complex) -> ExactComplex:
-                return ExactComplex(Fraction(x.real), Fraction(x.imag))
-
-            variation = exact(u) * exact(w) / (exact(z) * self.degree)
-            return u, complex(float(variation.real), float(variation.imag))
+            try:
+                return u, _dyadic.root_seed(u, w, z, self.degree)
+            except OverflowError as exc:
+                raise NonFiniteError("Root variation exceeds finite channel range") from exc
 
         p, m = self.value.channels()
         return Ultra.from_channels(

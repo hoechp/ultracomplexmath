@@ -1,0 +1,315 @@
+{
+  "__init__": {
+    "deferred_or_type_only": [],
+    "imports": [
+      "cauchy",
+      "coordinates",
+      "core",
+      "exact",
+      "exact_formula",
+      "exact_geometry",
+      "exact_linalg",
+      "exact_polynomial",
+      "expressions",
+      "fields",
+      "formula",
+      "framework",
+      "hopfion",
+      "linalg",
+      "matrix",
+      "maxwell",
+      "maxwell_fft",
+      "mechanisms",
+      "numbers",
+      "plane_geometry",
+      "polar",
+      "polarization",
+      "polynomial",
+      "quadric",
+      "surfaces",
+      "transformations"
+    ]
+  },
+  "__main__": {
+    "deferred_or_type_only": [
+      "exact_formula",
+      "expressions"
+    ],
+    "imports": [
+      "core",
+      "exact",
+      "formula",
+      "polar"
+    ]
+  },
+  "_dyadic": {
+    "deferred_or_type_only": [],
+    "imports": []
+  },
+  "_elementary": {
+    "deferred_or_type_only": [],
+    "imports": []
+  },
+  "_lorentz": {
+    "deferred_or_type_only": [],
+    "imports": [
+      "_dyadic",
+      "core"
+    ]
+  },
+  "_mode_flow": {
+    "deferred_or_type_only": [],
+    "imports": [
+      "core"
+    ]
+  },
+  "_projective": {
+    "deferred_or_type_only": [],
+    "imports": [
+      "_dyadic",
+      "core",
+      "exact"
+    ]
+  },
+  "_vectors": {
+    "deferred_or_type_only": [],
+    "imports": [
+      "core"
+    ]
+  },
+  "cauchy": {
+    "deferred_or_type_only": [],
+    "imports": [
+      "exact",
+      "exact_polynomial",
+      "plane_geometry"
+    ]
+  },
+  "coordinates": {
+    "deferred_or_type_only": [],
+    "imports": []
+  },
+  "core": {
+    "deferred_or_type_only": [
+      "polar"
+    ],
+    "imports": [
+      "_dyadic",
+      "_elementary"
+    ]
+  },
+  "exact": {
+    "deferred_or_type_only": [],
+    "imports": [
+      "core",
+      "numbers"
+    ]
+  },
+  "exact_formula": {
+    "deferred_or_type_only": [],
+    "imports": [
+      "exact",
+      "formula"
+    ]
+  },
+  "exact_geometry": {
+    "deferred_or_type_only": [],
+    "imports": [
+      "core",
+      "exact"
+    ]
+  },
+  "exact_linalg": {
+    "deferred_or_type_only": [],
+    "imports": [
+      "exact",
+      "linalg"
+    ]
+  },
+  "exact_polynomial": {
+    "deferred_or_type_only": [],
+    "imports": [
+      "exact",
+      "exact_linalg"
+    ]
+  },
+  "expressions": {
+    "deferred_or_type_only": [],
+    "imports": [
+      "core",
+      "formula",
+      "numbers"
+    ]
+  },
+  "fields": {
+    "deferred_or_type_only": [],
+    "imports": [
+      "core",
+      "formula"
+    ]
+  },
+  "formula": {
+    "deferred_or_type_only": [
+      "_vectors"
+    ],
+    "imports": [
+      "core",
+      "numbers"
+    ]
+  },
+  "framework": {
+    "deferred_or_type_only": [],
+    "imports": [
+      "exact_geometry",
+      "exact_linalg",
+      "linalg"
+    ]
+  },
+  "geometry": {
+    "deferred_or_type_only": [
+      "linalg"
+    ],
+    "imports": [
+      "_vectors",
+      "core",
+      "numbers"
+    ]
+  },
+  "gui": {
+    "deferred_or_type_only": [],
+    "imports": [
+      "core",
+      "expressions",
+      "formula",
+      "geometry",
+      "mechanisms",
+      "numbers",
+      "visuals"
+    ]
+  },
+  "hopfion": {
+    "deferred_or_type_only": [],
+    "imports": [
+      "core",
+      "exact",
+      "maxwell"
+    ]
+  },
+  "linalg": {
+    "deferred_or_type_only": [],
+    "imports": [
+      "core"
+    ]
+  },
+  "matrix": {
+    "deferred_or_type_only": [],
+    "imports": [
+      "_vectors",
+      "numbers"
+    ]
+  },
+  "maxwell": {
+    "deferred_or_type_only": [],
+    "imports": [
+      "_lorentz",
+      "core",
+      "fields"
+    ]
+  },
+  "maxwell_fft": {
+    "deferred_or_type_only": [],
+    "imports": [
+      "core",
+      "maxwell"
+    ]
+  },
+  "mechanisms": {
+    "deferred_or_type_only": [],
+    "imports": [
+      "geometry",
+      "numbers"
+    ]
+  },
+  "modular": {
+    "deferred_or_type_only": [],
+    "imports": []
+  },
+  "number_theory": {
+    "deferred_or_type_only": [],
+    "imports": []
+  },
+  "numbers": {
+    "deferred_or_type_only": [
+      "_vectors",
+      "expressions"
+    ],
+    "imports": [
+      "coordinates",
+      "core"
+    ]
+  },
+  "plane_geometry": {
+    "deferred_or_type_only": [],
+    "imports": [
+      "_dyadic",
+      "core",
+      "exact",
+      "numbers"
+    ]
+  },
+  "polar": {
+    "deferred_or_type_only": [],
+    "imports": [
+      "_dyadic",
+      "_elementary",
+      "core"
+    ]
+  },
+  "polarization": {
+    "deferred_or_type_only": [],
+    "imports": [
+      "exact",
+      "exact_linalg",
+      "transformations"
+    ]
+  },
+  "polynomial": {
+    "deferred_or_type_only": [],
+    "imports": [
+      "core"
+    ]
+  },
+  "quadric": {
+    "deferred_or_type_only": [],
+    "imports": [
+      "exact",
+      "transformations"
+    ]
+  },
+  "surfaces": {
+    "deferred_or_type_only": [],
+    "imports": [
+      "core",
+      "fields"
+    ]
+  },
+  "transformations": {
+    "deferred_or_type_only": [],
+    "imports": [
+      "_dyadic",
+      "_mode_flow",
+      "_projective",
+      "core",
+      "exact"
+    ]
+  },
+  "visuals": {
+    "deferred_or_type_only": [],
+    "imports": [
+      "core",
+      "expressions",
+      "formula",
+      "numbers"
+    ]
+  }
+}

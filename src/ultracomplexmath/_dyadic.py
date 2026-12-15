@@ -63,3 +63,13 @@ def amplitude_seed(value: tuple[float, ...], even: float, odd: float) -> tuple[f
     two = a * v + b * u + c * x + d * w
     divisor = (r * r - s * s) * q
     return (one * r - two * s) / divisor, (two * r - one * s) / divisor
+
+
+def root_seed(root: complex, seed: complex, body: complex, degree: int) -> complex:
+    """Return root * seed / (degree * body), rounding only the two final ratios."""
+    (a, b, c, d, e, f), q = integers(
+        (root.real, root.imag, seed.real, seed.imag, body.real, body.imag)
+    )
+    x, y = a * c - b * d, a * d + b * c
+    den = q * degree * (e * e + f * f)
+    return complex((x * e + y * f) / den, (y * e - x * f) / den)

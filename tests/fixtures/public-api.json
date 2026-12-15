@@ -1,0 +1,160 @@
+{
+  "cauchy": [
+    "PolynomialCauchyField"
+  ],
+  "coordinates": [
+    "Cartesian2D",
+    "Polar2D"
+  ],
+  "core": [
+    "BASIS",
+    "DomainError",
+    "EPS",
+    "I",
+    "J",
+    "NonFiniteError",
+    "NonInvertibleError",
+    "ONE",
+    "Ultra",
+    "ZERO"
+  ],
+  "exact": [
+    "ExactBinary",
+    "ExactComplex",
+    "ExactDual",
+    "ExactSquareRoots",
+    "ExactUltra",
+    "QEPS",
+    "QI",
+    "QJ",
+    "QONE",
+    "QZERO"
+  ],
+  "exact_formula": [
+    "ExactFormula",
+    "evaluate_exact"
+  ],
+  "exact_geometry": [
+    "CircleIntersection2D",
+    "barycentric2d",
+    "circle_intersection2d",
+    "circumcircle2d",
+    "incircle2d",
+    "line_intersection2d",
+    "orientation2d",
+    "rational_point2",
+    "segment_intersection2d"
+  ],
+  "exact_linalg": [
+    "ExactLinearSolution",
+    "ExactMatrix",
+    "exact_solution_space",
+    "exact_solve"
+  ],
+  "exact_polynomial": [
+    "ExactPolynomial"
+  ],
+  "expressions": [
+    "BoundFormula",
+    "Calculation",
+    "FormulaSystem",
+    "Parameter",
+    "SimpleCalculation"
+  ],
+  "fields": [
+    "CoordinateMap",
+    "CoordinateSpace",
+    "FieldGrid",
+    "FieldView",
+    "LocatedUltra",
+    "SpaceTimePoint",
+    "UltraField"
+  ],
+  "formula": [
+    "ExpressionError",
+    "Formula",
+    "evaluate",
+    "evaluate_system"
+  ],
+  "framework": [
+    "BarFramework2D"
+  ],
+  "hopfion": [
+    "exact_hopfion",
+    "hopfion"
+  ],
+  "linalg": [
+    "InconsistentSystemError",
+    "LinearSolution",
+    "SingularSystemError",
+    "solution_space",
+    "solve",
+    "solve_channels"
+  ],
+  "matrix": [
+    "M2R",
+    "Matrix"
+  ],
+  "maxwell": [
+    "MaxwellField",
+    "MaxwellMode",
+    "MaxwellState"
+  ],
+  "maxwell_fft": [
+    "periodic_maxwell_field"
+  ],
+  "mechanisms": [
+    "Actor",
+    "Freedom",
+    "Joint",
+    "Machine",
+    "Mechanism"
+  ],
+  "numbers": [
+    "Binary",
+    "Complex",
+    "Dual",
+    "Hypercomplex",
+    "RootSet"
+  ],
+  "plane_geometry": [
+    "CIRCULAR",
+    "HYPERBOLIC",
+    "PARABOLIC",
+    "PlaneIsometry",
+    "PlanePolar",
+    "QuadraticPlane",
+    "metric_dot",
+    "metric_project",
+    "metric_reflect"
+  ],
+  "polar": [
+    "PolarForm",
+    "UltraRoots"
+  ],
+  "polarization": [
+    "ExactStokes"
+  ],
+  "polynomial": [
+    "Polynomial",
+    "guess"
+  ],
+  "quadric": [
+    "SegreQuadricPoint"
+  ],
+  "surfaces": [
+    "ParametricSurface",
+    "SeamReport",
+    "SurfaceSeam",
+    "mobius_strip",
+    "torus"
+  ],
+  "transformations": [
+    "ChartCoordinate",
+    "Mobius",
+    "ModeOperator",
+    "ProjectivePoint",
+    "cross_ratio",
+    "projective_path"
+  ]
+}
