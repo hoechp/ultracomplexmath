@@ -19,6 +19,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+from examples._labs import write_lab
 from examples._plotting import (
     CYAN,
     FG,
@@ -35,6 +36,7 @@ from examples._plotting import (
 from examples.impact_data import (
     circuit_data as circuit_data,
     damping_data as damping_data,
+    engineering_data,
     formula_data as formula_data,
     optical_data as optical_data,
     serializable as serializable,
@@ -342,38 +344,12 @@ def render_formulas(output, data):
 
 
 def render_lab(output, optics, circuit, damping, formulas):
-    stride = damping["stride"]
-    payload = {
-        "optics": {
-            key: optics[key]
-            for key in (
-                "wavelengths",
-                "scales",
-                "angles",
-                "values",
-                "objective",
-                "chosen",
-                "nominal",
-            )
-        },
-        "circuit": {
-            key: circuit[key]
-            for key in ("frequencies", "observations", "z", "derivatives", "report")
-        },
-        "damping": {
-            "dampings": damping["dampings"],
-            "tau": damping["tau"][::stride],
-            "values": damping["values"][:, ::stride],
-            "critical": damping["critical"],
-        },
-        "formulas": {key: formulas[key] for key in ("steps", "fd", "ultra_errors")},
-    }
-    template = (ROOT / "examples/impact_lab.html").read_text(encoding="utf-8")
-    html = template.replace(
+    write_lab(
+        output / "impact-lab.html",
+        "impact-lab",
         "__IMPACT_DATA__",
-        json.dumps(serializable(payload, rounded=True), separators=(",", ":"), allow_nan=False),
+        engineering_data(optics, circuit, damping, formulas),
     )
-    (output / "impact-lab.html").write_text(html, encoding="utf-8", newline="\n")
     print(f"Rendered {output / 'impact-lab.html'}", flush=True)
 
 

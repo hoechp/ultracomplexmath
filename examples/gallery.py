@@ -59,6 +59,7 @@ from examples.gallery_models import (
     cosine_grid as cosine_grid,
     coupled_samples as coupled_samples,
     coupled_state as coupled_state,
+    mode_data,
     newton_grid as newton_grid,
     newton_point as newton_point,
     unpack as unpack,
@@ -521,18 +522,9 @@ def render_animation(output, frames=90):
 
 
 def render_lab(output):
-    times = np.linspace(0, 18, 241)
-    couplings = np.linspace(0.10, 0.90, 21)
-    data = {
-        "times": np.round(times, 8).tolist(),
-        "couplings": np.round(couplings, 8).tolist(),
-        "omega": OMEGA,
-        "samples": [np.round(coupled_samples(times, float(k)), 8).tolist() for k in couplings],
-    }
-    template = Path(__file__).with_name("gallery_lab.html").read_text(encoding="utf-8")
-    html = template.replace("/*__ULTRA_DATA__*/", json.dumps(data, separators=(",", ":")))
-    (output / "lab.html").write_text(html, encoding="utf-8", newline="\n")
-    print("Rendered standalone lab.html", flush=True)
+    from examples._labs import write_lab
+
+    write_lab(output / "lab.html", "lab", "/*__ULTRA_DATA__*/", mode_data())
 
 
 def verify_math():

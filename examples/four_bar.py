@@ -3,10 +3,10 @@
 Run python -m examples.four_bar from a checkout.
 """
 
-import json
 from fractions import Fraction
 from pathlib import Path
 
+from examples._labs import write_lab
 from ultracomplexmath import (
     CIRCULAR,
     QEPS,
@@ -90,9 +90,7 @@ def samples(steps=16):
 
 
 def render(output):
-    template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
-    data = json.dumps(samples(), separators=(",", ":"))
-    output.write_text(template.replace("__SAMPLES__", data), encoding="utf-8", newline="\n")
+    write_lab(output, "four-bar", "__SAMPLES__", samples())
 
 
 if __name__ == "__main__":

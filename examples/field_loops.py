@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import cmath
-import json
 import math
 from dataclasses import dataclass
 from pathlib import Path
 
+from examples._labs import GUIDE, encode, write_lab
 from examples.loop_model import experiment_data
 from ultracomplexmath import ONE, CoordinateSpace, DomainError, J, Ultra, UltraField
 
@@ -66,26 +66,22 @@ def presets() -> list[dict[str, object]]:
 
 
 def render(output: Path) -> None:
-    template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
-    data = {"clearance": CLEARANCE, "presets": presets()}
-    for marker, name in (
-        ("INTRO", "focus.html"),
-        ("END", "extension.html"),
-        ("STYLE", "focus.css"),
-        ("SCRIPT", "focus.js"),
-    ):
-        template = template.replace(
-            f"__GUIDE_{marker}__", (ROOT / "examples/guide" / name).read_text(encoding="utf-8")
+    parts = {
+        f"__GUIDE_{marker}__": (GUIDE / name).read_text(encoding="utf-8")
+        for marker, name in (
+            ("INTRO", "focus.html"),
+            ("END", "extension.html"),
+            ("STYLE", "focus.css"),
+            ("SCRIPT", "focus.js"),
         )
-    template = template.replace(
-        "__GUIDE_DATA__", json.dumps(experiment_data(), allow_nan=False, separators=(",", ":"))
-    )
-    output.write_text(
-        template.replace(
-            "__FIELD_DATA__", json.dumps(data, allow_nan=False, separators=(",", ":"))
-        ),
-        encoding="utf-8",
-        newline="\n",
+    }
+    parts["__GUIDE_DATA__"] = encode(experiment_data())
+    write_lab(
+        output,
+        "field-loops",
+        "__FIELD_DATA__",
+        {"clearance": CLEARANCE, "presets": presets()},
+        parts=parts,
     )
 
 

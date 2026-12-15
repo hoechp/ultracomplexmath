@@ -248,3 +248,33 @@ def serializable(value, rounded=False):
     if isinstance(value, complex):
         return serializable([value.real, value.imag], rounded)
     return value
+
+
+def engineering_data(optics, circuit, damping, formulas):
+    stride = damping["stride"]
+    payload = {
+        "optics": {
+            key: optics[key]
+            for key in (
+                "wavelengths",
+                "scales",
+                "angles",
+                "values",
+                "objective",
+                "chosen",
+                "nominal",
+            )
+        },
+        "circuit": {
+            key: circuit[key]
+            for key in ("frequencies", "observations", "z", "derivatives", "report")
+        },
+        "damping": {
+            "dampings": damping["dampings"],
+            "tau": damping["tau"][::stride],
+            "values": damping["values"][:, ::stride],
+            "critical": damping["critical"],
+        },
+        "formulas": {key: formulas[key] for key in ("steps", "fd", "ultra_errors")},
+    }
+    return serializable(payload, rounded=True)

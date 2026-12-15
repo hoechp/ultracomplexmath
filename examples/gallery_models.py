@@ -93,3 +93,16 @@ def newton_grid(resolution=320, progress=False):
         if progress and row % 40 == 0:
             print(f"Newton basins: {row + 1}/{resolution} rows", flush=True)
     return coordinates, labels, steps
+
+
+def mode_data():
+    import numpy as np
+
+    times = np.linspace(0, 18, 241)
+    couplings = np.linspace(0.10, 0.90, 21)
+    return {
+        "times": np.round(times, 8).tolist(),
+        "couplings": np.round(couplings, 8).tolist(),
+        "omega": OMEGA,
+        "samples": [np.round(coupled_samples(times, float(k)), 8).tolist() for k in couplings],
+    }

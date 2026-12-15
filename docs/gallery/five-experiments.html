@@ -218,8 +218,36 @@
         }
       }
     </style>
-  </head>
+  <meta name="generator" content="ultracomplexmath 0.7.0">
+<style>.ucm-bar,.ucm-end,.ucm-prompt {
+  font: 500 .93rem/1.5 system-ui,sans-serif;
+  letter-spacing: normal;
+  text-align: left;
+}
+.ucm-bar,.ucm-end { background:#0c3034; color:#e7f2eb; }
+.ucm-row,.ucm-prompt { width:min(100% - 2.4rem,72rem);margin-inline:auto; }
+.ucm-row,.ucm-links { display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1.4rem; }
+.ucm-row { justify-content:space-between;padding-block:.68rem; }
+.ucm-bar a,.ucm-end a { color:#80e6d5;text-decoration:underline;text-underline-offset:.2em; }
+.ucm-bar a:hover,.ucm-end a:hover,.ucm-end span a { color:#ffd483; }
+.ucm-bar a:focus-visible,.ucm-end a:focus-visible { outline:2px solid #ffd483;outline-offset:3px; }
+.ucm-bar span { font-size:.8rem;color:#c3dad6; }
+.ucm-prompt { margin-top:1.3rem; }
+.ucm-prompt strong { margin-right:.4rem; }
+.ucm-end { margin-top:2rem;padding-block:1.4rem; }
+.ucm-end strong { color:#ffd483; }
+.ucm-end p { color:inherit;font:inherit;max-width:48rem;margin:.25rem 0 .8rem; }
+.ucm-links { gap:.6rem 1.3rem; }
+@media (max-width:520px) {
+  .ucm-bar .ucm-row { gap:.12rem 1rem; }
+  .ucm-bar span { font-size:.73rem; }
+}
+</style>
+</head>
   <body>
+<div class="ucm-bar" role="navigation" aria-label="Gallery">
+<div class="ucm-row"><a href="index.html">← Ultracomplex Math</a>
+<span>Five experiments · v0.7.0</span></div></div><div class="ucm-prompt"><strong>What disappears when you project?</strong> Switch from roots to light and change a phase.</div>
     <main>
       <header>
         <span>ULTRACOMPLEX MATH</span
@@ -659,5 +687,10 @@
       window.addEventListener("hashchange", page);
       page();
     </script>
-  </body>
+  <div class="ucm-end" role="navigation" aria-label="Explore further">
+<div class="ucm-row"><div><strong>Try a second run</strong>
+<p>A relative phase moves the polarized state. Change the polarized fraction to zero. Does the same retarder still change any Stokes parameter?</p></div>
+<div class="ucm-links"><a href="maxwell.html">Explore the field</a><a href="https://github.com/hoechp/ultracomplexmath/blob/master/docs/five-experiments.md">Derivation on GitHub ↗</a>
+<a href="index.html">All labs</a><span>Next · <a href="impact-lab.html">Engineering lab</a> →</span></div></div></div>
+</body>
 </html>

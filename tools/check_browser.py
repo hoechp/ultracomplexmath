@@ -1,0 +1,119 @@
+"""Optional Playwright test of the shipped HTML, including the actual displayed digits."""
+
+import argparse
+import math
+from fractions import Fraction
+from itertools import product
+from pathlib import Path
+
+from examples._labs import LABS, ROOT
+from examples.loop_model import PATHS, STEPS, D, exact_step, position, wave_turns
+from ultracomplexmath import EPS, J
+
+SAMPLES = """([name,shift,method]) => {
+  const el=id=>document.getElementById(id);
+  document.querySelector('[data-path="'+name+'"]').click();
+  el('shift').value=shift;
+  el('shift').dispatchEvent(new Event('input'));
+  el('method').value=method;
+  el('method').dispatchEvent(new Event('change'));
+  const num=s=>parseFloat(s.replace('−','-'));
+  return Array.from({length:241}, (_,i)=>{
+    el('scrub').value=i;
+    el('scrub').dispatchEvent(new Event('input'));
+    return [num(el('share').textContent)/100,num(el('rate').textContent),
+      ...[...el('basis-grid').querySelectorAll('span')].map(e=>num(e.textContent))];
+  });
+}"""
+
+WAVES = """() => {
+  const el=id=>document.getElementById(id), output=[];
+  for(let z=0;z<=24;++z) for(let t=0;t<=48;++t){
+    el('depth').value=z;el('clock').value=t;
+    el('clock').dispatchEvent(new Event('input'));
+    output.push(el('wave-result').textContent);
+  }
+  return output;
+}"""
+
+
+def check_focus(page) -> None:
+    total = 0
+    for name in PATHS:
+        exact = [exact_step(name, Fraction(k, STEPS)) for k in range(STEPS + 1)]
+        for shift in (-16, 0, 16):
+            expected = []
+            previous = None
+            for z, root in exact:
+                if shift:
+                    u = z.approximate() - J + (shift / 256 + EPS) * D.approximate()
+                    previous = u.polar(previous=previous)
+                    value = previous.root()
+                    a, b = complex(value.real, value.i), complex(value.j, value.ij)
+                    da, db = complex(value.eps, value.eps_i), complex(value.eps_j, value.eps_ij)
+                    norm = abs(a) ** 2 + abs(b) ** 2
+                    share = abs(b) ** 2 / norm
+                    rate = (
+                        2
+                        * ((1 - share) * db * b.conjugate() - share * da * a.conjugate()).real
+                        / norm
+                    )
+                else:
+                    value = root.approximate()
+                    reading = position(root)
+                    share, rate = float(reading.real), float(reading.eps)
+                expected.append((share, rate, *value))
+            for method in ("time", "analyzers"):
+                rows = page.evaluate(SAMPLES, [name, shift, method])
+                for i, (row, want) in enumerate(zip(rows, expected, strict=True)):
+                    for col, (a, b) in enumerate(zip(row, want, strict=True)):
+                        delta = 0.0005 if col == 1 else 0.00005
+                        assert abs(a - b) <= delta + 1e-12, (name, shift, method, i, col, a, b)
+                        total += 1
+    print(f"Checked {total} displayed readings and coefficients.")
+    page.locator('[data-path="right"]').click()
+    page.locator("#unshift").click()
+    page.locator("#sampling summary").click()
+    page.locator("#density").select_option("2")
+    page.locator("#finish").click()
+    assert "Sparse tracking missed" in page.locator("#verdict").inner_text()
+    assert "Continued root 80%" in page.locator("#sparse").inner_text()
+    outputs = page.evaluate(WAVES)
+    for (z, t), answer in zip(product(range(25), range(49)), outputs, strict=True):
+        try:
+            turns = wave_turns(z * math.pi / 24, t * math.pi / 24)
+        except ValueError:
+            assert answer.startswith("A zero lies on the circle")
+        else:
+            assert answer.startswith(f"Turns {turns}.")
+    print(f"Checked {len(outputs)} space-time settings including singular paths.")
+
+
+def main() -> None:
+    from playwright.sync_api import sync_playwright
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--browser", type=Path, help="existing Chromium or Chrome executable")
+    parser.add_argument("--gallery", type=Path, default=ROOT / "docs/gallery")
+    args = parser.parse_args()
+    errors = []
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(
+            executable_path=args.browser, headless=True, args=["--mute-audio"]
+        )
+        page = browser.new_page(offline=True)
+        page.on("pageerror", lambda exc: errors.append(str(exc)))
+        page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
+        for width in (320, 390, 1366):
+            page.set_viewport_size({"width": width, "height": 850})
+            for name in ("index", *LABS):
+                page.goto((args.gallery / f"{name}.html").resolve().as_uri())
+                assert page.evaluate("document.documentElement.scrollWidth") <= width, (name, width)
+        page.goto((args.gallery / "field-loops.html").resolve().as_uri())
+        check_focus(page)
+        browser.close()
+    assert not errors, errors
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ultracomplex Math · Eight experiments</title>
+  <style>
+    * { box-sizing:border-box }
+    body { font:1rem/1.53 system-ui,sans-serif; color:#103433; background:#f7f8f2; margin:0 }
+    header,main,footer { width:min(73rem,100% - 2.4rem); margin-inline:auto }
+    header,footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.3rem 1rem; padding:1.15rem 0 }
+    header { border-bottom:1px solid #cad9cf; font-weight:750 }
+    header span, h2 span, small { font:700 .79rem/1.5 ui-monospace,Consolas,monospace; color:#006960; letter-spacing:.075em; text-transform:uppercase }
+    header span { text-transform:none; letter-spacing:.02em; font-size:.96rem }
+    a { color:#006960; font-weight:650; text-underline-offset:.2em; text-decoration-color:#9bbfba }
+    a:hover { color:#a03c18; text-decoration-color:currentColor }
+    a:focus-visible { outline:3px solid #c24c1c; outline-offset:4px }
+    h1 { font-size:clamp(2.45rem,4.8vw,4.3rem); line-height:1.03; letter-spacing:-.052em; margin:.75rem 0 1.15rem }
+    article { display:grid; grid-template-columns: .92fr 1.28fr; align-items:center; gap:2.5rem; padding:3.3rem 0 3rem }
+    article p { max-width:32rem; margin:.3rem 0 1.6rem; font-size:1.08rem; line-height:1.58 }
+    .start { display:inline-block; background:#006960; color:white; padding:.78rem 1.27rem; border-radius:2rem; text-decoration:none }
+    .start:hover { background:#0c3034; color:white }
+    figure { margin:0 }
+    svg { display:block; width:100%; height:auto }
+    figcaption { margin-top:.75rem; font-size:.92rem; color:#375b56; max-width:40rem }
+    .routes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2.1rem }
+    h2 { font-size:clamp(1.16rem,1.9vw,1.48rem); line-height:1.2; margin:0; padding:1.2rem 0 .45rem; border-top:2px solid #0c3034; letter-spacing:-.025em }
+    h2 span { color:#a03c18; margin-right:.45rem; vertical-align:middle }
+    ol { list-style:none; padding:0; margin:0 }
+    li { padding:.85rem 0 }
+    li+li { border-top:1px solid #cad9cf }
+    li a { font-size:1.06rem }
+    li a::after { content:" →" }
+    li p { margin:.23rem 0 0; color:#375b56; font-size:.94rem }
+    footer { border-top:1px solid #cad9cf; margin-top:2.25rem; font-size:.91rem; padding:1.4rem 0 2.4rem }
+    @media (max-width:880px) {
+      article { grid-template-columns:1fr; gap:1.6rem; padding:2rem 0 }
+      article p { max-width:40rem }
+      .routes { grid-template-columns:1fr; gap:1.25rem }
+      li { padding:.72rem 0 }
+      h2 { font-size:1.37rem }
+    }
+  </style>
+</head>
+<body>
+  <header>Ultracomplex Math <span>i² = −1 &nbsp; j² = 1 &nbsp; ε² = 0</span></header>
+  <main>
+    <article>
+      <div>
+        <small>Start here · Field loops</small>
+        <h1>Which focus comes back?</h1>
+        <p>Mark one focus of a polarization ellipse. Follow a closed path through the field. The ellipse returns unchanged. Where is your mark?</p>
+        <a class="start" href="field-loops.html">Try the experiment →</a>
+      </div>
+      <figure>
+        __DIAGRAM__
+        <figcaption>One loop swaps the foci. The gold bar measures from the right edge, in diameters. Predict what happens if you enclose both points.</figcaption>
+      </figure>
+    </article>
+    <div class="routes" role="navigation" aria-label="Three routes through eight labs">
+      __ROUTES__
+    </div>
+  </main>
+  <footer>
+    <span>Ultracomplex Math v__VERSION__ · Each lab runs offline in a single HTML file.</span>
+    <a href="https://github.com/hoechp/ultracomplexmath/tree/master/docs/gallery">Sources &amp; derivations on GitHub ↗</a>
+  </footer>
+</body>
+</html>

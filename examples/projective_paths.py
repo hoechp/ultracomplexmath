@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 from examples._channels import MINUS, PLUS
+from examples._labs import write_lab
 from ultracomplexmath import EPS, ONE, J, ProjectivePoint, Ultra, projective_path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,14 +49,16 @@ def sample_path(point_at, parameters):
     }
 
 
-def main():
+def render(output: Path) -> None:
     samples = {
         "pole": sample_path(pole_point, [k / 20 for k in range(-60, 61)]),
         "glass": sample_path(glass_point, [k / 40 for k in range(141)]),
     }
-    source = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
-    page = source.replace("__PATHS__", json.dumps(samples, allow_nan=False, separators=(",", ":")))
-    (ROOT / "docs/gallery/projective-paths.html").write_text(page, encoding="utf-8", newline="\n")
+    write_lab(output, "projective-paths", "__PATHS__", samples)
+
+
+def main() -> None:
+    render(ROOT / "docs/gallery/projective-paths.html")
 
 
 if __name__ == "__main__":
