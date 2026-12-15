@@ -7,12 +7,25 @@ Only fitting/uncertainty analysis imports NumPy; the forward models need no extr
 
 from __future__ import annotations
 
-import cmath
 import math
 import random
 from dataclasses import dataclass
 from fractions import Fraction
 
+from examples._channels import MINUS as MINUS, PLUS as PLUS, QMINUS as QMINUS, QPLUS as QPLUS
+from examples.engineering_inputs import (
+    DEFAULT_CIRCUIT as DEFAULT_CIRCUIT,
+    INITIAL_CIRCUIT as INITIAL_CIRCUIT,
+    LAYERS as LAYERS,
+    Circuit as Circuit,
+    optical_media as optical_media,
+    positive as positive,
+)
+from examples.engineering_references import (
+    coating_reference as coating_reference,
+    impedance_reference as impedance_reference,
+    oscillator_reference as oscillator_reference,
+)
 from ultracomplexmath import (
     EPS,
     ONE,
@@ -25,39 +38,12 @@ from ultracomplexmath import (
     ExactMatrix,
     ExactUltra,
     I,
-    J,
     Mobius,
     ModeOperator,
     ProjectivePoint,
     Ultra,
     solve_channels,
 )
-
-PLUS, MINUS = (ONE + J) / 2, (ONE - J) / 2
-QPLUS, QMINUS = (QONE + QJ) / 2, (QONE - QJ) / 2
-# Illustrative nondispersive indices, not measured materials data.
-LAYERS = ((1.22, 550 / (4 * 1.22)), (1.38, 550 / (4 * 1.38)))
-
-
-def positive(**values):
-    for name, value in values.items():
-        if not math.isfinite(value) or value <= 0:
-            raise ValueError(f"{name} must be finite and positive")
-
-
-def optical_media(wavelength_nm, angle_deg, layers, substrate_index, scale):
-    """Real propagating s/p admittances; air incidence, no absorption or TIR."""
-    positive(wavelength_nm=wavelength_nm, substrate_index=substrate_index, scale=scale)
-    if not math.isfinite(angle_deg) or not 0 <= angle_deg < 85:
-        raise ValueError("angle_deg must be in [0, 85)")
-    transverse = math.sin(math.radians(angle_deg))
-    indices = [1.0] + [n for n, _ in layers] + [substrate_index]
-    for n, d in layers:
-        positive(index=n, thickness_nm=d)
-    if any(n <= transverse for n in indices):
-        raise ValueError("This example requires real propagating waves in every medium")
-    cosines = [math.sqrt(1 - (transverse / n) ** 2) for n in indices]
-    return indices, cosines
 
 
 @dataclass(frozen=True)
@@ -88,41 +74,6 @@ def coating_response(wavelength_nm, angle_deg=0.0, scale=1.0, layers=LAYERS, sub
     r = (admittances[0] * point.y - point.x) / denominator
     t = 2 * admittances[0] / denominator
     return OpticalResponse(r, t, r.abs2(), admittances[-1] / admittances[0] * t.abs2(), total)
-
-
-def coating_reference(wavelength_nm, angle_deg=0.0, scale=1.0, layers=LAYERS, substrate_index=1.52):
-    """Independent ordinary-complex Fresnel reflection recursion, no matrices."""
-    ns, cs = optical_media(wavelength_nm, angle_deg, layers, substrate_index, scale)
-    result = []
-    for polarization in ("s", "p"):
-        qs = [n * c if polarization == "s" else n / c for n, c in zip(ns, cs, strict=True)]
-        r = (qs[-2] - qs[-1]) / (qs[-2] + qs[-1])
-        for k in reversed(range(len(layers))):
-            n, d = layers[k]
-            delta = 2 * math.pi * n * cs[k + 1] * d * (scale if k == 0 else 1) / wavelength_nm
-            interface = (qs[k] - qs[k + 1]) / (qs[k] + qs[k + 1])
-            propagation = cmath.exp(-2j * delta)
-            r = (interface + r * propagation) / (1 + interface * r * propagation)
-        result.append(r)
-    return tuple(result)
-
-
-@dataclass(frozen=True)
-class Circuit:
-    """Rs + (Cf || (Rp + (Rct || Cdl))); ohms and farads."""
-
-    rs: float = 20.0
-    rp: float = 2400.0
-    rct: float = 9000.0
-    cf: float = 8e-9
-    cdl: float = 4e-6
-
-    def __post_init__(self):
-        positive(rs=self.rs, rp=self.rp, rct=self.rct, cf=self.cf, cdl=self.cdl)
-
-
-DEFAULT_CIRCUIT = Circuit()
-INITIAL_CIRCUIT = Circuit(rp=1200, rct=5000)
 
 
 def circuit_system(omega, rs, rp, rct, cf, cdl, imaginary, zero, one):
@@ -156,17 +107,6 @@ def impedance_channels(frequency_hz, circuit=DEFAULT_CIRCUIT):
         ONE,
     )
     return solve_channels(matrix, rhs)[0]
-
-
-def impedance_reference(frequency_hz, circuit=DEFAULT_CIRCUIT):
-    """Independent series/parallel reduction and its explicit derivatives."""
-    positive(frequency_hz=frequency_hz)
-    omega = 2 * math.pi * frequency_hz
-    d = 1 + 1j * omega * circuit.rct * circuit.cdl
-    branch = circuit.rp + circuit.rct / d
-    y = 1j * omega * circuit.cf + 1 / branch
-    z = circuit.rs + 1 / y
-    return z, circuit.rp / (y * branch) ** 2, circuit.rct / (y * branch * d) ** 2
 
 
 def synthetic_spectrum(frequencies, circuit=DEFAULT_CIRCUIT, seed=2317, relative_noise=0.006):
@@ -299,31 +239,6 @@ def exact_circuit_audit():
     if any(x != QZERO for x in residual) or solution[0] != reference:
         raise AssertionError("Exact circuit identity failed")
     return {"impedance": solution[0], "residual": residual}
-
-
-def oscillator_reference(tau, damping):
-    """Independent continuous solution for q(0)=1, v(0)=0, v=dq/dtau."""
-    if not math.isfinite(damping) or damping < 0 or not math.isfinite(tau) or tau < 0:
-        raise ValueError("tau and damping must be finite and nonnegative")
-    delta = damping * damping - 1
-    decay = math.exp(-damping * tau)
-    if delta == 0:
-        return decay * (1 + tau), -decay * tau
-    if abs(delta) * tau * tau < 1e-6:
-        # Entire C_delta/S_delta series removes cancellation close to criticality.
-        x = delta * tau * tau
-        c = 1 + x / 2 + x * x / 24 + x**3 / 720
-        s = tau * (1 + x / 6 + x * x / 120 + x**3 / 5040)
-        return decay * (c + damping * s), -decay * s
-    if delta < 0:
-        w = math.sqrt(-delta)
-        c, s = math.cos(w * tau), math.sin(w * tau) / w
-        return decay * (c + damping * s), -decay * s
-    k = math.sqrt(delta)
-    # Decaying eigenvalues avoid overflow in exp(-z*t)*cosh(k*t).
-    slow, fast = -1 / (damping + k), -damping - k
-    e1, e2 = math.exp(slow * tau), math.exp(fast * tau)
-    return (-fast * e1 + slow * e2) / (2 * k), -(e1 - e2) / (2 * k)
 
 
 def oscillator_path(damping=1.0, step=0.05, steps=240):

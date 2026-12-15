@@ -23,45 +23,17 @@ from matplotlib.animation import FuncAnimation, PillowWriter
 from matplotlib.colors import Normalize
 from PIL import Image, ImageSequence
 
-from ultracomplexmath import Ultra, UltraField, __version__, mobius_strip, torus
-
-from .gallery import BG, FG, MUTED, configure
-
-WAVE_FORMULA = (
-    "exp(i*(1.6*x+0.6*y+0.4*z-(speed+eps)*omega1*t)+j*0.35+i*j*0.45)"
-    "+0.8*exp(i*(-0.9*x+1.8*y-0.5*z-(speed+eps)*omega2*t)-j*0.2-i*j*0.25)"
+from examples.field_models import (
+    MOBIUS_FORMULA as MOBIUS_FORMULA,
+    TORUS_FORMULA as TORUS_FORMULA,
+    WAVE_FORMULA as WAVE_FORMULA,
+    interference_field as interference_field,
+    surface_fields as surface_fields,
+    wave_samples as wave_samples,
 )
-TORUS_FORMULA = "exp(i*(2*u-3*v-t)+j*0.3*cos(u)+i*j*0.45*sin(v))*(1+eps*0.2*cos(u+v))"
-MOBIUS_FORMULA = "exp(i*(2*u-t)+j*0.8*v*cos(u/2))*(1+eps*v*sin(u/2))"
+from ultracomplexmath import Ultra, UltraField, __version__, torus
 
-
-def interference_field(speed=1.0):
-    return UltraField.from_formula(
-        WAVE_FORMULA,
-        parameters={"speed": speed, "omega1": math.sqrt(3.08), "omega2": math.sqrt(4.3)},
-        name="two plane waves",
-    )
-
-
-def surface_fields():
-    ring, strip = torus(), mobius_strip()
-    return (
-        (ring, UltraField.from_formula(TORUS_FORMULA, space=ring.space)),
-        (strip, UltraField.from_formula(MOBIUS_FORMULA, space=strip.space)),
-    )
-
-
-def wave_samples(size=121, *, time=1.2, z=0.0):
-    axis = np.linspace(-5, 5, size)
-    grid = interference_field().map(Ultra.abs2).slice(z=z, t=time).sample({"x": axis, "y": axis})
-    a = grid.to_numpy()
-    # Each measurement is named explicitly; no coefficient is a space axis.
-    return axis, (
-        a[..., 0] + a[..., 1],
-        a[..., 0] - a[..., 1],
-        a[..., 4] + a[..., 5],
-        a[..., 4] - a[..., 5],
-    )
+from ._plotting import BG, FG, MUTED, configure
 
 
 def save_figure(fig, path):

@@ -4,8 +4,15 @@ import math
 
 import pytest
 
-from ultracomplexmath import Binary, DomainError, Dual, Joint, Mechanism, metric_project
-from ultracomplexmath import geometry as g
+from ultracomplexmath import (
+    Binary,
+    DomainError,
+    Dual,
+    Joint,
+    Mechanism,
+    geometry as g,
+    metric_project,
+)
 from ultracomplexmath._vectors import project, unit
 
 

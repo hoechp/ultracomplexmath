@@ -3,8 +3,7 @@ import random
 
 import pytest
 
-from ultracomplexmath import DomainError
-from ultracomplexmath import geometry as g
+from ultracomplexmath import DomainError, geometry as g
 from ultracomplexmath.matrix import M2R, Matrix
 from ultracomplexmath.mechanisms import Actor, Freedom, Joint, Machine, Mechanism
 from ultracomplexmath.numbers import Binary, Complex, Dual

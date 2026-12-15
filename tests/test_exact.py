@@ -5,8 +5,7 @@ from fractions import Fraction as F
 from itertools import permutations
 
 import pytest
-from hypothesis import given, settings
-from hypothesis import strategies as st
+from hypothesis import given, settings, strategies as st
 
 # An independent literal multiplication table, shared with the numerical oracle.
 from test_core import TABLE

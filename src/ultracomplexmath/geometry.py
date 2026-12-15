@@ -8,53 +8,21 @@ from dataclasses import dataclass
 
 from ._vectors import (
     BASE as BASE,
-)
-from ._vectors import (
     ZERO3 as ZERO3,
-)
-from ._vectors import (
     Frame as Frame,
-)
-from ._vectors import (
     Vector as Vector,
-)
-from ._vectors import (
     add as add,
-)
-from ._vectors import (
     angle as angle,
-)
-from ._vectors import (
     cross as cross,
-)
-from ._vectors import (
     dot as dot,
-)
-from ._vectors import (
     isclose as isclose,
-)
-from ._vectors import (
     length as length,
-)
-from ._vectors import (
     project as project,
-)
-from ._vectors import (
     reject as reject,
-)
-from ._vectors import (
     rotate as rotate,
-)
-from ._vectors import (
     scale as scale,
-)
-from ._vectors import (
     sub as sub,
-)
-from ._vectors import (
     unit as unit,
-)
-from ._vectors import (
     vector as vector,
 )
 from .core import DomainError

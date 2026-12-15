@@ -36,26 +36,28 @@ This ratio depends on a chosen basis and on the chosen focus. It is not a fracti
 ```python
 from ultracomplexmath import QONE, QI, QJ, QEPS, ExactStokes, ExactUltra
 
-a0, b0 = (3 + 4*QI)/5, (-3 + 4*QI)/10
-zeta, D = a0*a0 + b0*b0, a0*a0 - b0*b0
-u, v = zeta + QEPS*D, QI
-jones = ((QONE+QJ)*u + (QONE-QJ)*v)/2
+a0, b0 = (3 + 4 * QI) / 5, (-3 + 4 * QI) / 10
+zeta, D = a0 * a0 + b0 * b0, a0 * a0 - b0 * b0
+u, v = zeta + QEPS * D, QI
+jones = ((QONE + QJ) * u + (QONE - QJ) * v) / 2
 stokes = ExactStokes.from_jones(jones)
 
-def check(w):
-    assert w*w == u + QJ*QI*v
-    r, l = (ExactUltra.from_channels(c, c) for c in w.channels())
-    q = r*l.conjugate("i")
-    a = (r.abs2() + l.abs2())/2
-    assert q*q == stokes.s1 + QI*stokes.s2
-    assert 2*a*a == stokes.s0 + q.abs2()
-    return q, (QONE-q.real_part()/a)/2
 
-w = a0 + QJ*b0 + QEPS*(a0-QJ*b0)/2
+def check(w):
+    assert w * w == u + QJ * QI * v
+    r, l = (ExactUltra.from_channels(c, c) for c in w.channels())
+    q = r * l.conjugate("i")
+    a = (r.abs2() + l.abs2()) / 2
+    assert q * q == stokes.s1 + QI * stokes.s2
+    assert 2 * a * a == stokes.s0 + q.abs2()
+    return q, (QONE - q.real_part() / a) / 2
+
+
+w = a0 + QJ * b0 + QEPS * (a0 - QJ * b0) / 2
 q, p = check(w)
-assert q == 3*QONE/4 + 24*QI/25 + 5*QEPS/4
-assert p == (5*QONE - 8*QEPS)/25
-assert check(-QJ*w) == (-q, (20*QONE + 8*QEPS)/25)
+assert q == 3 * QONE / 4 + 24 * QI / 25 + 5 * QEPS / 4
+assert p == (5 * QONE - 8 * QEPS) / 25
+assert check(-QJ * w) == (-q, (20 * QONE + 8 * QEPS) / 25)
 assert check(-w) == check(w)
 ```
 
@@ -76,41 +78,40 @@ from ultracomplexmath import MaxwellField, MaxwellMode
 
 wave = MaxwellMode.traveling
 modes = [
-    wave((3*s, 0, 4*t), (-0.75j*s, 0, 9j*t/16))
-    for s, t in product((-1, 1), repeat=2)
+    wave((3 * s, 0, 4 * t), (-0.75j * s, 0, 9j * t / 16)) for s, t in product((-1, 1), repeat=2)
 ]
-modes += [wave((0, 3*s, 4), (1.5*s, 0, 0)) for s in (-1, 1)]
+modes += [wave((0, 3 * s, 4), (1.5 * s, 0, 0)) for s in (-1, 1)]
 field = MaxwellField(modes + [wave((0, 0, 5), (0, 1j, 0))])
 
+
 def mark(s, previous):
-    A = (1-s)*(3+4j)/5 - s*(-3+4j)/10
-    B = -1/(2*A)
-    zeta = A*A + B*B
-    x, y = asin(zeta.real/3)/3, asin(zeta.imag/3)/3
-    e, f = [
-        [v.real for v in field.at(x, y, 0, time=t).electric]
-        for t in (0, pi/10)
-    ]
-    xx, yy = e[0]**2 + f[0]**2, e[1]**2 + f[1]**2
-    xy = e[0]*e[1] + f[0]*f[1]
-    gap = hypot(xx-yy, 2*xy)
-    if gap <= 1e-12*(xx+yy):
+    A = (1 - s) * (3 + 4j) / 5 - s * (-3 + 4j) / 10
+    B = -1 / (2 * A)
+    zeta = A * A + B * B
+    x, y = asin(zeta.real / 3) / 3, asin(zeta.imag / 3) / 3
+    e, f = [[v.real for v in field.at(x, y, 0, time=t).electric] for t in (0, pi / 10)]
+    xx, yy = e[0] ** 2 + f[0] ** 2, e[1] ** 2 + f[1] ** 2
+    xy = e[0] * e[1] + f[0] * f[1]
+    gap = hypot(xx - yy, 2 * xy)
+    if gap <= 1e-12 * (xx + yy):
         raise ValueError("Unresolved foci in this display")
-    phi = atan2(2*xy, xx-yy)/2
-    q = sqrt(gap)*complex(cos(phi), sin(phi))
-    if (q*previous.conjugate()).real < 0:
+    phi = atan2(2 * xy, xx - yy) / 2
+    q = sqrt(gap) * complex(cos(phi), sin(phi))
+    if (q * previous.conjugate()).real < 0:
         q = -q
-    a = sqrt((xx+yy+gap)/2)
-    return q, (1-q.real/a)/2
+    a = sqrt((xx + yy + gap) / 2)
+    return q, (1 - q.real / a) / 2
+
 
 def follow(n):
-    q = 1+0j  # Choose the initial focus on the right.
-    for index in range(n+1):
-        q, P = mark(index/n, q)
+    q = 1 + 0j  # Choose the initial focus on the right.
+    for index in range(n + 1):
+        q, P = mark(index / n, q)
     return P
 
-assert abs(follow(240)-0.8) < 1e-12
-assert abs(follow(2)-0.2) < 1e-12
+
+assert abs(follow(240) - 0.8) < 1e-12
+assert abs(follow(2) - 0.2) < 1e-12
 ```
 
 **Try to break the rule.** With only two steps the nearer focus makes the wrong choice. Even agreement at the endpoints can hide an intermediate switch. A sampling guarantee needs information between the samples. In this experiment the four prescribed paths have an analytic derivative bound and 960 rationally verified interval inequalities. A freely drawn path needs its own checks.

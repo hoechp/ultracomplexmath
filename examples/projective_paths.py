@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from examples.impact_models import MINUS, PLUS
+from examples._channels import MINUS, PLUS
 from ultracomplexmath import EPS, ONE, J, ProjectivePoint, Ultra, projective_path
 
 ROOT = Path(__file__).resolve().parents[1]
