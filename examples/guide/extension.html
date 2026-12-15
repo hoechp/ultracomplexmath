@@ -9,11 +9,21 @@
       <input type="range" id="depth" min="0" max="24" value="0">
       <label for="clock">Time t &nbsp; <output id="clock-value"></output></label>
       <input type="range" id="clock" min="0" max="48" value="0">
+      <label for="wave-view">Show channels at p = 0</label>
+      <select id="wave-view"><option value="both">Both channels</option><option value="plus">Plus only</option><option value="minus">Minus only</option><option value="hidden">Hide both · predict first</option></select>
       <p role="status" id="wave-result"></p>
       <div class="buttons"><button id="boundary">Hit a zero</button><button id="depth-reset">Reset</button></div>
     </div>
   </div>
+  <label for="wave-position">Sample the circle at angle <output id="wave-angle"></output></label>
+  <input type="range" id="wave-position" min="0" max="48" value="0">
+  <div class="channel-pair" id="wave-pair">
+    <div id="view-plus"><strong>F₊</strong><output id="wave-plus"></output></div>
+    <div id="view-minus"><strong>F₋</strong><output id="wave-minus"></output></div>
+  </div>
+  <p id="wave-basis"></p>
   <p class="fine">The spatial chart here uses ζ = 3(sin x + i sin y). The seven-wave focus model above has a different spatial frequency. Their common input is the algebraic slice at z = t = p = 0.</p>
+  __GUIDE_MIXING__
 </section>
 <section class="chapter" id="origins">
   <p class="eyebrow">05 &nbsp; / &nbsp; The original question</p>

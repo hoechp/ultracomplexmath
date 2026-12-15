@@ -84,9 +84,32 @@ function render(){
  $("coefficient-table").replaceChildren(...pairs.map(([basis,name,a,b])=>{const tr=document.createElement("tr");for(const value of [basis,name,`${r[a].toFixed(5)}, ${r[b].toFixed(5)}`]){const td=document.createElement("td");td.textContent=value;tr.appendChild(td);}return tr;}));
 }
 inputs.forEach(input=>input.addEventListener("input",render));
-$("play").addEventListener("click",()=>{playing=!playing;$("play").textContent=playing?"Ⅱ Pause":"▶ Play";$("play").setAttribute("aria-pressed",String(playing));last=0;accumulator=0;});
-function animate(now){if(playing){if(last)accumulator+=Math.min(now-last,150);if(accumulator>=45){const advance=Math.floor(accumulator/45);inputs[0].value=(+inputs[0].value+advance)%241;accumulator%=45;render();}last=now;}requestAnimationFrame(animate);}
-window.addEventListener("resize",render);render();requestAnimationFrame(animate);
+let animation = 0;
+function setPlaying(value){
+ playing=value;
+ $("play").textContent=playing?"Ⅱ Pause":"▶ Play";
+ $("play").setAttribute("aria-pressed",String(playing));
+ last=0;
+ accumulator=0;
+ cancelAnimationFrame(animation);
+ animation=playing?requestAnimationFrame(animate):0;
+}
+$("play").addEventListener("click",()=>setPlaying(!playing));
+document.addEventListener("visibilitychange",()=>{if(document.hidden)setPlaying(false);});
+function animate(now){
+ if(!playing)return;
+ if(last)accumulator+=Math.min(now-last,150);
+ if(accumulator>=45){
+   const advance=Math.floor(accumulator/45);
+   inputs[0].value=(+inputs[0].value+advance)%241;
+   accumulator%=45;
+   render();
+ }
+ last=now;
+ animation=requestAnimationFrame(animate);
+}
+window.addEventListener("resize",render);
+render();
 </script>
 </body>
 </html>

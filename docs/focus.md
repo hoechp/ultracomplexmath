@@ -133,7 +133,7 @@ $$
 
 The factor two accounts for the time average of a squared sinusoid. Since $L=q^2$, keeping track of half the continuously unwrapped argument of $L$ tells us which direction the marked focus points. Equivalently, of the two opposite directions choose the one making an acute angle with the previous choice. The squared distances to the previous focus differ by four times a dot product, so the two criteria agree even if the radius changes. A right angle is a tie. A circular state has $L=0$ and has no separate foci.
 
-**Why include the diagonal reading?** Consider two paths of local ellipses independent of the prescribed Maxwell construction, each with $S_0=2$. Take $L_A=e^{it}$ and $L_B=\cos t+i$, for $0\le t\le 2\pi$. Both are attainable. In each case the symmetric matrix
+**Why include the diagonal reading?** Open [the two-polarizer comparison](gallery/field-loops.html#measurement) and sweep the angle before adding the third direction. Consider two paths of local ellipses independent of the prescribed Maxwell construction, each with $S_0=2$. Take $L_A=e^{it}$ and $L_B=\cos t+i$, for $0\le t\le 2\pi$. Both are attainable. In each case the symmetric matrix
 
 ```math
 G=\frac{1}{2}\begin{pmatrix}2+S_1&S_2\\S_2&2-S_1\end{pmatrix}
@@ -195,5 +195,7 @@ $$
 The first two groups have frequency and wave number 1. The last has frequency 2 and wave number 2 in each channel. Differentiating twice therefore gives $F_{tt}=\Delta F$ for the body and its variation. At $z=t=p=0$ the same eight-coordinate input reappears. This scalar field and the seven vector waves use different spatial charts.
 
 At $p=0$ keep the circle $|\zeta-1|=1$ fixed. The zeros are $C_+=e^{i(2z-t)}$ and $C_-=-e^{i(-2z-t)}$. The winding of each channel is one exactly when the corresponding zero lies inside this circle. If a zero lies on the boundary, regular continuation breaks down. Try $(z,t)=(0,0),(\pi/2,0),(\pi/4,\pi/2),(\pi/4,0)$ and then $(0,\pi/3)$. For freehand paths, check whole segments including the closing edge.
+
+[Change the channel view](gallery/field-loops.html#wave) to compare the two separate wave values and their reconstruction. The [coupling experiment](research/observation.md) adds an explicit swap to a separate generator.
 
 The roots keep four signs in combination. The labelled focus retains one bit. A single unlabelled ellipse retains neither. Compare [what survives a polarization measurement](five-experiments.md) or [follow both phases](polar-motion.md).

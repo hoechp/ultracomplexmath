@@ -29,7 +29,7 @@
   let loop="right", frames=[], screen=[], observed=[], animation=0, choice="",project;
   function rebuild() {
     const p = Number(get("shift").value)/256;
-    const D = model.direction;
+    const D = model.direction, seed = get("variation").getAttribute("aria-pressed")==="true" ? D : [0,0];
     let old, turns=[0,0];
     frames = model.paths[loop].vertices.map(z => {
       const u=add(z,scale(D,p)), channels=[[u[0]-1,u[1]],[u[0]+1,u[1]]];
@@ -40,7 +40,7 @@
         turns[i]+=atan2(a[0]*value[1]-a[1]*value[0],dot(a,value))/(2*PI);
         return nearest(proposed,old.roots[i]);
       });
-      const [rp,rm]=roots, dp=div(D,scale(rp,2)), dm=div(D,scale(rm,2));
+      const [rp,rm]=roots, dp=div(seed,scale(rp,2)), dm=div(seed,scale(rm,2));
       const A=scale(add(rp,rm),.5), B=scale(sub(rp,rm),.5);
       const da=scale(add(dp,dm),.5), db=scale(sub(dp,dm),.5);
       const a=norm(A)+norm(B), P=norm(B)/a;
@@ -123,7 +123,8 @@
     const end=eye.k===model.steps, factor=returnFactor(f.turns);
     const swap=factor==="j"||factor==="−j";
     get("share").textContent=pct(eye.P);
-    get("rate").textContent=fmt(eye.missed?-f.rate:f.rate);
+    const seeded=get("variation").getAttribute("aria-pressed")==="true";
+    get("rate").textContent=seeded?fmt(eye.missed?-f.rate:f.rate):"off";
     get("return").textContent=end?factor:index?"in transit":"start";
     get("count").textContent=`${index} / ${track.max}`;
     track.setAttribute("aria-valuetext",`Step ${index} of ${track.max}. Mark at ${pct(eye.P)}`);
@@ -139,7 +140,7 @@
     get("basis-grid").innerHTML=["1","j","i","ij","ε","εj","εi","εij"].map((unit,k)=>`<div><strong>${unit}</strong><span>${fmt(f.coeff[k],4)}</span></div>`).join("");
     get("residual").textContent="max channel residual "+f.error.toExponential(1);
     get("amount").textContent=fmt(p,5);
-    get("effect").textContent=`Continued root at step ${index}. P = ${pct(f.P)}, ∂P/∂p = ${fmt(f.rate,5)}. ${p===0 && (index===0||end)?(f.P>.5?"Exactly 4/5 + (8/25)ε.":"Exactly 1/5 − (8/25)ε."):""}`;
+    get("effect").textContent= !seeded ? `P = ${pct(f.P)}. With the seed off the four ε coefficients vanish. The body and the position stay fixed.` : `Continued root at step ${index}. P = ${pct(f.P)}, ∂P/∂p = ${fmt(f.rate,5)}. ${p===0 && (index===0||end)?(f.P>.5?"Exactly 4/5 + (8/25)ε.":"Exactly 1/5 − (8/25)ε."):""}`;
     get("run").textContent=animation?"Pause":end?"Replay":"Play loop";
   }
   function stop(){
@@ -194,12 +195,14 @@
   function waveView(){
     const z=Number(get("depth").value)*PI/24,t=Number(get("clock").value)*PI/24;
     const centers=[polar(1,2*z-t),polar(-1,-2*z-t)];
+    const view=get("wave-view").value;
     const {mint,red,amber,grid,light}=color;
     const xy=([x,y])=>[155+94*x,130-94*y];
     let svg=path([[15,130],[380,130]],grid,1)+path([[155,12],[155,248]],grid,1);
     svg+=circle(xy([1,0]),94,"none",mint,2.4);
     svg+=circle(xy([0,0]),94,"none",grid,1.3,'stroke-dasharray="4 4"');
     centers.forEach((v,i)=>{
+      if(view==="hidden"||view===(i?"plus":"minus"))return;
       const p=xy(v);
       svg+=circle(p,i?6:9,i?red:"none",i?red:amber,2.5);
       svg+=label(add(p,[0,i?25:-17]),i?"−":"+",light);
@@ -212,7 +215,10 @@
     get("wave-result").textContent=distances.some(r=>abs(r-1)<1e-10)?
        "A zero lies on the circle. No regular lift exists along this path.":
        `Turns (${turns.join(", ")}). Return factor ${returnFactor(turns)}.`;
+    displayWave(view,centers,z,t,turns,distances);
   }
+  get("wave-view").onchange=waveView;
+  get("wave-position").oninput=waveView;
   get("depth").oninput=get("clock").oninput=waveView;
   get("boundary").onclick=()=>{get("depth").value=0;get("clock").value=8;waveView();};
   get("depth-reset").onclick=()=>{get("depth").value=get("clock").value=0;waveView();};
@@ -250,5 +256,6 @@
     });
   }
   get("cx").oninput=get("cy").oninput=compare;
+  __GUIDE_CONTROLS__
   rebuild();draw();waveView();compare();
 })();

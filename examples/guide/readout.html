@@ -1,0 +1,26 @@
+<details id="measurement">
+  <summary>Would two polarizers be enough?</summary>
+  <p>These are two different paths of local ellipses, independent of the four presets. Both have total intensity 1. One swaps the foci and the other does not. Can the two orthogonal readings tell them apart?</p>
+  <div class="experiment-controls">
+    <label for="phase-scan">Path angle <output id="scan-value"></output>
+      <input id="phase-scan" type="range" min="0" max="120" value="60">
+    </label>
+    <button id="diagonal" aria-pressed="false">Add 45°</button>
+  </div>
+  <div class="channel-pair" id="meter-pair">
+    <div><strong>Path A</strong><output id="meter-a"></output></div>
+    <div><strong>Path B</strong><output id="meter-b"></output></div>
+  </div>
+  <div id="contrasts" hidden>
+    <svg id="contrast-plot" viewBox="0 0 560 220" role="img" aria-label="The complex contrast of path A traces a circle around zero. Path B retraces a segment above zero."></svg>
+    <p>Plot the two contrasts as one complex number L. Its real part is twice the difference of the first two readings. The 45° reading supplies the imaginary part. A focus q obeys q² = L. The circle goes once around zero, so q changes sign. The segment turns back.</p>
+  </div>
+  <p id="measurement-result" role="status"></p>
+  <hr>
+  <h3>One mark, two possible percentages</h3>
+  <p>Return to the first ellipse of the guided loop. Suppose every reading includes the same unknown background. It cancels in the contrasts but changes the inferred diameter.</p>
+  <label for="background">Background added to each reading <output id="offset-value"></output></label>
+  <input id="background" type="range" min="0" max="11" value="11">
+  <p id="offset-result"></p>
+  <p class="fine">The calibrated result is 20%. If the background is ignored, the same measurements fit a larger ellipse. This ambiguity applies without prior knowledge of the field.</p>
+</details>

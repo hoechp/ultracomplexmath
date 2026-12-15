@@ -14,7 +14,7 @@ $$E=[0,a)\cup[b,e),\qquad a=q+c-r,\quad b=q+c,\quad e=q+pd.$$
 
 Intervals here contain integer exponents. Multiplication by $K^p$ is injective. Every such tail polynomial divisible by $K^p$ has a unique quotient of degree below $q$, including the zero polynomial.
 
-Let $`L=z\,d/dz`$. The roots of $K$ are the nonidentity $D$th roots of unity in a splitting field. They are simple and nonzero. At each root the conditions $L^sW=0$ for $0\le s<p$ are equivalent to vanishing of the first $p$ ordinary derivative values, starting with $W$. Indeed the leading term of $L^s$ is $z^s(d/dz)^s$ and all other terms have lower derivative order. Hence $K^p\mid W$ exactly when $K\mid L^sW$ for each $s$. For $d=0$ these conditions are vacuous and the same calculation applies.
+Let $`L=z\,d/dz`$. The roots of $K$ are the roots of unity other than 1 satisfying $z^D=1$ in a splitting field. They are simple and nonzero. At each root the conditions $L^sW=0$ for $0\le s<p$ are equivalent to vanishing of the first $p$ ordinary derivative values, starting with $W$. Indeed the leading term of $L^s$ is $z^s(d/dz)^s$ and all other terms have lower derivative order. Hence $K^p\mid W$ exactly when $K\mid L^sW$ for each $s$. For $d=0$ these conditions are vacuous and the same calculation applies.
 
 For any polynomial $P$, its remainder modulo $z^D-1$ has as coefficients the sums in each exponent class modulo $D$. Since $z^D-1=(z-1)K$, divisibility by $K$ means this remainder of degree below $D$ is a scalar multiple of $K$. Thus the sums are equal across classes for each $L^sW$. Write $`E_t=\{k\in E:k\equiv t\bmod D\}`$, $m_t=|E_t|$, and $v(k)=(1,k,\ldots,k^{p-1})^T$. All classes must produce the **same** moment vector
 

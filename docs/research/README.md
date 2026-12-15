@@ -12,6 +12,8 @@ The [three concrete investigations](novelty.md) begin the next research step: a 
 
 The implementation was reassessed from [the 0.3.0 source snapshot](https://github.com/hoechp/ultracomplexmath/tree/fb4870cbf8a47a89b4ac10cf3ff34f37fe0cc541), with the resulting documentation, scope cleanup and exponential correction included in 0.4.0. Exact coefficients, intrinsic planar geometry, coupled operators and projective points already exist. They must no longer be listed as wholly missing features.
 
+Read [what is observed and what is coupled](observation.md) before interpreting a change of intensities as transfer.
+
 ## The strongest findings
 
 | Finding | Why it matters | Present status |

@@ -274,6 +274,18 @@ summary {font-weight:650;color:var(--teal);cursor:pointer;}
   #vertices input{width:5.25rem;}
 }
 @media(prefers-reduced-motion:reduce){button{transition:none;}}
+
+#plane:focus-visible,textarea:focus-visible,select:focus-visible {outline:3px solid #d87c20; outline-offset:3px;}
+#coordinate-editor,#sampling+details,#mixing {margin-top:1rem;}
+#points {width:100%;font: .92rem/1.5 ui-monospace,Consolas,monospace; padding:.6rem; border:1px solid #86a79b;border-radius:.4rem; resize:vertical;}
+#variation {margin-bottom:.75rem;}
+#contrast-plot {display:block;width:100%;max-width:38rem;background:#0c3034;border-radius:.75rem;margin-top:1rem;}
+#contrast-plot text {font:17px system-ui,sans-serif;}
+#mixing meter {width:100%;height:1.55rem;}
+#meter-pair {margin-top:.8rem;}
+#measurement hr {margin-top:1.3rem; border:0; border-top:1px solid var(--line);}
+#mixing .experiment-controls,#wave-pair {margin-bottom:1rem;}
+[hidden] {display:none!important;}
 </style>
   <meta name="generator" content="ultracomplexmath 0.7.0">
 <style>.ucm-bar,.ucm-end,.ucm-prompt {
@@ -371,6 +383,33 @@ summary {font-weight:650;color:var(--teal);cursor:pointer;}
     <p id="observed"></p><p id="sparse"></p>
     <p class="fine">Gold follows the selected focus. A dashed red ring appears at the reference focus if the two choices disagree. A single ellipse contains no label. The sampling guarantee applies to the 240-step presets at p = 0.</p>
   </details>
+  <details id="measurement">
+  <summary>Would two polarizers be enough?</summary>
+  <p>These are two different paths of local ellipses, independent of the four presets. Both have total intensity 1. One swaps the foci and the other does not. Can the two orthogonal readings tell them apart?</p>
+  <div class="experiment-controls">
+    <label for="phase-scan">Path angle <output id="scan-value"></output>
+      <input id="phase-scan" type="range" min="0" max="120" value="60">
+    </label>
+    <button id="diagonal" aria-pressed="false">Add 45°</button>
+  </div>
+  <div class="channel-pair" id="meter-pair">
+    <div><strong>Path A</strong><output id="meter-a"></output></div>
+    <div><strong>Path B</strong><output id="meter-b"></output></div>
+  </div>
+  <div id="contrasts" hidden>
+    <svg id="contrast-plot" viewBox="0 0 560 220" role="img" aria-label="The complex contrast of path A traces a circle around zero. Path B retraces a segment above zero."></svg>
+    <p>Plot the two contrasts as one complex number L. Its real part is twice the difference of the first two readings. The 45° reading supplies the imaginary part. A focus q obeys q² = L. The circle goes once around zero, so q changes sign. The segment turns back.</p>
+  </div>
+  <p id="measurement-result" role="status"></p>
+  <hr>
+  <h3>One mark, two possible percentages</h3>
+  <p>Return to the first ellipse of the guided loop. Suppose every reading includes the same unknown background. It cancels in the contrasts but changes the inferred diameter.</p>
+  <label for="background">Background added to each reading <output id="offset-value"></output></label>
+  <input id="background" type="range" min="0" max="11" value="11">
+  <p id="offset-result"></p>
+  <p class="fine">The calibrated result is 20%. If the background is ignored, the same measurements fit a larger ellipse. This ambiguity applies without prior knowledge of the field.</p>
+</details>
+
 </section>
 <section class="chapter" id="inside">
   <p class="eyebrow">02 &nbsp; / &nbsp; Inside one number</p>
@@ -381,16 +420,17 @@ summary {font-weight:650;color:var(--teal);cursor:pointer;}
     <div><strong>r₋ &nbsp;·&nbsp; minus channel</strong><output id="minus-root"></output></div>
   </div>
   <div class="formula-band">
-    <div><i>W</i> = <i>A</i> + j<i>B</i> + ε<i>D</i> / (2(<i>A</i> + j<i>B</i>))</div>
-    <small>W² = X &nbsp;·&nbsp; <span id="residual"></span></small>
+    <div id="root-equation">W = A + jB + εD / (2(A + jB))</div>
+    <small><span id="residual-label">W² = X</span> &nbsp;·&nbsp; <span id="residual"></span></small>
   </div>
+  <button id="variation" aria-pressed="true">Include ε variation</button>
   <div id="basis-grid" aria-label="Eight coefficients of the continued root"></div>
   <p><i>A</i> and <i>B</i> are the half-sum and half-difference of the two roots. The marked focus is <i>q = r₊ · conjugate(r₋)</i>. Reversing both signs changes W and leaves q unchanged.</p>
   <div class="card">
     <label for="shift">Translate the input by pD &nbsp; <output id="amount"></output></label>
     <div class="inline"><input id="shift" type="range" min="-16" max="16" value="0"><button id="unshift">Set p = 0</button></div>
     <p id="effect"></p>
-    <p class="fine">The ε coefficients differentiate the root with respect to the real perturbation p. Moving along the path is a separate operation. The percentage is a coordinate of the chosen focus, not a transfer of energy.</p>
+    <p class="fine">The ε coefficients differentiate the root with respect to the real perturbation p. The path parameter s is the fraction of the steps completed. The percentage measures the focus position, independently of transported energy.</p>
   </div>
   <p class="links"><a href="#experiment">Back to the loop ↑</a> &nbsp; <a href="https://github.com/hoechp/ultracomplexmath/blob/master/docs/focus.md">Derivation, seven waves and exact Python check ↗</a> &nbsp; <a href="maxwell.html">Explore other Maxwell fields</a></p>
 </section>
@@ -406,8 +446,11 @@ summary {font-weight:650;color:var(--teal);cursor:pointer;}
         <section class="card" aria-label="Path drawing">
           <canvas
             id="plane"
-            aria-label="Complex plane with branch points at minus one and plus one. The presets below can be used with a keyboard."
+            tabindex="0"
+            aria-label="Complex plane with branch points at minus one and plus one"
+            aria-describedby="keyboard-hint"
           ></canvas>
+          <p class="fine" id="keyboard-hint">Focus the plane and use the arrow keys to move by 0.1. Hold Shift to move by 0.01. Enter adds a point. Backspace removes the last point.</p>
           <div class="buttons" id="presets" aria-label="Example paths"></div>
           <button id="clear">Clear path</button>
           <button id="undo">Undo last point</button>
@@ -419,6 +462,17 @@ summary {font-weight:650;color:var(--teal);cursor:pointer;}
             </div>
             <output id="vertex-count" aria-live="polite"></output>
           </form>
+          <details id="coordinate-editor">
+            <summary>Edit or copy the path</summary>
+            <label for="points">One pair per line · x, y</label>
+            <textarea id="points" rows="6" spellcheck="false" aria-describedby="range-help"></textarea>
+            <p class="fine" id="range-help">Use decimal points. Keep x between −2.4 and 2.4, and y between −1.9 and 1.9. The last edge closes automatically.</p>
+            <div class="buttons">
+              <button id="apply-path">Use these points</button>
+              <button id="read-path">Reload current path</button>
+            </div>
+            <p id="editor-status" role="status"></p>
+          </details>
         </section>
         <section class="card">
           <h2>Lifted phase changes</h2>
@@ -463,11 +517,42 @@ summary {font-weight:650;color:var(--teal);cursor:pointer;}
       <input type="range" id="depth" min="0" max="24" value="0">
       <label for="clock">Time t &nbsp; <output id="clock-value"></output></label>
       <input type="range" id="clock" min="0" max="48" value="0">
+      <label for="wave-view">Show channels at p = 0</label>
+      <select id="wave-view"><option value="both">Both channels</option><option value="plus">Plus only</option><option value="minus">Minus only</option><option value="hidden">Hide both · predict first</option></select>
       <p role="status" id="wave-result"></p>
       <div class="buttons"><button id="boundary">Hit a zero</button><button id="depth-reset">Reset</button></div>
     </div>
   </div>
+  <label for="wave-position">Sample the circle at angle <output id="wave-angle"></output></label>
+  <input type="range" id="wave-position" min="0" max="48" value="0">
+  <div class="channel-pair" id="wave-pair">
+    <div id="view-plus"><strong>F₊</strong><output id="wave-plus"></output></div>
+    <div id="view-minus"><strong>F₋</strong><output id="wave-minus"></output></div>
+  </div>
+  <p id="wave-basis"></p>
   <p class="fine">The spatial chart here uses ζ = 3(sin x + i sin y). The seven-wave focus model above has a different spatial frequency. Their common input is the algebraic slice at z = t = p = 0.</p>
+  <details id="mixing">
+  <summary>Can one channel create the other?</summary>
+  <p>Keep only the plus channel at the entrance. A scalar phase multiplies each channel independently. A second experiment adds a channel swap to the generator. Predict which one populates the empty channel.</p>
+  <div class="experiment-controls">
+    <label>Evolution
+      <select id="exchange">
+        <option value="scalar">Multiply by a phase</option>
+        <option value="swap">Mix the channels</option>
+      </select>
+    </label>
+    <button id="seed" aria-pressed="true">ε seed on</button>
+  </div>
+  <label for="duration">Duration τ <output id="duration-value"></output></label>
+  <input id="duration" type="range" min="0" max="48" value="12">
+  <div class="channel-pair">
+    <div><strong>Plus intensity</strong><output id="power-plus"></output><meter id="meter-plus" min="0" max="1" value="1" aria-label="Plus intensity"></meter></div>
+    <div><strong>Minus intensity</strong><output id="power-minus"></output><meter id="meter-minus" min="0" max="1" value="0" aria-label="Minus intensity"></meter></div>
+  </div>
+  <p id="exchange-result"></p>
+  <p class="fine">Here ε varies the rate κ at κ = 1. The input is (1, 0). The swap is conjugation in j. The generator is iκ times the identity or iκ times this swap. This is a separate two-mode model. The scalar wave above contains no exchange term.</p>
+</details>
+
 </section>
 <section class="chapter" id="origins">
   <p class="eyebrow">05 &nbsp; / &nbsp; The original question</p>
@@ -606,6 +691,18 @@ summary {font-weight:650;color:var(--teal);cursor:pointer;}
           dot(path[0], 4, "#132d42");
           dot(path[path.length - 1], 3, "#446d91");
         }
+        if (document.activeElement === plane) {
+          const cursor = [el("vx").valueAsNumber, el("vy").valueAsNumber];
+          if (cursor.every(Number.isFinite)) {
+            const [px,py] = pixel(cursor);
+            ctx.strokeStyle = "#ba4314";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(px,py,7,0,Math.PI*2);
+            ctx.stroke();
+            el("vertex-count").textContent += " · cursor (" + cursor.join(", ") + ")";
+          }
+        }
         const turns = trace(path, closed, data.clearance);
         ["plus", "minus"].forEach(
           (id, n) =>
@@ -619,7 +716,7 @@ summary {font-weight:650;color:var(--teal);cursor:pointer;}
           closed || path.length < 3 || el("guess").value === "" || !turns;
         if (!turns)
           el("result").textContent =
-            "The path touches a branch-point disk. Draw a new loop or load a preset.";
+            "The path touches a branch-point disk. Undo or edit a point, then try again.";
         else if (closed) {
           const actual = returnFactor(turns);
           el("result").textContent =
@@ -653,8 +750,8 @@ summary {font-weight:650;color:var(--teal);cursor:pointer;}
         const box = plane.getBoundingClientRect(),
           { w, h, scale } = size();
         return [
-          (e.clientX - box.left - w / 2) / scale,
-          (h / 2 - e.clientY + box.top) / scale,
+          clamp((e.clientX - box.left - w / 2) / scale, 2.4),
+          clamp((h / 2 - e.clientY + box.top) / scale, 1.9),
         ];
       }
       function append(e) {
@@ -704,6 +801,59 @@ summary {font-weight:650;color:var(--teal);cursor:pointer;}
         render();
         el("vx").focus();
       };
+      function clamp(value, extent) {
+        return Math.max(-extent, Math.min(extent, value));
+      }
+      plane.onfocus = plane.onblur = render;
+      plane.onkeydown = (event) => {
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        const arrows = { ArrowLeft: [-1,0], ArrowRight: [1,0], ArrowDown: [0,-1], ArrowUp: [0,1] };
+        if (event.key === "Enter") {
+          if (!event.repeat) el("vertices").requestSubmit();
+          plane.focus();
+        } else if (event.key === "Backspace") {
+          el("undo").click();
+        } else if (Object.hasOwn(arrows, event.key)) {
+          const delta = event.shiftKey ? 0.01 : 0.1;
+          ["vx","vy"].forEach((id,i)=>{
+            const field = el(id), before = field.valueAsNumber || 0;
+            field.value = clamp(before + arrows[event.key][i]*delta, Number(field.max)).toFixed(2);
+          });
+        } else return;
+        event.preventDefault();
+        render();
+      };
+      function loadPoints() {
+        el("points").value = path.map(p=>p.join(", ")).join("\n");
+        el("editor-status").textContent = "";
+      }
+      el("read-path").onclick = loadPoints;
+      el("coordinate-editor").ontoggle = () => {
+        if (el("coordinate-editor").open) loadPoints();
+      };
+      el("apply-path").onclick = () => {
+        const vertices = [];
+        const lines = el("points").value.split("\n");
+        for (const [i,row] of lines.entries()) {
+          if (!row.trim()) continue;
+          const fields = row.split(",").map(x=>x.trim());
+          const values = fields.map(Number);
+          if (fields.length !== 2 || fields.some(x=>!x) || !values.every(Number.isFinite) ||
+            Math.abs(values[0])>2.4 || Math.abs(values[1])>1.9) {
+            el("editor-status").textContent = "Check line " + (i+1) + ". Enter two finite coordinates within the ranges above.";
+            return;
+          }
+          vertices.push(values);
+        }
+        if (vertices.length < 3) {
+          el("editor-status").textContent = "Enter at least three points.";
+          return;
+        }
+        reset(vertices);
+        el("editor-status").textContent = trace(path,true,data.clearance)
+          ? "Loaded " + path.length + " points. Predict the return factor."
+          : "A segment touches a marked disk. Check the closing edge too.";
+      };
       el("guess").onchange = render;
       el("close").onclick = () => {
         closed = true;
@@ -744,7 +894,7 @@ summary {font-weight:650;color:var(--teal);cursor:pointer;}
   let loop="right", frames=[], screen=[], observed=[], animation=0, choice="",project;
   function rebuild() {
     const p = Number(get("shift").value)/256;
-    const D = model.direction;
+    const D = model.direction, seed = get("variation").getAttribute("aria-pressed")==="true" ? D : [0,0];
     let old, turns=[0,0];
     frames = model.paths[loop].vertices.map(z => {
       const u=add(z,scale(D,p)), channels=[[u[0]-1,u[1]],[u[0]+1,u[1]]];
@@ -755,7 +905,7 @@ summary {font-weight:650;color:var(--teal);cursor:pointer;}
         turns[i]+=atan2(a[0]*value[1]-a[1]*value[0],dot(a,value))/(2*PI);
         return nearest(proposed,old.roots[i]);
       });
-      const [rp,rm]=roots, dp=div(D,scale(rp,2)), dm=div(D,scale(rm,2));
+      const [rp,rm]=roots, dp=div(seed,scale(rp,2)), dm=div(seed,scale(rm,2));
       const A=scale(add(rp,rm),.5), B=scale(sub(rp,rm),.5);
       const da=scale(add(dp,dm),.5), db=scale(sub(dp,dm),.5);
       const a=norm(A)+norm(B), P=norm(B)/a;
@@ -838,7 +988,8 @@ summary {font-weight:650;color:var(--teal);cursor:pointer;}
     const end=eye.k===model.steps, factor=returnFactor(f.turns);
     const swap=factor==="j"||factor==="−j";
     get("share").textContent=pct(eye.P);
-    get("rate").textContent=fmt(eye.missed?-f.rate:f.rate);
+    const seeded=get("variation").getAttribute("aria-pressed")==="true";
+    get("rate").textContent=seeded?fmt(eye.missed?-f.rate:f.rate):"off";
     get("return").textContent=end?factor:index?"in transit":"start";
     get("count").textContent=`${index} / ${track.max}`;
     track.setAttribute("aria-valuetext",`Step ${index} of ${track.max}. Mark at ${pct(eye.P)}`);
@@ -854,7 +1005,7 @@ summary {font-weight:650;color:var(--teal);cursor:pointer;}
     get("basis-grid").innerHTML=["1","j","i","ij","ε","εj","εi","εij"].map((unit,k)=>`<div><strong>${unit}</strong><span>${fmt(f.coeff[k],4)}</span></div>`).join("");
     get("residual").textContent="max channel residual "+f.error.toExponential(1);
     get("amount").textContent=fmt(p,5);
-    get("effect").textContent=`Continued root at step ${index}. P = ${pct(f.P)}, ∂P/∂p = ${fmt(f.rate,5)}. ${p===0 && (index===0||end)?(f.P>.5?"Exactly 4/5 + (8/25)ε.":"Exactly 1/5 − (8/25)ε."):""}`;
+    get("effect").textContent= !seeded ? `P = ${pct(f.P)}. With the seed off the four ε coefficients vanish. The body and the position stay fixed.` : `Continued root at step ${index}. P = ${pct(f.P)}, ∂P/∂p = ${fmt(f.rate,5)}. ${p===0 && (index===0||end)?(f.P>.5?"Exactly 4/5 + (8/25)ε.":"Exactly 1/5 − (8/25)ε."):""}`;
     get("run").textContent=animation?"Pause":end?"Replay":"Play loop";
   }
   function stop(){
@@ -909,12 +1060,14 @@ summary {font-weight:650;color:var(--teal);cursor:pointer;}
   function waveView(){
     const z=Number(get("depth").value)*PI/24,t=Number(get("clock").value)*PI/24;
     const centers=[polar(1,2*z-t),polar(-1,-2*z-t)];
+    const view=get("wave-view").value;
     const {mint,red,amber,grid,light}=color;
     const xy=([x,y])=>[155+94*x,130-94*y];
     let svg=path([[15,130],[380,130]],grid,1)+path([[155,12],[155,248]],grid,1);
     svg+=circle(xy([1,0]),94,"none",mint,2.4);
     svg+=circle(xy([0,0]),94,"none",grid,1.3,'stroke-dasharray="4 4"');
     centers.forEach((v,i)=>{
+      if(view==="hidden"||view===(i?"plus":"minus"))return;
       const p=xy(v);
       svg+=circle(p,i?6:9,i?red:"none",i?red:amber,2.5);
       svg+=label(add(p,[0,i?25:-17]),i?"−":"+",light);
@@ -927,7 +1080,10 @@ summary {font-weight:650;color:var(--teal);cursor:pointer;}
     get("wave-result").textContent=distances.some(r=>abs(r-1)<1e-10)?
        "A zero lies on the circle. No regular lift exists along this path.":
        `Turns (${turns.join(", ")}). Return factor ${returnFactor(turns)}.`;
+    displayWave(view,centers,z,t,turns,distances);
   }
+  get("wave-view").onchange=waveView;
+  get("wave-position").oninput=waveView;
   get("depth").oninput=get("clock").oninput=waveView;
   get("boundary").onclick=()=>{get("depth").value=0;get("clock").value=8;waveView();};
   get("depth-reset").onclick=()=>{get("depth").value=get("clock").value=0;waveView();};
@@ -965,6 +1121,94 @@ summary {font-weight:650;color:var(--teal);cursor:pointer;}
     });
   }
   get("cx").oninput=get("cy").oninput=compare;
+    function toggle(id) {
+    const element=get(id), next=element.getAttribute("aria-pressed")!=="true";
+    element.setAttribute("aria-pressed",String(next));
+    return next;
+  }
+  get("variation").onclick=()=>{
+    const active=toggle("variation");
+    get("variation").textContent=active?"Include ε variation":"ε variation off";
+    get("root-equation").textContent=active?"W = A + jB + εD / (2(A + jB))":"W = A + jB";
+    get("residual-label").textContent=active?"W² = X":"W² = body of X";
+    rebuild();
+    jump(track.value);
+  };
+
+  function displayWave(view,centers,z,t,turns,distances) {
+    const angle=Number(get("wave-position").value)*PI/24;
+    const point=add([1,0],polar(1,angle));
+    get("moving").insertAdjacentHTML("beforeend",circle([155+94*point[0],130-94*point[1]],4.5,color.light));
+    const [p,m]=centers.map(c=>mul(polar(1,-t),sub(point,c)));
+    const tangent=mul(model.direction,polar(1,z-t));
+    get("wave-angle").textContent=fmt(angle/PI)+"π";
+    get("wave-plus").textContent=pair(p);
+    get("wave-minus").textContent=pair(m);
+    get("view-plus").hidden=view==="hidden"||view==="minus";
+    get("view-minus").hidden=view==="hidden"||view==="plus";
+    get("wave-basis").textContent=view==="both"?
+      `F = (${pair(scale(add(p,m),.5))}) + j (${pair(scale(sub(p,m),.5))}) + ε (${pair(tangent)}). The first two terms are the half-sum and half-difference.`:
+      view==="hidden"?"Choose which zeros lie inside, then reveal both channels.":
+      `The selected channel has variation ${pair(tangent)}. Reveal both to reconstruct F.`;
+    if (view==="hidden") get("wave-result").textContent="Will the root return as 1, −1, j or −j times its initial value?";
+    if (view==="plus"||view==="minus") {
+      const i=Number(view==="minus");
+      get("wave-result").textContent=abs(distances[i]-1)<1e-10?
+        "The selected zero lies on the circle. The lift breaks here.":
+        `Selected channel · ${turns[i]} turn${turns[i]?"":"s"}. Check the other channel before predicting the factor.`;
+    }
+  }
+
+  function exchange() {
+    const tau=Number(get("duration").value)*PI/48;
+    const swap=get("exchange").value==="swap";
+    const seeded=get("seed").getAttribute("aria-pressed")==="true";
+    const share=swap?sin(tau)**2:0, variation=swap?tau*sin(2*tau):0;
+    get("duration-value").textContent=fmt(tau/PI)+"π";
+    for (const [id,power,dp] of [["plus",1-share,-variation],["minus",share,variation]]) {
+      get("power-"+id).textContent=pct(power)+(seeded?" · ∂/∂κ = "+fmt(dp,4):" · seed off");
+      get("meter-"+id).value=power;
+    }
+    get("exchange-result").textContent=swap?
+      "The pair is (cos τ, i sin τ). At a quarter turn all intensity has moved to the minus channel.":
+      "The pair is (exp(iτ), 0). Multiplication alone leaves the second channel empty.";
+  }
+  get("exchange").onchange=get("duration").oninput=exchange;
+  get("seed").onclick=()=>{get("seed").textContent=toggle("seed")?"ε seed on":"ε seed off"; exchange();};
+  exchange();
+
+  function measurement() {
+    const angle=Number(get("phase-scan").value)*PI/60;
+    const diagonal=get("diagonal").getAttribute("aria-pressed")==="true";
+    get("scan-value").textContent=fmt(angle/PI)+"π";
+    const common=`0°  ${fmt((2+cos(angle))/4)}  ·  90°  ${fmt((2-cos(angle))/4)}`;
+    for(const [id,y] of [["a",sin(angle)],["b",1]]) {
+      get("meter-"+id).textContent=common+(diagonal?"  ·  45°  "+fmt((2+y)/4):"");
+    }
+    get("contrasts").hidden=!diagonal;
+    const at=(i,x,y)=>[140+280*i+69*x,101-69*y];
+    const {mint,amber,grid,light}=color;
+    let diagram="";
+    for(const i of [0,1]) {
+      diagram+=path([at(i,-1.4,0),at(i,1.4,0)],grid)+path([at(i,0,-1.2),at(i,0,1.2)],grid);
+      diagram+=circle(at(i,0,0),3.2,light);
+      diagram+=i?path([at(i,-1,1),at(i,1,1)],mint,3):circle(at(i,0,0),69,"none",mint,3);
+      diagram+=circle(at(i,cos(angle),i?1:sin(angle)),7,amber,colorBackground(),1.7);
+      diagram+=label([140+280*i,206],i?"B · no exchange":"A · exchange",light);
+    }
+    get("contrast-plot").innerHTML=diagram;
+    get("measurement-result").textContent=diagonal?
+      "Sweep the full path. The diagonal readings coincide at π/2 and differ elsewhere.":
+      "The two pairs agree at every angle. A third reading can distinguish the paths.";
+    const background=Number(get("background").value)/32;
+    get("offset-value").textContent=get("background").value+"/32";
+    const major=sqrt(25/16+2*background);
+    get("offset-result").textContent=`The focus stays at horizontal coordinate 0.75. The apparent semimajor axis is ${fmt(major)}. The apparent mark is at ${pct((1-.75/major)/2)}.`;
+  }
+  get("diagonal").onclick=()=>{get("diagonal").textContent=toggle("diagonal")?"Hide 45°":"Add 45°";measurement();};
+  get("background").oninput=get("phase-scan").oninput=measurement;
+  measurement();
+
   rebuild();draw();waveView();compare();
 })();
 </script>

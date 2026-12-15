@@ -89,6 +89,57 @@ def check_focus(page) -> None:
     print(f"Checked {len(outputs)} space-time settings including singular paths.")
 
 
+def check_controls(page) -> None:
+    def text(selector):
+        return page.locator("#" + selector).inner_text()
+
+    page.locator("#variation").click()
+    assert text("rate") == "off"
+    assert page.locator("#basis-grid span").all_inner_texts()[4:] == ["0.0000"] * 4
+    page.locator("#variation").click()
+    page.locator("#measurement summary").click()
+    assert text("meter-a") == text("meter-b")
+    page.locator("#diagonal").click()
+    assert text("meter-a") != text("meter-b")
+    assert "25%" in text("offset-result")
+    page.locator("#background").press("Home")
+    assert "20%" in text("offset-result")
+    page.locator("#mixing summary").click()
+    assert text("power-minus").startswith("0%")
+    page.locator("#exchange").select_option("swap")
+    assert text("power-minus").startswith("50%") and "0.7854" in text("power-minus")
+    page.locator("#seed").click()
+    assert text("power-minus").startswith("50%") and "seed off" in text("power-minus")
+    page.locator("#wave-view").select_option("plus")
+    assert not page.locator("#view-minus").is_visible()
+    page.locator("#wave-view").select_option("both")
+    assert page.locator("#view-minus").is_visible()
+    plane = page.locator("#plane")
+    plane.press("ArrowRight")
+    plane.press("Enter")
+    assert "cursor (0.1, 0)" in text("vertex-count")
+    plane.press("Backspace")
+    assert text("vertex-count").startswith("0 vertices")
+    page.locator("#coordinate-editor summary").press("Enter")
+    for line, valid in [
+        ("0,0\n1,1\n2,0", False),
+        ("0,0\n1,1\n2,0\n1,-1", True),
+    ]:
+        page.locator("#points").fill(line)
+        page.locator("#apply-path").press("Enter")
+        page.locator("#guess").select_option(label="−j")
+        page.locator("#close").press("Enter")
+        assert text("result").startswith("Correct." if valid else "The path touches")
+    page.locator("#points").fill("0,0\n1,2.4\n2,0")
+    page.locator("#apply-path").press("Enter")
+    assert "line 2" in text("editor-status")
+    assert text("result").startswith("Correct.")
+    for width in (320, 390, 1366):
+        page.set_viewport_size({"width": width, "height": 850})
+        assert page.evaluate("document.documentElement.scrollWidth") <= width
+    print("Checked projections, exchange, seed removal and keyboard path editing.")
+
+
 def main() -> None:
     from playwright.sync_api import sync_playwright
 
@@ -111,6 +162,12 @@ def main() -> None:
                 assert page.evaluate("document.documentElement.scrollWidth") <= width, (name, width)
         page.goto((args.gallery / "field-loops.html").resolve().as_uri())
         check_focus(page)
+        check_controls(page)
+        page.goto((args.gallery / "lab.html").resolve().as_uri())
+        page.locator("#play").click()
+        page.wait_for_function("document.getElementById('time').value !== '0'")
+        page.locator("#play").click()
+        assert page.evaluate("animation === 0 && !playing")
         browser.close()
     assert not errors, errors
 

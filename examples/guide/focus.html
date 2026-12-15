@@ -63,6 +63,7 @@
     <p id="observed"></p><p id="sparse"></p>
     <p class="fine">Gold follows the selected focus. A dashed red ring appears at the reference focus if the two choices disagree. A single ellipse contains no label. The sampling guarantee applies to the 240-step presets at p = 0.</p>
   </details>
+  __GUIDE_MEASUREMENT__
 </section>
 <section class="chapter" id="inside">
   <p class="eyebrow">02 &nbsp; / &nbsp; Inside one number</p>
@@ -73,16 +74,17 @@
     <div><strong>r₋ &nbsp;·&nbsp; minus channel</strong><output id="minus-root"></output></div>
   </div>
   <div class="formula-band">
-    <div><i>W</i> = <i>A</i> + j<i>B</i> + ε<i>D</i> / (2(<i>A</i> + j<i>B</i>))</div>
-    <small>W² = X &nbsp;·&nbsp; <span id="residual"></span></small>
+    <div id="root-equation">W = A + jB + εD / (2(A + jB))</div>
+    <small><span id="residual-label">W² = X</span> &nbsp;·&nbsp; <span id="residual"></span></small>
   </div>
+  <button id="variation" aria-pressed="true">Include ε variation</button>
   <div id="basis-grid" aria-label="Eight coefficients of the continued root"></div>
   <p><i>A</i> and <i>B</i> are the half-sum and half-difference of the two roots. The marked focus is <i>q = r₊ · conjugate(r₋)</i>. Reversing both signs changes W and leaves q unchanged.</p>
   <div class="card">
     <label for="shift">Translate the input by pD &nbsp; <output id="amount"></output></label>
     <div class="inline"><input id="shift" type="range" min="-16" max="16" value="0"><button id="unshift">Set p = 0</button></div>
     <p id="effect"></p>
-    <p class="fine">The ε coefficients differentiate the root with respect to the real perturbation p. Moving along the path is a separate operation. The percentage is a coordinate of the chosen focus, not a transfer of energy.</p>
+    <p class="fine">The ε coefficients differentiate the root with respect to the real perturbation p. The path parameter s is the fraction of the steps completed. The percentage measures the focus position, independently of transported energy.</p>
   </div>
   <p class="links"><a href="#experiment">Back to the loop ↑</a> &nbsp; <a href="https://github.com/hoechp/ultracomplexmath/blob/master/docs/focus.md">Derivation, seven waves and exact Python check ↗</a> &nbsp; <a href="maxwell.html">Explore other Maxwell fields</a></p>
 </section>

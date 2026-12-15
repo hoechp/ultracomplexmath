@@ -9,9 +9,10 @@ The following proof applies directly to the indexing in [Noferini, Definition 4.
 ## A square minor inside every block
 
 Put $H=sd$, $D=2H$, $K(z)=1+z+\cdots+z^d$ and $\gamma_j=[z^j]K^{2s}$, taking missing coefficients to be zero. Block $R_k$ has entries $\gamma_{c+j-i}$, for zero-based indices. For $D+1\le k\le2m-1$ its shape is
+
 $$r=u(k-D),\qquad q=u(k),\qquad c=\min(D,(k-m)_+),\qquad u(t)=\min(t,2m-t).$$
 
-Since $u(t)=t-2(t-m)_+$ on this interval and its translate back by $D$, we get $q-r=D-2c$. Set $b=\min(r,q)$. If $q\ge r$, select $b$ consecutive columns starting at $(q-r)/2=H-c$ and keep all rows. If $r>q$, select $b$ rows starting at $(r-q)/2=c-H$ and keep all columns. Both starts are nonnegative integers within the block. The selected square has entries $\gamma_{H+j-i}$.
+Since $`u(t)=t-2(t-m)_+`$ on this interval and its translate back by $D$, we get $q-r=D-2c$. Set $b=\min(r,q)$. If $q\ge r$, select $b$ consecutive columns starting at $(q-r)/2=H-c$ and keep all rows. If $r>q$, select $b$ rows starting at $(r-q)/2=c-H$ and keep all columns. Both starts are nonnegative integers within the block. The selected square has entries $\gamma_{H+j-i}$.
 
 ## The centered square is a Gram matrix
 

@@ -82,3 +82,54 @@ def test_the_same_fixed_circle_has_four_answers_on_different_wave_slices():
         assert wave_turns(z, t) == turns == target
     with pytest.raises(ValueError, match="zero"):
         wave_turns(0, math.pi / 3)
+
+
+def test_projection_and_common_offset_have_different_information():
+    previous = [1 + 0j, 1 + 0j]
+    first = []
+    for k in range(121):
+        angle = k * math.pi / 60
+        states = [
+            Ellipse(1 + math.cos(angle) / 2, 1 - math.cos(angle) / 2, h / 2)
+            for h in (math.sin(angle), 1)
+        ]
+        assert states[0].readings[:2] == states[1].readings[:2]
+        for j, state in enumerate(states):
+            previous[j] = from_analyzers(state.readings, previous[j])
+        if not k:
+            first = previous.copy()
+    assert previous == pytest.approx([-first[0], first[1]])
+    x = observe(light(), complex(ZETA.real, ZETA.i))
+    y = Ellipse(x.xx + 11 / 16, x.yy + 11 / 16, x.xy)
+    assert y.readings == pytest.approx([r + 11 / 32 for r in x.readings])
+    assert x.follow(1 + 0j) == pytest.approx(y.follow(1 + 0j))
+    assert y.major == pytest.approx(1.5)
+    assert (1 - y.follow(1 + 0j).real / y.major) / 2 == pytest.approx(0.25)
+
+
+def test_separate_exchange_operator_and_rate_direction():
+    from examples._channels import PLUS
+    from ultracomplexmath import EPS, ONE, ZERO, I, ModeOperator
+
+    for k in range(49):
+        tau = k * math.pi / 48
+        for seeded in (False, True):
+            rate = I * (ONE + EPS if seeded else ONE)
+            separate = ModeOperator(rate, ZERO).flow(tau)(PLUS)
+            mixed = ModeOperator(ZERO, rate).flow(tau)(PLUS)
+            assert separate.channels()[1] == (0j, 0j)
+            (left, dl), (right, dr) = mixed.abs2().channels()
+            assert (left, right) == pytest.approx((math.cos(tau) ** 2, math.sin(tau) ** 2))
+            expected = tau * math.sin(2 * tau) if seeded else 0
+            assert (dl, dr) == pytest.approx((-expected, expected))
+
+
+def test_an_outer_nilpotent_holds_the_mixed_coefficient():
+    from ultracomplexmath import QZERO, ModeOperator
+
+    assert QEPS * QEPS == QZERO
+    inner = ModeOperator(QEPS, QZERO)
+    outer = ModeOperator.from_matrix(QZERO, QONE, QZERO, QZERO)
+    assert (outer @ outer).matrix() == ((QZERO, QZERO), (QZERO, QZERO))
+    assert (inner @ outer) == (outer @ inner)
+    assert (inner @ outer).matrix() == ((QZERO, QEPS), (QZERO, QZERO))

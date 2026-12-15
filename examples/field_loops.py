@@ -71,8 +71,11 @@ def render(output: Path) -> None:
         for marker, name in (
             ("INTRO", "focus.html"),
             ("END", "extension.html"),
+            ("MEASUREMENT", "readout.html"),
+            ("MIXING", "mixing.html"),
             ("STYLE", "focus.css"),
             ("SCRIPT", "focus.js"),
+            ("CONTROLS", "controls.js"),
         )
     }
     parts["__GUIDE_DATA__"] = encode(experiment_data())

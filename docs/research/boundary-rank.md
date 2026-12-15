@@ -21,8 +21,8 @@ Write $n_0,n_1$ for the numbers of empty and singleton classes, and $x_+=\max(0,
 
 | Power and field | Nullity of $R$ |
 | --- | --- |
-| $\ell=1$, any field | $\sum_t(m_t-1)_+ + \mathbf1_{n_0=0}$ |
-| $\ell=2$, characteristic zero | $\sum_t(m_t-2)_+ + \mathbf1_{n_0=0}(2-n_1)_+$ |
+| $\ell=1$, any field | $`\sum_t(m_t-1)_+ + \mathbf1_{n_0=0}`$ |
+| $\ell=2$, characteristic zero | $`\sum_t(m_t-2)_+ + \mathbf1_{n_0=0}(2-n_1)_+`$ |
 
 **Rank is $q-\mathrm{nullity}$**. The block defect is $\min(r,q)-\mathrm{rank}$.
 For Noferini's Definition 4.10 take $r=u(k-s), q=u(k), c=\min(s,\max(0,k-n))$,
