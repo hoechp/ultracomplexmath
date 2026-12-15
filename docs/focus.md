@@ -141,6 +141,8 @@ G=\frac{1}{2}\begin{pmatrix}2+S_1&S_2\\S_2&2-S_1\end{pmatrix}
 
 is positive definite since $|L|<2$. Its positive square root can serve as the real matrix $M$. The readings $I_0=(2+\cos t)/4$ and $I_{90}=(2-\cos t)/4$ coincide for the entire two paths. $L_A$ has winding one. $L_B$ retraces a segment above zero. Only the first path swaps the foci. This is a limitation of that orthogonal pair over the general class. It does not establish a lower bound for every instrument or a known parametric field.
 
+**How many digits do you need?** Add 45° and set the path angle to 87°. The diagonal readings are $(2+\sin t)/4$ and $3/4$. The difference $(1-\sin t)/4$ is about 0.000343. Both displays would show 0.750 at three decimal places. At four they show 0.7497 and 0.7500. Repeat at 90° and 93°. Of the 121 positions on this slider, only 90° gives equality in the model. Display rounding hides the other two differences at three places. Resolving the digits on screen says nothing about the precision of a physical instrument.
+
 ### Why 240 steps suffice
 
 The [path model](../examples/loop_model.py) uses the same $A_0,B_0$ for all four paths. At each step set $B=-1/(2A)$, $\zeta=A^2+B^2$ and $Z=A+jB$. The identity $2AB=-1$ gives $Z^2=\zeta-j$. Since $D$ is fixed, the full root is $W=Z+\varepsilon D/(2Z)$. The real parameter $p$ shifts $\zeta$ by $pD$. Neither $D$ nor its derivative denotes a velocity along the path.

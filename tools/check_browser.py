@@ -89,6 +89,86 @@ def check_focus(page) -> None:
     print(f"Checked {len(outputs)} space-time settings including singular paths.")
 
 
+def check_polarizers(page) -> None:
+    def scan():
+        return page.evaluate("""() => {
+          const el = id => document.getElementById(id);
+          const slider = el('phase-scan');
+          return Array.from({length: 121}, (_, i) => {
+            slider.value = i;
+            slider.dispatchEvent(new Event('input'));
+            return ['scan-value', 'meter-a', 'meter-b', 'measurement-result'].map(
+                id => el(id).textContent);
+          });
+        }""")
+
+    def readings(text):
+        return [float(entry.split("°")[1]) for entry in text.split("·")]
+
+    page.locator("#measurement summary").click()
+    precision = page.locator("#meter-places")
+    assert not precision.is_visible()
+    for _, first, second, _ in scan():
+        assert first == second and len(readings(first)) == 2
+
+    page.locator("#diagonal").click()
+    assert precision.is_visible() and precision.input_value() == "4"
+    for places, ties in [(4, [30]), (3, [29, 30, 31])]:
+        precision.select_option(str(places))
+        observed = []
+        for i, (angle, first, second, status) in enumerate(scan()):
+            t = math.pi * i / 60
+            assert angle.startswith(f"{i * 3}°")
+            if first == second:
+                observed.append(i)
+            for text, y in ((first, math.sin(t)), (second, 1.0)):
+                expected = [(2 + math.cos(t)) / 4, (2 - math.cos(t)) / 4, (2 + y) / 4]
+                for value, reference in zip(readings(text), expected, strict=True):
+                    assert abs(value - reference) <= 0.5 * 10**-places + 1e-14
+            assert ("exactly" in status) == (i == 30)
+            assert ("Rounding hides" in status) == (i != 30 and first == second)
+            if i != 30:
+                assert f"{(1 - math.sin(t)) / 4:.6f}" in status
+        assert observed == ties, (places, observed)
+    page.locator("#quarter").press("Enter")
+    assert page.locator("#phase-scan").get_attribute("aria-valuetext") == "90 degrees"
+    page.keyboard.press("ArrowLeft")
+    assert page.locator("#phase-scan").get_attribute("aria-valuetext") == "87 degrees"
+    assert "Rounding hides" in page.locator("#measurement-result").inner_text()
+    page.locator("#phase-scan").press("Home")
+    page.locator("#diagonal").click()
+    assert not precision.is_visible()
+    assert page.locator("#meter-a").inner_text() == page.locator("#meter-b").inner_text()
+    page.locator("#diagonal").click()
+    print("Checked all 121 angles with two polarizers and both display resolutions with three.")
+
+
+def check_editor_draft(page) -> None:
+    # Insert a draft in the same task as the open action, before the queued toggle.
+    draft = "0,0\n1,1\n2,0"
+    page.evaluate(
+        """async draft => {
+          const editor = document.querySelector('#coordinate-editor');
+          const input = document.querySelector('#points');
+          const toggle = () => new Promise(resolve => {
+            editor.addEventListener('toggle', () => resolve(), {once: true});
+            editor.querySelector('summary').click();
+          });
+          const opened = toggle();
+          input.value = draft;
+          input.dispatchEvent(new Event('input', {bubbles: true}));
+          await opened;
+          if (input.value !== draft) throw new Error('Opening replaced the draft');
+          await toggle();
+          await toggle();
+        }""",
+        draft,
+    )
+    assert page.locator("#points").input_value() == draft
+    page.locator("#read-path").press("Enter")
+    assert page.locator("#points").input_value() == ""
+
+
 def check_controls(page) -> None:
     def text(selector):
         return page.locator("#" + selector).inner_text()
@@ -97,9 +177,7 @@ def check_controls(page) -> None:
     assert text("rate") == "off"
     assert page.locator("#basis-grid span").all_inner_texts()[4:] == ["0.0000"] * 4
     page.locator("#variation").click()
-    page.locator("#measurement summary").click()
-    assert text("meter-a") == text("meter-b")
-    page.locator("#diagonal").click()
+    check_polarizers(page)
     assert text("meter-a") != text("meter-b")
     assert "25%" in text("offset-result")
     page.locator("#background").press("Home")
@@ -120,7 +198,7 @@ def check_controls(page) -> None:
     assert "cursor (0.1, 0)" in text("vertex-count")
     plane.press("Backspace")
     assert text("vertex-count").startswith("0 vertices")
-    page.locator("#coordinate-editor summary").press("Enter")
+    check_editor_draft(page)
     for line, valid in [
         ("0,0\n1,1\n2,0", False),
         ("0,0\n1,1\n2,0\n1,-1", True),
@@ -129,7 +207,10 @@ def check_controls(page) -> None:
         page.locator("#apply-path").press("Enter")
         page.locator("#guess").select_option(label="−j")
         page.locator("#close").press("Enter")
-        assert text("result").startswith("Correct." if valid else "The path touches")
+        assert text("result").startswith("Correct." if valid else "The path touches"), (
+            text("result"),
+            text("editor-status"),
+        )
     page.locator("#points").fill("0,0\n1,2.4\n2,0")
     page.locator("#apply-path").press("Enter")
     assert "line 2" in text("editor-status")

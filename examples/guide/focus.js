@@ -134,7 +134,7 @@
     get("observed").textContent=get("method").value==="time"?
       `Real electric vectors at phases 0 and π/2 are (${fmt(f.u[0])}, 0) and (${fmt(f.u[1])}, 1).`:
       `Mean squared projections at 0°, 90°, 45° are ${eye.readings.map(x=>fmt(x)).join(", ")}.`;
-    get("sparse").textContent=eye.tied?"At this step the nearest choice is ambiguous.":`Marked position ${pct(eye.P)}. Continued root ${pct(f.P)}. ${eye.misses} disagreements in ${index+1} observations.${eye.missed?" The displayed rate follows the selected mark.":""}`;
+    get("sparse").textContent=eye.tied?"At this step the nearest choice is ambiguous.":`Marked position ${pct(eye.P)}. Continued root ${pct(f.P)}. ${eye.misses} disagreement${eye.misses===1?"":"s"} in ${index+1} observations.${eye.missed?" The displayed rate follows the selected mark.":""}`;
     get("plus-root").textContent=`${pair(f.roots[0])}   ·   ${fmt(f.turns[0],2)} turns`;
     get("minus-root").textContent=`${pair(f.roots[1])}   ·   ${fmt(f.turns[1],2)} turns`;
     get("basis-grid").innerHTML=["1","j","i","ij","ε","εj","εi","εij"].map((unit,k)=>`<div><strong>${unit}</strong><span>${fmt(f.coeff[k],4)}</span></div>`).join("");
