@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.1 — resolving the diagonal reading
+
+- The field lab now distinguishes a genuine match at 90° from readings rounded to the same value at 87° and 93°. Compare four and three decimal places, inspect the model gap and track the angle in degrees or multiples of π.
+- Preserve a pasted coordinate draft when the editor opens or is collapsed. Reloading the path explicitly replaces the draft.
+- Check every slider position against the analytic readings and keep the original 0.7.0 download available. The numerical library and its interfaces are unchanged.
+
 ## 0.7.0 — field geometry, observation and numerical reliability
 
 - Start from the [marked focus](docs/focus.md). Compare three planes, carry a square root around two singularities and predict what a detector can see. All [eight browser labs](docs/gallery/README.md) run offline. The desktop comparison view shares the original cosine experiment.

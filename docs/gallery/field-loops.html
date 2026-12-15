@@ -287,7 +287,7 @@ summary {font-weight:650;color:var(--teal);cursor:pointer;}
 #mixing .experiment-controls,#wave-pair {margin-bottom:1rem;}
 [hidden] {display:none!important;}
 </style>
-  <meta name="generator" content="ultracomplexmath 0.7.0">
+  <meta name="generator" content="ultracomplexmath 0.7.1">
 <style>.ucm-bar,.ucm-end,.ucm-prompt {
   font: 500 .93rem/1.5 system-ui,sans-serif;
   letter-spacing: normal;
@@ -316,7 +316,7 @@ summary {font-weight:650;color:var(--teal);cursor:pointer;}
   <body>
 <div class="ucm-bar" role="navigation" aria-label="Gallery">
 <div class="ucm-row"><a href="index.html">← Ultracomplex Math</a>
-<span>Field loops · v0.7.0</span></div></div>
+<span>Field loops · v0.7.1</span></div></div>
     <main>
       <header class="intro">
   <p class="eyebrow">01 &nbsp; / &nbsp; Field loops &nbsp; · &nbsp; i² = −1 &nbsp; j² = 1 &nbsp; ε² = 0</p>
@@ -391,16 +391,24 @@ summary {font-weight:650;color:var(--teal);cursor:pointer;}
       <input id="phase-scan" type="range" min="0" max="120" value="60">
     </label>
     <button id="diagonal" aria-pressed="false">Add 45°</button>
+    <button id="quarter" type="button" hidden>Set 90°</button>
+    <label id="precision" for="meter-places" hidden>Decimal places
+      <select id="meter-places">
+        <option value="4" selected>4 · fine</option>
+        <option value="3">3 · coarse</option>
+      </select>
+    </label>
   </div>
   <div class="channel-pair" id="meter-pair">
     <div><strong>Path A</strong><output id="meter-a"></output></div>
     <div><strong>Path B</strong><output id="meter-b"></output></div>
   </div>
+  <p id="measurement-result" role="status"></p>
   <div id="contrasts" hidden>
+    <p class="fine">Select <strong>Set 90°</strong>, move the slider one step left or right and change the number of decimal places. Only the displayed readings are rounded. The diagram uses the unrounded model.</p>
     <svg id="contrast-plot" viewBox="0 0 560 220" role="img" aria-label="The complex contrast of path A traces a circle around zero. Path B retraces a segment above zero."></svg>
     <p>Plot the two contrasts as one complex number L. Its real part is twice the difference of the first two readings. The 45° reading supplies the imaginary part. A focus q obeys q² = L. The circle goes once around zero, so q changes sign. The segment turns back.</p>
   </div>
-  <p id="measurement-result" role="status"></p>
   <hr>
   <h3>One mark, two possible percentages</h3>
   <p>Return to the first ellipse of the guided loop. Suppose every reading includes the same unknown background. It cancels in the contrasts but changes the inferred diameter.</p>
@@ -466,7 +474,7 @@ summary {font-weight:650;color:var(--teal);cursor:pointer;}
             <summary>Edit or copy the path</summary>
             <label for="points">One pair per line · x, y</label>
             <textarea id="points" rows="6" spellcheck="false" aria-describedby="range-help"></textarea>
-            <p class="fine" id="range-help">Use decimal points. Keep x between −2.4 and 2.4, and y between −1.9 and 1.9. The last edge closes automatically.</p>
+            <p class="fine" id="range-help">Use decimal points. Keep x between −2.4 and 2.4, and y between −1.9 and 1.9. The last edge closes automatically. Closing this editor keeps your draft. Reloading replaces it with the current path.</p>
             <div class="buttons">
               <button id="apply-path">Use these points</button>
               <button id="read-path">Reload current path</button>
@@ -628,7 +636,7 @@ summary {font-weight:650;color:var(--teal);cursor:pointer;}
       }
       function render() {
         el("undo").disabled = !path.length;
-        el("vertex-count").textContent = path.length + " vertices" + (path.length ? " · last at (" + path.at(-1).map(x => x.toFixed(3)).join(", ") + ")" : "");
+        el("vertex-count").textContent = path.length + (path.length === 1 ? " vertex" : " vertices") + (path.length ? " · last at (" + path.at(-1).map(x => x.toFixed(3)).join(", ") + ")" : "");
         const { w, h, scale } = size(),
           ratio = window.devicePixelRatio || 1;
         plane.width = Math.round(w * ratio);
@@ -823,13 +831,20 @@ summary {font-weight:650;color:var(--teal);cursor:pointer;}
         event.preventDefault();
         render();
       };
+      // The details element queues its toggle event. A paste can arrive first.
+      let pointsEdited = false;
+      el("points").oninput = () => {
+        pointsEdited = true;
+        el("editor-status").textContent = "";
+      };
       function loadPoints() {
+        pointsEdited = false;
         el("points").value = path.map(p=>p.join(", ")).join("\n");
         el("editor-status").textContent = "";
       }
       el("read-path").onclick = loadPoints;
       el("coordinate-editor").ontoggle = () => {
-        if (el("coordinate-editor").open) loadPoints();
+        if (el("coordinate-editor").open && !pointsEdited) loadPoints();
       };
       el("apply-path").onclick = () => {
         const vertices = [];
@@ -849,6 +864,7 @@ summary {font-weight:650;color:var(--teal);cursor:pointer;}
           el("editor-status").textContent = "Enter at least three points.";
           return;
         }
+        pointsEdited = false;
         reset(vertices);
         el("editor-status").textContent = trace(path,true,data.clearance)
           ? "Loaded " + path.length + " points. Predict the return factor."
@@ -999,7 +1015,7 @@ summary {font-weight:650;color:var(--teal);cursor:pointer;}
     get("observed").textContent=get("method").value==="time"?
       `Real electric vectors at phases 0 and π/2 are (${fmt(f.u[0])}, 0) and (${fmt(f.u[1])}, 1).`:
       `Mean squared projections at 0°, 90°, 45° are ${eye.readings.map(x=>fmt(x)).join(", ")}.`;
-    get("sparse").textContent=eye.tied?"At this step the nearest choice is ambiguous.":`Marked position ${pct(eye.P)}. Continued root ${pct(f.P)}. ${eye.misses} disagreements in ${index+1} observations.${eye.missed?" The displayed rate follows the selected mark.":""}`;
+    get("sparse").textContent=eye.tied?"At this step the nearest choice is ambiguous.":`Marked position ${pct(eye.P)}. Continued root ${pct(f.P)}. ${eye.misses} disagreement${eye.misses===1?"":"s"} in ${index+1} observations.${eye.missed?" The displayed rate follows the selected mark.":""}`;
     get("plus-root").textContent=`${pair(f.roots[0])}   ·   ${fmt(f.turns[0],2)} turns`;
     get("minus-root").textContent=`${pair(f.roots[1])}   ·   ${fmt(f.turns[1],2)} turns`;
     get("basis-grid").innerHTML=["1","j","i","ij","ε","εj","εi","εij"].map((unit,k)=>`<div><strong>${unit}</strong><span>${fmt(f.coeff[k],4)}</span></div>`).join("");
@@ -1178,14 +1194,36 @@ summary {font-weight:650;color:var(--teal);cursor:pointer;}
   exchange();
 
   function measurement() {
-    const angle=Number(get("phase-scan").value)*PI/60;
+    const slider=get("phase-scan");
+    const step=Number(slider.value), count=Number(slider.max);
+    const angle=2*PI*step/count;
     const diagonal=get("diagonal").getAttribute("aria-pressed")==="true";
-    get("scan-value").textContent=fmt(angle/PI)+"π";
-    const common=`0°  ${fmt((2+cos(angle))/4)}  ·  90°  ${fmt((2-cos(angle))/4)}`;
-    for(const [id,y] of [["a",sin(angle)],["b",1]]) {
-      get("meter-"+id).textContent=common+(diagonal?"  ·  45°  "+fmt((2+y)/4):"");
+    const places=diagonal?Number(get("meter-places").value):4;
+    const x=cos(angle), y=sin(angle);
+    const degrees=360*step/count;
+    get("scan-value").textContent=`${degrees}° · ${fmt(angle/PI)}π`;
+    slider.setAttribute("aria-valuetext",`${degrees} degrees`);
+    get("precision").hidden=get("quarter").hidden=!diagonal;
+    const common=`0°\u00a0${fmt((2+x)/4,places)}  ·  90°\u00a0${fmt((2-x)/4,places)}`;
+    const a=fmt((2+y)/4,places), b=fmt(3/4,places);
+    for(const [id,value] of [["a",a],["b",b]]) {
+      get("meter-"+id).textContent=common+(diagonal?"  ·  45°\u00a0"+value:"");
     }
     get("contrasts").hidden=!diagonal;
+    const status=get("measurement-result");
+    if (diagonal) {
+      // Only a quarter turn gives exact equality. Compare the strings separately.
+      const gap=(1-y)/4;
+      if (4*step===count) {
+        status.textContent="At 90° (π/2) the two paths give exactly the same three readings.";
+      } else {
+        const verdict=a===b?"Rounding hides the difference. Try four decimal places.":
+          "The diagonal readings distinguish the paths.";
+        status.textContent=`${verdict} The model gap at 45° is ${fmt(gap,6)}.`;
+      }
+    } else {
+      status.textContent="The two pairs agree at every angle. A third reading can distinguish the paths.";
+    }
     const at=(i,x,y)=>[140+280*i+69*x,101-69*y];
     const {mint,amber,grid,light}=color;
     let diagram="";
@@ -1193,20 +1231,23 @@ summary {font-weight:650;color:var(--teal);cursor:pointer;}
       diagram+=path([at(i,-1.4,0),at(i,1.4,0)],grid)+path([at(i,0,-1.2),at(i,0,1.2)],grid);
       diagram+=circle(at(i,0,0),3.2,light);
       diagram+=i?path([at(i,-1,1),at(i,1,1)],mint,3):circle(at(i,0,0),69,"none",mint,3);
-      diagram+=circle(at(i,cos(angle),i?1:sin(angle)),7,amber,colorBackground(),1.7);
+      diagram+=circle(at(i,x,i?1:y),7,amber,colorBackground(),1.7);
       diagram+=label([140+280*i,206],i?"B · no exchange":"A · exchange",light);
     }
     get("contrast-plot").innerHTML=diagram;
-    get("measurement-result").textContent=diagonal?
-      "Sweep the full path. The diagonal readings coincide at π/2 and differ elsewhere.":
-      "The two pairs agree at every angle. A third reading can distinguish the paths.";
     const background=Number(get("background").value)/32;
     get("offset-value").textContent=get("background").value+"/32";
     const major=sqrt(25/16+2*background);
     get("offset-result").textContent=`The focus stays at horizontal coordinate 0.75. The apparent semimajor axis is ${fmt(major)}. The apparent mark is at ${pct((1-.75/major)/2)}.`;
   }
   get("diagonal").onclick=()=>{get("diagonal").textContent=toggle("diagonal")?"Hide 45°":"Add 45°";measurement();};
-  get("background").oninput=get("phase-scan").oninput=measurement;
+  get("quarter").onclick=()=>{
+    const slider=get("phase-scan");
+    slider.value=Number(slider.max)/4;
+    measurement();
+    slider.focus({preventScroll:true});
+  };
+  get("meter-places").onchange=get("background").oninput=get("phase-scan").oninput=measurement;
   measurement();
 
   rebuild();draw();waveView();compare();

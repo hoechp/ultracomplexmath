@@ -107,6 +107,23 @@ def test_projection_and_common_offset_have_different_information():
     assert (1 - y.follow(1 + 0j).real / y.major) / 2 == pytest.approx(0.25)
 
 
+def test_display_resolution_can_hide_a_diagonal_contrast_without_changing_the_paths():
+    equal = []
+    rounded = {3: [], 4: []}
+    for degrees in range(0, 361, 3):
+        t = math.radians(degrees)
+        c = math.cos(t) / 2
+        a, b = [Ellipse(1 + c, 1 - c, s / 2).readings for s in (math.sin(t), 1)]
+        assert a[:2] == b[:2]
+        if a[2] == b[2]:
+            equal.append(degrees)
+        for places, matches in rounded.items():
+            if round(a[2], places) == round(b[2], places):
+                matches.append(degrees)
+    assert equal == rounded[4] == [90]
+    assert rounded[3] == [87, 90, 93]
+
+
 def test_separate_exchange_operator_and_rate_direction():
     from examples._channels import PLUS
     from ultracomplexmath import EPS, ONE, ZERO, I, ModeOperator

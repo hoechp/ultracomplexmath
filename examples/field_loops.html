@@ -174,7 +174,7 @@
             <summary>Edit or copy the path</summary>
             <label for="points">One pair per line · x, y</label>
             <textarea id="points" rows="6" spellcheck="false" aria-describedby="range-help"></textarea>
-            <p class="fine" id="range-help">Use decimal points. Keep x between −2.4 and 2.4, and y between −1.9 and 1.9. The last edge closes automatically.</p>
+            <p class="fine" id="range-help">Use decimal points. Keep x between −2.4 and 2.4, and y between −1.9 and 1.9. The last edge closes automatically. Closing this editor keeps your draft. Reloading replaces it with the current path.</p>
             <div class="buttons">
               <button id="apply-path">Use these points</button>
               <button id="read-path">Reload current path</button>
@@ -273,7 +273,7 @@
       }
       function render() {
         el("undo").disabled = !path.length;
-        el("vertex-count").textContent = path.length + " vertices" + (path.length ? " · last at (" + path.at(-1).map(x => x.toFixed(3)).join(", ") + ")" : "");
+        el("vertex-count").textContent = path.length + (path.length === 1 ? " vertex" : " vertices") + (path.length ? " · last at (" + path.at(-1).map(x => x.toFixed(3)).join(", ") + ")" : "");
         const { w, h, scale } = size(),
           ratio = window.devicePixelRatio || 1;
         plane.width = Math.round(w * ratio);
@@ -468,13 +468,20 @@
         event.preventDefault();
         render();
       };
+      // The details element queues its toggle event. A paste can arrive first.
+      let pointsEdited = false;
+      el("points").oninput = () => {
+        pointsEdited = true;
+        el("editor-status").textContent = "";
+      };
       function loadPoints() {
+        pointsEdited = false;
         el("points").value = path.map(p=>p.join(", ")).join("\n");
         el("editor-status").textContent = "";
       }
       el("read-path").onclick = loadPoints;
       el("coordinate-editor").ontoggle = () => {
-        if (el("coordinate-editor").open) loadPoints();
+        if (el("coordinate-editor").open && !pointsEdited) loadPoints();
       };
       el("apply-path").onclick = () => {
         const vertices = [];
@@ -494,6 +501,7 @@
           el("editor-status").textContent = "Enter at least three points.";
           return;
         }
+        pointsEdited = false;
         reset(vertices);
         el("editor-status").textContent = trace(path,true,data.clearance)
           ? "Loaded " + path.length + " points. Predict the return factor."

@@ -6,16 +6,24 @@
       <input id="phase-scan" type="range" min="0" max="120" value="60">
     </label>
     <button id="diagonal" aria-pressed="false">Add 45°</button>
+    <button id="quarter" type="button" hidden>Set 90°</button>
+    <label id="precision" for="meter-places" hidden>Decimal places
+      <select id="meter-places">
+        <option value="4" selected>4 · fine</option>
+        <option value="3">3 · coarse</option>
+      </select>
+    </label>
   </div>
   <div class="channel-pair" id="meter-pair">
     <div><strong>Path A</strong><output id="meter-a"></output></div>
     <div><strong>Path B</strong><output id="meter-b"></output></div>
   </div>
+  <p id="measurement-result" role="status"></p>
   <div id="contrasts" hidden>
+    <p class="fine">Select <strong>Set 90°</strong>, move the slider one step left or right and change the number of decimal places. Only the displayed readings are rounded. The diagram uses the unrounded model.</p>
     <svg id="contrast-plot" viewBox="0 0 560 220" role="img" aria-label="The complex contrast of path A traces a circle around zero. Path B retraces a segment above zero."></svg>
     <p>Plot the two contrasts as one complex number L. Its real part is twice the difference of the first two readings. The 45° reading supplies the imaginary part. A focus q obeys q² = L. The circle goes once around zero, so q changes sign. The segment turns back.</p>
   </div>
-  <p id="measurement-result" role="status"></p>
   <hr>
   <h3>One mark, two possible percentages</h3>
   <p>Return to the first ellipse of the guided loop. Suppose every reading includes the same unknown background. It cancels in the contrasts but changes the inferred diameter.</p>

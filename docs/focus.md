@@ -1,6 +1,6 @@
 # Can you follow one focus all the way around?
 
-[Documentation](README.md) · [Start the experiment](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/field-loops.html) · [Offline HTML](gallery/field-loops.html) · [Polar motion](polar-motion.md) · [Maxwell field](maxwell.md)
+[Documentation](README.md) · [Start the experiment](https://rawcdn.githack.com/hoechp/ultracomplexmath/acf18a75a7488e25097c81bfdcbb2d4382e55a75/docs/gallery/field-loops.html) · [Offline HTML](gallery/field-loops.html) · [Polar motion](polar-motion.md) · [Maxwell field](maxwell.md)
 
 Choose **+1 only** and make a prediction before pressing **Play loop**. The first chart shows where you walk, in the coordinates of the algebraic input. The second shows what you could infer from a synthetic electric field. All units are normalized. The code below needs only the Python core.
 
@@ -140,6 +140,8 @@ G=\frac{1}{2}\begin{pmatrix}2+S_1&S_2\\S_2&2-S_1\end{pmatrix}
 ```
 
 is positive definite since $|L|<2$. Its positive square root can serve as the real matrix $M$. The readings $I_0=(2+\cos t)/4$ and $I_{90}=(2-\cos t)/4$ coincide for the entire two paths. $L_A$ has winding one. $L_B$ retraces a segment above zero. Only the first path swaps the foci. This is a limitation of that orthogonal pair over the general class. It does not establish a lower bound for every instrument or a known parametric field.
+
+**How many digits do you need?** Add 45° and set the path angle to 87°. The diagonal readings are $(2+\sin t)/4$ and $3/4$. The difference $(1-\sin t)/4$ is about 0.000343. Both displays would show 0.750 at three decimal places. At four they show 0.7497 and 0.7500. Repeat at 90° and 93°. Of the 121 positions on this slider, only 90° gives equality in the model. Display rounding hides the other two differences at three places. Resolving the digits on screen says nothing about the precision of a physical instrument.
 
 ### Why 240 steps suffice
 

@@ -55,14 +55,36 @@
   exchange();
 
   function measurement() {
-    const angle=Number(get("phase-scan").value)*PI/60;
+    const slider=get("phase-scan");
+    const step=Number(slider.value), count=Number(slider.max);
+    const angle=2*PI*step/count;
     const diagonal=get("diagonal").getAttribute("aria-pressed")==="true";
-    get("scan-value").textContent=fmt(angle/PI)+"π";
-    const common=`0°  ${fmt((2+cos(angle))/4)}  ·  90°  ${fmt((2-cos(angle))/4)}`;
-    for(const [id,y] of [["a",sin(angle)],["b",1]]) {
-      get("meter-"+id).textContent=common+(diagonal?"  ·  45°  "+fmt((2+y)/4):"");
+    const places=diagonal?Number(get("meter-places").value):4;
+    const x=cos(angle), y=sin(angle);
+    const degrees=360*step/count;
+    get("scan-value").textContent=`${degrees}° · ${fmt(angle/PI)}π`;
+    slider.setAttribute("aria-valuetext",`${degrees} degrees`);
+    get("precision").hidden=get("quarter").hidden=!diagonal;
+    const common=`0°\u00a0${fmt((2+x)/4,places)}  ·  90°\u00a0${fmt((2-x)/4,places)}`;
+    const a=fmt((2+y)/4,places), b=fmt(3/4,places);
+    for(const [id,value] of [["a",a],["b",b]]) {
+      get("meter-"+id).textContent=common+(diagonal?"  ·  45°\u00a0"+value:"");
     }
     get("contrasts").hidden=!diagonal;
+    const status=get("measurement-result");
+    if (diagonal) {
+      // Only a quarter turn gives exact equality. Compare the strings separately.
+      const gap=(1-y)/4;
+      if (4*step===count) {
+        status.textContent="At 90° (π/2) the two paths give exactly the same three readings.";
+      } else {
+        const verdict=a===b?"Rounding hides the difference. Try four decimal places.":
+          "The diagonal readings distinguish the paths.";
+        status.textContent=`${verdict} The model gap at 45° is ${fmt(gap,6)}.`;
+      }
+    } else {
+      status.textContent="The two pairs agree at every angle. A third reading can distinguish the paths.";
+    }
     const at=(i,x,y)=>[140+280*i+69*x,101-69*y];
     const {mint,amber,grid,light}=color;
     let diagram="";
@@ -70,18 +92,21 @@
       diagram+=path([at(i,-1.4,0),at(i,1.4,0)],grid)+path([at(i,0,-1.2),at(i,0,1.2)],grid);
       diagram+=circle(at(i,0,0),3.2,light);
       diagram+=i?path([at(i,-1,1),at(i,1,1)],mint,3):circle(at(i,0,0),69,"none",mint,3);
-      diagram+=circle(at(i,cos(angle),i?1:sin(angle)),7,amber,colorBackground(),1.7);
+      diagram+=circle(at(i,x,i?1:y),7,amber,colorBackground(),1.7);
       diagram+=label([140+280*i,206],i?"B · no exchange":"A · exchange",light);
     }
     get("contrast-plot").innerHTML=diagram;
-    get("measurement-result").textContent=diagonal?
-      "Sweep the full path. The diagonal readings coincide at π/2 and differ elsewhere.":
-      "The two pairs agree at every angle. A third reading can distinguish the paths.";
     const background=Number(get("background").value)/32;
     get("offset-value").textContent=get("background").value+"/32";
     const major=sqrt(25/16+2*background);
     get("offset-result").textContent=`The focus stays at horizontal coordinate 0.75. The apparent semimajor axis is ${fmt(major)}. The apparent mark is at ${pct((1-.75/major)/2)}.`;
   }
   get("diagonal").onclick=()=>{get("diagonal").textContent=toggle("diagonal")?"Hide 45°":"Add 45°";measurement();};
-  get("background").oninput=get("phase-scan").oninput=measurement;
+  get("quarter").onclick=()=>{
+    const slider=get("phase-scan");
+    slider.value=Number(slider.max)/4;
+    measurement();
+    slider.focus({preventScroll:true});
+  };
+  get("meter-places").onchange=get("background").oninput=get("phase-scan").oninput=measurement;
   measurement();
