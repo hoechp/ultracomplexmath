@@ -1,18 +1,12 @@
 # Research agenda: the full union in use
 
-[Documentation](../README.md) · [Geometric structure](geometric-structure.md) · [Operation atlas](operations.md) · [Applications](applications.md) · [Roadmap](roadmap.md) · [Evidence](references.md)
+[Documentation](../README.md) · [Geometric structure](geometric-structure.md) · [Generator dictionary](notation.md) · [Operation atlas](operations.md) · [Applications](applications.md) · [Roadmap](roadmap.md) · [Evidence](references.md)
 
-This review starts from **complex, split-complex and dual algebra as a full union**, including all mixed directions. Its central question is which geometries, invariants and physical structures become understandable and computable together. Derivative extraction is one useful consequence; it does not exhaust the meaning of the additional directions.
+How far can one number take us from a calculation at a point to a prediction about an entire path? Start with [the marked focus](../focus.md). A choice of sign can survive continuation and disappear when you measure a single ellipse. Compare [what is observed and what is coupled](observation.md).
 
-Begin with [the geometry inside the full union](geometric-structure.md): a complete polar form, three regimes of the same dynamical equation, optics/Lorentz connections, and the projective tangent quadric. Then use the operation atlas and roadmap to turn those structures into reliable interfaces.
+The [geometry inside the full union](geometric-structure.md) follows the three commuting generators through polar coordinates, critical motion, optical cells and a tangent quadric. The [operation atlas](operations.md) organizes questions by domain. The [roadmap](roadmap.md) records the implemented subset, linked tests and remaining decision for each question.
 
-For implemented physical-model examples, the [engineering showcase](../gallery/impact.md) now follows these ideas into optical tolerances, coating-impedance identification and critical damping. The [formula audit](../formula-compression.md) derives what becomes simpler and records what does not: mathematical expressiveness does not by itself establish a runtime advantage.
-
-The [three concrete investigations](novelty.md) begin the next research step: a closed first-power classification for a subproblem in Noferini's matrix-function paper, an exact cubic critical flow with a Cayley correction, and a guarded reciprocal prototype that preserves tiny mixed coefficients. The [all-power block reduction and cubic classification](higher-power-rank.md) extend the [first-power proof](first-power-rank.md). Publication priority remains unconfirmed. The other two are useful specializations of known mathematics.
-
-The implementation was reassessed from [the 0.3.0 source snapshot](https://github.com/hoechp/ultracomplexmath/tree/fb4870cbf8a47a89b4ac10cf3ff34f37fe0cc541), with the resulting documentation, scope cleanup and exponential correction included in 0.4.0. Exact coefficients, intrinsic planar geometry, coupled operators and projective points already exist. They must no longer be listed as wholly missing features.
-
-Read [what is observed and what is coupled](observation.md) before interpreting a change of intensities as transfer.
+Three independent investigations concern [weighted block ranks, a critical flow and a numerical reciprocal](novelty.md). The rank notes cover [power one](first-power-rank.md), [boundary moments through power two](boundary-rank.md), [every positive power blockwise](higher-power-rank.md) and [equal sizes at even powers](equal-even-rank.md). The derivations and verification ranges are stated separately from publication priority.
 
 ## The strongest findings
 
@@ -33,12 +27,11 @@ These are opportunities grounded in algebra and existing literature. No mathemat
 
 ## What to build first
 
-1. **Reliable coefficient-level numerics and exact domains.** Extend the exponential fix to division/log/trig, and complete supported rational powers. Small geometric components deserve accuracy even when no derivative is being extracted.
-2. **Complete polar, branch and singular geometry.** Expose the full polar coordinates, their phase lattice and winding histories; classify zero-divisor strata and retain exact constructions where possible.
-3. **Continuous circular–hyperbolic–parabolic dynamics.** Implement stable generalized sine/cosine across the critical parameter, with full generators and exact discrete Cayley maps. Demonstrate a mechanical/RLC equation and an optical cell together.
-4. **Exact projective/contact geometry and optics.** Develop constraint and incidence operations, tangent chart transitions and specified optical components. Keep geometric nilpotents distinct from independently requested perturbation directions.
+1. **Resolve a hidden sign.** Compare an initial prediction with an independent readout. Identify the smallest new observation that removes an ambiguity. Track the gain, offset and sampling assumptions explicitly.
+2. **Choose a measurement before fitting.** In [the engineering lab](../gallery/impact.md), vary the available frequencies before changing the model. Compare a local covariance prediction with a withheld observation.
+3. **Test a different representation.** Where an eight-coefficient value is ill-conditioned, measure the error of [independent channels](../formula-compression.md) against the original observable. Include [the computational cost](../architecture/costs.md).
 
-The [roadmap](roadmap.md) supplies dependencies and completion criteria. [Applications](applications.md) compares usefulness, fit and prerequisites. [Experiments](experiments.md) gives derivations and reproducible checks.
+Read [applications](applications.md) for the model assumptions, [experiments](experiments.md) for bounded checks and [the roadmap](roadmap.md) for priorities.
 
 ## Read the claims precisely
 

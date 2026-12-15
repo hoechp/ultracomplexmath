@@ -32,7 +32,7 @@ The limiting reference is e; finite steps have O(h²) truncation error. Last dig
 
 The correction factors the body as `exp(a+i*c) * (cosh(b+i*d)+j*sinh(b+i*d))` and evaluates small components directly. Scaled real factors avoid an overflowing intermediate cosh when the complete result is finite. The tangent uses direct basis multiplication. Tests include h=`1e-100`, mixed epsilon coefficients and compensated large exponents.
 
-**Remaining gap:** inverse and logarithm still lose some O(h²) coefficients. The probe reports estimates next to their limiting second derivatives 2 and −1 at x=1. A dominant-body norm would hide these losses; a general Hessian API is therefore still a proposal. Multicomplex differentiation is established [R4](references.md); this extraction sign and implementation correction are derived for the project's basis.
+**Current result.** The original reciprocal example failed in the 0.5.0 implementation. Direct coefficient division and the logarithm on this family now retain the tested mixed terms. Compare the [component checks](../../tests/test_component_accuracy.py) with a fresh run of [the frontier probe](../../tools/frontier_probe.py). This finite-step identity still needs a step-size and conditioning analysis for each new function.
 
 ## Exact geometric time steps
 
@@ -64,7 +64,7 @@ $$r'=b+(a-d)r-cr^2.$$
 
 A finite map `M=[[A,B],[C,D]]` instead acts by `(A*r+B)/(C*r+D)`. This connects linear operators, Riccati equations and Möbius geometry. The probe compares exact Cayley matrix action with `Mobius`.
 
-Homogeneous coordinates can cross affine poles while the pair remains unimodular; mixed split charts already exist. Automatic continuation and physical optical/impedance components remain open. The algebraic bridge does not impose the same conservation law on every model.
+Homogeneous coordinates can cross affine poles while the pair remains unimodular; mixed split charts already exist. [Projective paths](../unified-geometry.md#follow-a-path-through-a-pole) continue sampled channels automatically, while [the engineering models](../gallery/impact.md) use specified optical and impedance components. The algebraic bridge does not impose the same conservation law on every model.
 
 ## Finite coefficients
 

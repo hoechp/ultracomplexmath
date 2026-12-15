@@ -53,7 +53,7 @@ For an analytic function on a specified local branch,
 
 $$f(z+\varepsilon w)=f(z)+\varepsilon f'(z)w.$$
 
-This yields derivatives of trigonometric, exponential, logarithmic and rational expressions. Logarithms have independent branch choices in the split factors. A generic unit has `n²` distinct complex-coefficient nth roots; a selected principal root is only one of them. At zero-body factors, root sets may become infinite or empty. Full root-family classification is an open API task.
+This yields derivatives of trigonometric, exponential, logarithmic and rational expressions. Logarithms have independent branch choices in the split factors. A generic unit has `n²` distinct complex-coefficient nth roots; a selected principal root is only one of them. At zero-body factors, root sets may become infinite or empty. [Numerical nth-root families](polar-motion.md) and [rational square-root families](five-experiments.md#all-rational-square-roots) classify the singular cases. The extension to rational higher roots is tracked in [G02 and G15](research/roadmap.md).
 
 The generator exponentials expose the three geometries:
 

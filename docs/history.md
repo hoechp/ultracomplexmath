@@ -14,6 +14,8 @@ The original author also proposed assigning one such value to every point in spa
 
 Three ways to test the idea now are to derive a shorter [Maxwell evolution](maxwell.md), test a predicted [exchange of foci](focus.md) against an independent reconstruction, and measure the [cost of propagating two sensitivities](architecture/costs.md). The first uses a classical representation. The second asks what a local observation can recover about a path. The third exposes a practical tradeoff. Each question has a concrete calculation that can fail.
 
+For the relation to other terminology, see [bicomplex numbers, dual bicomplex numbers and the three conjugations](research/notation.md).
+
 ## Pinned records
 
 | Historical record | Pinned source |
