@@ -8,9 +8,7 @@ python -m examples.impact --only formulas
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
-import platform
 from pathlib import Path
 
 import matplotlib
@@ -33,6 +31,7 @@ from examples._plotting import (
     save,
     title,
 )
+from examples._provenance import provenance
 from examples.impact_data import (
     circuit_data as circuit_data,
     damping_data as damping_data,
@@ -356,7 +355,7 @@ def render_lab(output, optics, circuit, damping, formulas):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--quick", action="store_true")
-    parser.add_argument("--output", type=Path, default=ROOT / "docs/gallery")
+    parser.add_argument("--output", type=Path, default=ROOT / "build/engineering")
     parser.add_argument("--only", choices=("optics", "impedance", "damping", "formulas"))
     args = parser.parse_args()
     (args.output / "assets").mkdir(parents=True, exist_ok=True)
@@ -377,24 +376,9 @@ def main():
     for name in [args.only] if args.only else loaders:
         data[name] = loaders[name]()
         renderers[name](args.output, data[name])
-    sources = [
-        "examples/impact.py",
-        "examples/impact_models.py",
-        "examples/impact_lab.html",
-        "examples/gallery.py",
-        "src/ultracomplexmath/core.py",
-        "src/ultracomplexmath/exact.py",
-        "src/ultracomplexmath/linalg.py",
-        "src/ultracomplexmath/exact_linalg.py",
-        "src/ultracomplexmath/transformations.py",
-    ]
     report = {
         "scope": "bounded example checks, not a certification or general error bound",
-        "quick": args.quick,
-        "python": platform.python_version(),
-        "numpy": np.__version__,
-        "matplotlib": matplotlib.__version__,
-        "source_sha256": {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in sources},
+        **provenance(quick=args.quick, selection=args.only or "all"),
         "demos": {key: value["report"] for key, value in data.items()},
     }
     if not args.only:

@@ -105,7 +105,7 @@ For f(x)=1/x, evaluate x=1+ih+ijh+epsilon. The quantities −[j]f(x)/h² and −
 | 10^-100 | 0 | 2 | 0 | −6 |
 | 10^-140 | 0 | 2 | 0 | −6 |
 
-The table records the historical 0.5.0 comparison. Version 0.6.0 computes non-real reciprocals by capturing the binary input fractions, evaluating the reciprocal exactly and rounding the eight coefficients. The [current verification report](novelty-verification.json) records both the shipped result and the guarded floating-point prototype.
+The table records the historical 0.5.0 comparison. Version 0.6.0 computes non-real reciprocals by capturing the binary input fractions, evaluating the reciprocal exactly and rounding the eight coefficients. The [archived verification report](novelty-verification.json) records both the shipped result and the guarded floating-point prototype.
 
 A useful negative result: `log` retains the tiny component for this same probe family. Its possible numerical gaps must be demonstrated separately; this inverse experiment is not evidence of a logarithm failure.
 
@@ -116,7 +116,7 @@ From an installed development checkout, with no additional numerical dependencie
 ```sh
 python -m pytest tests/test_novelty_models.py
 python tools/novelty_probe.py
-python tools/novelty_probe.py --full --output docs/research/novelty-verification.json
+python tools/novelty_probe.py --full --output build/novelty-verification.json
 ```
 
 The default probe runs a smaller deterministic grid suitable for CI. The full report records source hashes, input ranges and counterexamples:

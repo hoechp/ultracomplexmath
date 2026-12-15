@@ -320,7 +320,9 @@ def main():
                 "package_version": __version__,
                 "base_commit": "fee69d99a90198b0b02945f897f0d84b06dfb122",
                 "source_sha256": {
-                    str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()
+                    path.relative_to(root).as_posix(): hashlib.sha256(
+                        path.read_bytes().replace(b"\r\n", b"\n")
+                    ).hexdigest()
                     for path in sources
                 },
                 "unit_polar_form": unit_polar_form(),

@@ -44,6 +44,8 @@ The [novelty investigation](novelty.md#sources-and-search-boundaries) adds a dat
 
 ## Reproduce
 
+The [evidence index](../evidence/README.md) dates the archived reports below. Run the probes from the checkout for the current results. Use `python -m tools.check_evidence --current build/current.json` to collect them in a separate file.
+
 ```sh
 python tools/research_probe.py
 python tools/frontier_probe.py

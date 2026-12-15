@@ -32,6 +32,7 @@ from examples._plotting import (
     save,
     title,
 )
+from examples._provenance import provenance
 from examples.application_models import (
     LENGTHS as LENGTHS,
     PACKET_K as PACKET_K,
@@ -447,7 +448,7 @@ def verify_applications():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=Path("docs/gallery"))
+    parser.add_argument("--output", type=Path, default=Path("build/applications"))
     parser.add_argument("--quick", action="store_true")
     parser.add_argument(
         "--only", choices=["trigonometry", "waves", "robot", "interference", "all"], default="all"
@@ -465,6 +466,7 @@ def main():
         if args.only in (name, "all"):
             report[name] = function()
     if args.only == "all":
+        report.update(provenance(quick=args.quick, selection=args.only))
         (args.output / "applications-verification.json").write_text(
             json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n"
         )

@@ -19,6 +19,7 @@ The [method reference](contracts.md) gives individual signatures and boundary ca
 | Small derivatives of linear systems | For independent channel outputs use `solve_channels`. For coefficients of a single algebra element use `solve`. The two representations can lose different small components. |
 | `UltraField.partial` | Choose a step in the coordinate's units. Invalid scales and coincident stencil points are rejected. Compare two step sizes on smooth input. |
 | Periodic Maxwell input in earlier development snapshots | `atol` applies to real harmonic amplitudes. Use `divergence_atol` for a separate bound on the longitudinal amplitude. The constraint is checked before filtering. |
+| Figure generators | Default output directories for the four archived series have moved to `build/`. Pass `--output` to choose a destination. New reports include a nested environment record and an expanded source list. |
 | Scripted CLI and GUI runs | JSON output is staged so a failing batch leaves no partial array. Select a view explicitly when relying on an old GUI default. The comparison view starts from the same cosine on three planes. |
 
 ```python

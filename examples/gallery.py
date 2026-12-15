@@ -51,6 +51,7 @@ from examples._plotting import (
     save as save,
     title as title,
 )
+from examples._provenance import provenance
 from examples.gallery_models import (
     COUPLING as COUPLING,
     OMEGA as OMEGA,
@@ -562,7 +563,7 @@ def verify_math():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=Path("docs/gallery"))
+    parser.add_argument("--output", type=Path, default=Path("build/gallery"))
     parser.add_argument(
         "--quick", action="store_true", help="smaller grids and a shorter animation"
     )
@@ -593,6 +594,7 @@ def main():
         if args.only in ("all", name):
             function()
     if args.only == "all":
+        report.update(provenance(quick=args.quick, selection=args.only))
         (args.output / "verification.json").write_text(
             json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n"
         )

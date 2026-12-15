@@ -8,10 +8,8 @@ and display samples. The wave speed is a chosen model parameter, not relativity.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import math
-import platform
 from pathlib import Path
 
 import matplotlib
@@ -23,6 +21,7 @@ from matplotlib.animation import FuncAnimation, PillowWriter
 from matplotlib.colors import Normalize
 from PIL import Image, ImageSequence
 
+from examples._provenance import provenance
 from examples.field_models import (
     MOBIUS_FORMULA as MOBIUS_FORMULA,
     TORUS_FORMULA as TORUS_FORMULA,
@@ -31,7 +30,7 @@ from examples.field_models import (
     surface_fields as surface_fields,
     wave_samples as wave_samples,
 )
-from ultracomplexmath import Ultra, UltraField, __version__, torus
+from ultracomplexmath import Ultra, UltraField, torus
 
 from ._plotting import BG, FG, MUTED, configure
 
@@ -198,14 +197,7 @@ def animate_waves(output, size, frames):
     print(f"Wrote {path}", flush=True)
 
 
-def report(size, surface_shape, frames):
-    root = Path(__file__).resolve().parents[1]
-    sources = (
-        "src/ultracomplexmath/core.py",
-        "src/ultracomplexmath/fields.py",
-        "src/ultracomplexmath/surfaces.py",
-        "examples/fields.py",
-    )
+def report(size, surface_shape, frames, *, quick=False):
     seams = {}
     for surface, field in surface_fields():
         check = surface.check_seams(field, samples=17, times=(0, 0.7))
@@ -218,15 +210,7 @@ def report(size, surface_shape, frames):
     ring = torus()
     area = ring.integrate(UltraField.constant(1, ring.space), shape=(32, 32)).real
     return {
-        "environment": {
-            "python": platform.python_version(),
-            "ultracomplexmath": __version__,
-            "numpy": np.__version__,
-            "matplotlib": matplotlib.__version__,
-        },
-        "source_sha256": {
-            name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in sources
-        },
+        **provenance(quick=quick, selection="fields"),
         "wave_formula": WAVE_FORMULA,
         "wave_parameters": {"speed": 1, "omega1": math.sqrt(3.08), "omega2": math.sqrt(4.3)},
         "wave_grid": [size, size],
@@ -246,7 +230,7 @@ def report(size, surface_shape, frames):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=Path("docs/gallery/assets"))
+    parser.add_argument("--output", type=Path, default=Path("build/fields"))
     parser.add_argument("--quick", action="store_true")
     parser.add_argument("--animate", action="store_true")
     args = parser.parse_args()
@@ -260,7 +244,7 @@ def main():
     if args.animate:
         animate_waves(args.output, 41 if args.quick else 65, frames)
     (args.output / "ultrafield-report.json").write_text(
-        json.dumps(report(size, surface_shape, frames), indent=2) + "\n",
+        json.dumps(report(size, surface_shape, frames, quick=args.quick), indent=2) + "\n",
         encoding="utf-8",
         newline="\n",
     )
