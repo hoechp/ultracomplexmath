@@ -18,18 +18,28 @@ python -m tools.imports
 python -m tools.loop_probe
 python -m examples.labs --output build/labs
 python -m tools.check_labs build/labs
+python -m tools.bundle_labs
 python tools/research_probe.py
 python tools/frontier_probe.py
 python tools/geometric_structure_probe.py
 python tools/novelty_probe.py
 python -m build --no-isolation
+python -m tools.check_distribution
 ```
+
+For cross-platform changes run `python -m tools.check_portability` on Windows. The checker starts a new interpreter for each of `PYTHONUTF8=0` and `PYTHONUTF8=1`, reads the documentation, generates each lab in a temporary directory, compares content and checks CLI JSON.
 
 For packaging changes, install the wheel in a fresh virtual environment. From outside the checkout run `python /path/to/checkout/tools/check_package.py --core-only`, then install the plot and array dependencies and run the same check without the flag. Keep the checkout off `PYTHONPATH` during both runs.
 
 [Architecture and imports](docs/architecture/README.md) explains the dependency tests. The package version comes from `src/ultracomplexmath/__init__.py`. To verify the three pip lists, use uv 0.13.15 and `python tools/check_locks.py`. After an intentional dependency change run `uv lock`, then `python tools/check_locks.py --write` and review all three diffs.
 
 To test the actual browser calculations, install Playwright separately in a development environment and run `python -m tools.check_browser --browser /path/to/chrome`. This opens a headless, offline profile. The [gallery](docs/gallery/README.md) has the individual generation commands.
+
+## Release the offline experiments
+
+1. Rebuild the catalogue from reviewed templates with `python -m examples.labs`. The normal verification command above writes to `build/labs` instead. Inspect every difference before updating shipped pages.
+2. Run `python -m tools.bundle_labs --write` and review the archive contents. Its file name follows the package version. Check the extracted copy with `python -m tools.check_browser --gallery PATH --browser PATH_TO_CHROME`. Keep the 0BSD notice and the checksum list.
+3. Once the files are available on GitHub, pin the gallery and raw download links to that commit, record the ZIP digest on the [gallery page](docs/gallery/README.md) and verify the downloads. Leave published snapshots immutable.
 
 ## Mathematical contributions
 

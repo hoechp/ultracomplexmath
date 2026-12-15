@@ -1,6 +1,6 @@
 # Can a third reading expose a bad fit?
 
-[Try the controls](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/impact-lab.html#holdout) · [Offline file](impact-lab.html#holdout) · [Optical model](impact.md#1-antireflection-coatings-with-manufacturing-tolerances) · [Research questions](../research/roadmap.md)
+[Try the controls](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/impact-lab.html#holdout) · [Offline file](impact-lab.html#holdout) · [Optical model](impact.md#1-antireflection-coatings-with-manufacturing-tolerances) · [Research questions](../research/roadmap.md)
 
 Two different mechanisms can explain a change in reflected light. A coating may be thicker than expected, or a detector may have an offset. Two readings can determine those two parameters locally. **What if a third parameter also changed?** Choose another reading before looking at the data. Use it to test the prediction.
 

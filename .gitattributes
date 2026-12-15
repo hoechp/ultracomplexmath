@@ -10,3 +10,7 @@
 *.png binary
 *.gif binary
 *.zip binary
+*.lock text eol=lf
+*.toml text eol=lf
+LICENSE text eol=lf
+MANIFEST.in text eol=lf

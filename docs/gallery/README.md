@@ -2,9 +2,13 @@
 
 [Documentation](../README.md) · [Engineering lab](impact.md) · [Waves and robotics](applications.md) · [Exact geometry](../unified-geometry.md) · [Research](../research/README.md)
 
-**[Open the gallery in your browser](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/index.html)** · [Offline index](index.html) · [How to add an experiment](../architecture/README.md)
+**[Open the gallery in your browser](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/index.html)** · [Download 0.7.0 ZIP](https://raw.githubusercontent.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/downloads/ultracomplexmath-labs-0.7.0.zip) · [Offline index](index.html) · [How to add an experiment](../architecture/README.md)
 
 ![A loop enclosing one circular polarization changes the marked focus](assets/focus.svg)
+
+Extract the ZIP and open `index.html`. The eight labs, links between them and the catalogue work offline. Optional links to source and theory open GitHub. All browser links in the guides point to the same fixed snapshot. If the preview host is unavailable, the [ZIP in this checkout](../downloads/ultracomplexmath-labs-0.7.0.zip) contains the same HTML.
+
+The download's SHA-256 is `0a1e876f3ac2f09878fd380827691da344ad56ed21d01fba8fc4e946a706645c`. The archive also contains a checksum list for the extracted files.
 
 ### Three routes through eight labs
 
@@ -12,15 +16,15 @@ Open an experiment from the middle column. Each HTML file contains its own data,
 
 | Route | Experiment | Derivation and offline copy |
 | --- | --- | --- |
-| 1 · Predict | [Which focus comes back?](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/field-loops.html) | [Follow a marked focus](../focus.md) · [HTML](field-loops.html) |
-| | [Which root returns after two turns?](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/polar-motion.html) | [Winding and motion](../polar-motion.md) · [HTML](polar-motion.html) |
-| | [Can the two intensities change independently?](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/lab.html) | [Coupled motion](#coupled-motion-and-sensitivity) · [HTML](lab.html) |
-| 2 · Geometry | [Can you go through a pole?](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/projective-paths.html) | [Charts and tangents](../unified-geometry.md#follow-a-path-through-a-pole) · [HTML](projective-paths.html) |
-| | [Which velocity works at dead centre?](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/four-bar.html) | [Exact linkage](../four-bar.md) · [HTML](four-bar.html) |
-| | [What disappears in a projection?](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/five-experiments.html) | [Five experiments](../five-experiments.md) · [HTML](five-experiments.html) |
-| 3 · Physics | [Where does the energy flow?](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/maxwell.html) | [Linked light](../maxwell.md) · [HTML](maxwell.html) |
-| | [Can you see a relative phase?](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/five-experiments.html#light) | [Stokes parameters](../five-experiments.md) · [HTML](five-experiments.html#light) |
-| | [Which frequency band distinguishes the parameters?](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/impact-lab.html) | [Engineering models](impact.md) · [Select a third reading](measurements.md) · [HTML](impact-lab.html) |
+| 1 · Predict | [Which focus comes back?](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/field-loops.html) | [Follow a marked focus](../focus.md) · [HTML](field-loops.html) |
+| | [Which root returns after two turns?](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/polar-motion.html) | [Winding and motion](../polar-motion.md) · [HTML](polar-motion.html) |
+| | [Can the two intensities change independently?](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/lab.html) | [Coupled motion](#coupled-motion-and-sensitivity) · [HTML](lab.html) |
+| 2 · Geometry | [Can you go through a pole?](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/projective-paths.html) | [Charts and tangents](../unified-geometry.md#follow-a-path-through-a-pole) · [HTML](projective-paths.html) |
+| | [Which velocity works at dead centre?](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/four-bar.html) | [Exact linkage](../four-bar.md) · [HTML](four-bar.html) |
+| | [What disappears in a projection?](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/five-experiments.html) | [Five experiments](../five-experiments.md) · [HTML](five-experiments.html) |
+| 3 · Physics | [Where does the energy flow?](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/maxwell.html) | [Linked light](../maxwell.md) · [HTML](maxwell.html) |
+| | [Can you see a relative phase?](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/five-experiments.html#light) | [Stokes parameters](../five-experiments.md) · [HTML](five-experiments.html#light) |
+| | [Which frequency band distinguishes the parameters?](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/impact-lab.html) | [Engineering models](impact.md) · [Select a third reading](measurements.md) · [HTML](impact-lab.html) |
 
 ### Rebuild one lab or the collection
 
@@ -225,7 +229,7 @@ seeds and explicit treatment of a singular derivative.
 
 ![Two coupled modes](assets/coupled-modes.gif)
 
-[Download the standalone HTML](https://raw.githubusercontent.com/hoechp/ultracomplexmath/master/docs/gallery/lab.html) and open the saved file locally. It includes sliders, trajectories, derivatives and finite-change predictions, with no network dependency. GitHub displays HTML source rather than running it.
+[Download the standalone HTML](https://raw.githubusercontent.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/lab.html) and open the saved file locally. It includes sliders, trajectories, derivatives and finite-change predictions, with no network dependency. GitHub displays HTML source rather than running it.
 
 ## Reproduce everything
 

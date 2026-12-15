@@ -2,15 +2,15 @@
 
 **An electric vector traces an ellipse. Mark one focus. Walk around a point of circular polarization and come back to the same field. Which focus carries your mark?**
 
-[**Try the experiment in your browser**](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/field-loops.html) · [Derive the result](docs/focus.md) · [Open all eight labs](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/index.html)
+[**Try the experiment in your browser**](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/field-loops.html) · [Download all eight labs · 0.7.0 ZIP](https://raw.githubusercontent.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/downloads/ultracomplexmath-labs-0.7.0.zip) · [Derive the result](docs/focus.md) · [Open all eight labs](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/index.html)
 
-[![On the path around +1 the mark moves from 20% to 80% of a diameter from the right edge. The starting and ending ellipses coincide.](docs/gallery/assets/focus.svg)](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/field-loops.html)
+[![On the path around +1 the mark moves from 20% to 80% of a diameter from the right edge. The starting and ending ellipses coincide.](docs/gallery/assets/focus.svg)](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/field-loops.html)
 
-Try **Both** next. Each square root changes sign. Will the mark switch sides again? To run offline, save [the standalone HTML](https://raw.githubusercontent.com/hoechp/ultracomplexmath/master/docs/gallery/field-loops.html) and open it locally.
+Try **Both** next. Each square root changes sign. Will the mark switch sides again? To run offline, extract the ZIP and open `index.html`. The experiments need no server or installation.
 
 ## See the union at work
 
-Philipp Kolodziej's [original experiment](docs/history.md) started with one cosine in three planes. Replace the unit in $\cos(x+uy)$ and the same series gives hyperbolic growth, bounded oscillation or an exact first variation. [Move one point through all three maps](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/field-loops.html#origins).
+Philipp Kolodziej's [original experiment](docs/history.md) started with one cosine in three planes. Replace the unit in $\cos(x+uy)$ and the same series gives hyperbolic growth, bounded oscillation or an exact first variation. [Move one point through all three maps](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/field-loops.html#origins).
 
 Now **multiply the units**. Together with 1 they give eight real directions in one commutative number.
 

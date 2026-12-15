@@ -1,6 +1,6 @@
 # Four bars at dead centre
 
-[Open the browser lab](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/four-bar.html) · [Offline HTML](gallery/four-bar.html) · [Executable model](../examples/four_bar.py)
+[Open the browser lab](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/four-bar.html) · [Offline HTML](gallery/four-bar.html) · [Executable model](../examples/four_bar.py)
 
 Two pivots are fixed at $A=(0,0)$ and $D=(3,0)$. The crank $AB$ and rocker $DC$
 have length one and the coupler $BC$ has length three. Given the crank end $B$,

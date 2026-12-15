@@ -1,6 +1,6 @@
 # Does observing two channels mean they interact?
 
-[Research](README.md) · [Try the switch](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/field-loops.html#wave) · [Derivation of the marked focus](../focus.md)
+[Research](README.md) · [Try the switch](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/field-loops.html#wave) · [Derivation of the marked focus](../focus.md)
 
 A map can combine the two channels at readout even when the evolution leaves them independent. To test for transfer, prepare one empty channel, evolve and inspect it **before** projecting to a single observation.
 

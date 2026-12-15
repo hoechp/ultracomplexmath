@@ -10,7 +10,7 @@ The original Java gallery drew the same exponential in three different planes. T
 | What can an optical measurement see? | Convert Jones amplitudes to Stokes observables and propagate partially polarized light. |
 | What does a zero divisor sound like? | Listen to complementary comb filters and measure group delay on either side of a spectral null. |
 
-[Open the interactive experiments](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/five-experiments.html) · [Download the offline HTML](gallery/five-experiments.html)
+[Open the interactive experiments](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/five-experiments.html) · [Download the offline HTML](gallery/five-experiments.html)
 
 ## All rational square roots
 
