@@ -356,7 +356,12 @@ class ExactUltra:
         return ExactUltra.from_channels(_channel_sqrt(plus), _channel_sqrt(minus))
 
     def square_roots(self) -> ExactSquareRoots:
-        """All square roots with rational coefficients, including singular families."""
+        """Describe all square roots over rational coefficients.
+
+        Empty families include irrational channel roots and nonzero pure
+        tangents. A zero channel has a free rational complex tangent.
+        Calling at on an empty family raises DomainError.
+        """
         return ExactSquareRoots(self)
 
     @property
@@ -407,7 +412,8 @@ class ExactUltra:
         if (
             not isinstance(data, dict)
             or data.get("algebra") != "Q[i,j,eps]"
-            or data.get("version") != 1
+            or type(data.get("version")) is not int
+            or data["version"] != 1
         ):
             raise ValueError("Unsupported exact algebra serialization")
         coefficients = data.get("coefficients")

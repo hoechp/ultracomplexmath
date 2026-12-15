@@ -12,7 +12,15 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
 from .core import Scalar, Ultra
-from .formula import _FUNCTIONS, ExpressionError, Formula, _modulo
+from .formula import (
+    _FUNCTIONS,
+    ExpressionError,
+    Formula,
+    _check_names,
+    _limit_exponent,
+    _modulo,
+    _unambiguous,
+)
 from .numbers import Binary, Complex, Dual, Hypercomplex
 
 _INFIX = {
@@ -53,6 +61,7 @@ class CalculationNode:
 def parse(source: str) -> CalculationNode:
     if len(source) > Formula.max_length:
         raise ExpressionError("Expression is too long")
+    _unambiguous(source)
     source = source.translate(
         {
             ord(k): v
@@ -164,6 +173,7 @@ class SimpleCalculation:
     ) -> Hypercomplex:
         import math
 
+        _check_names(variables or {})
         supplied = {n: Ultra.coerce(v) for n, v in (variables or {}).items()}
         units: set[str] = set()
 
@@ -192,7 +202,7 @@ class SimpleCalculation:
             op = node.operator
             if not node.children:
                 if op in supplied:
-                    return algebra.from_ultra(supplied[op])
+                    return algebra.from_ultra(supplied[op], tolerance=0)
                 if op in ("i", "j", "eps"):
                     return algebra(0, 1)
                 if op in ("pi", "e"):
@@ -210,6 +220,8 @@ class SimpleCalculation:
                     return a
                 if op in ("conjugate", "pairconjugate"):
                     return a.conjugate()
+                if op == "sqrt":
+                    return a.sqrt()
                 properties = {
                     "det": "determinant",
                     "eulerlength": "euler_length",
@@ -232,6 +244,7 @@ class SimpleCalculation:
                 if op == "/":
                     return a / b
                 if op == "**":
+                    _limit_exponent(b.to_ultra())
                     return a**b
                 if op == "%":
                     return algebra.from_ultra(_modulo(a.to_ultra(), b.to_ultra()))

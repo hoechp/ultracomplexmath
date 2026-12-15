@@ -11,7 +11,7 @@ from fractions import Fraction
 from typing import ClassVar
 
 from .exact import QEPS, QI, QJ, ExactScalar, ExactUltra
-from .formula import ExpressionError
+from .formula import _ALIASES, ExpressionError, _check_names, _unambiguous
 
 _CONSTANTS = {"i": QI, "j": QJ, "eps": QEPS}
 _CALLS = {
@@ -47,8 +47,8 @@ class ExactFormula:
             raise TypeError("Expression must be text")
         if len(self.source) > self.max_length:
             raise ExpressionError("Expression is too long")
-        translations: dict[str, str | int | None] = {"^": "**", "²": "**2", "³": "**3", "ε": "eps"}
-        text = self.source.translate(str.maketrans(translations)).strip()
+        _unambiguous(self.source)
+        text = self.source.translate(_ALIASES).strip()
         try:
             tree = ast.parse(text, mode="eval").body
         except (SyntaxError, RecursionError) as error:
@@ -103,8 +103,7 @@ class ExactFormula:
 
     def evaluate(self, variables: Mapping[str, ExactScalar] | None = None) -> ExactUltra:
         supplied = dict(variables or {})
-        if _CONSTANTS.keys() & supplied.keys():
-            raise ExpressionError("Cannot override exact constants")
+        _check_names(supplied)
         if missing := self.variables - supplied.keys():
             raise ExpressionError(f"Missing variables: {', '.join(sorted(missing))}")
         values = _CONSTANTS | {key: ExactUltra.coerce(supplied[key]) for key in self.variables}

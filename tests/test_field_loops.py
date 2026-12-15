@@ -31,7 +31,7 @@ def test_invalid_closing_edge_and_singular_start():
 def test_offline_page_embeds_verified_reference_paths():
     path = Path(__file__).resolve().parents[1] / "docs/gallery/field-loops.html"
     data = json.loads(
-        path.read_text()
+        path.read_text(encoding="utf-8")
         .split('<script id="field-data" type="application/json">')[1]
         .split("</script>")[0]
     )

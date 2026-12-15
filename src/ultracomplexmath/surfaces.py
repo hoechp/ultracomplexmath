@@ -204,7 +204,10 @@ class ParametricSurface:
         if type(max_points) is not int or max_points < 1 or math.prod(shape) > max_points:
             raise ValueError("Quadrature exceeds the positive max_points budget")
         widths = tuple((hi - lo) / n for (lo, hi), n in zip(self.bounds, shape, strict=True))
-        terms = []
+        # A finite binary64 value is an integer multiple of 2**-1074.
+        # Eight running integer sums retain every rounded term, including
+        # cancellation across rows, without a list of all samples.
+        totals = [0] * 8
         for a in range(shape[0]):
             for b in range(shape[1]):
                 p = self.space.point(
@@ -212,8 +215,12 @@ class ParametricSurface:
                     self.bounds[1][0] + (b + 0.5) * widths[1],
                     time=time,
                 )
-                terms.append((self.area_density(p) * widths[0] * widths[1], field(p)))
-        return _weighted_sum(terms)
+                weight = self.area_density(p) * widths[0] * widths[1]
+                for i, x in enumerate(field(p)):
+                    if x:
+                        n, d = (weight * x).as_integer_ratio()
+                        totals[i] += n << (1075 - d.bit_length())
+        return Ultra(*(n / (1 << 1074) for n in totals))
 
     def check_seams(
         self,

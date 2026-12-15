@@ -12,7 +12,8 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from typing import Literal
 
-from .core import ZERO, DomainError, I, J, Scalar, Ultra
+from ._lorentz import rapid_boost, rest_boost
+from .core import ZERO, I, J, Scalar, Ultra
 from .fields import UltraField, _real
 
 type Vector = tuple[Ultra, Ultra, Ultra]
@@ -93,31 +94,33 @@ class MaxwellState:
     def boosted(self, direction: Sequence[float], rapidity: float) -> MaxwellState:
         """Fields measured at this same event by an observer moving along direction."""
         n = _direction(direction)
-        length = math.hypot(*n)
-        if not length or not math.isfinite(length):
-            raise ValueError("A boost needs a finite nonzero direction with representable length")
-        n = (n[0] / length, n[1] / length, n[2] / length)
         r = _real(rapidity, "Rapidity")
-        parallel = _dot(n, self.components)
-        cross = _cross(n, self.components)
+        scale = max(map(abs, n))
+        if not scale:
+            raise ValueError("A boost needs a nonzero direction")
         if not r:
             return self
+        if abs(r) >= 1:
+            # Transform both layers independently. A variation of a null
+            # wave does not have to be a null wave in the same direction.
+            a, b, c = self.components
+            e, h = rapid_boost(n, r, (a.real, b.real, c.real), (a.ij, b.ij, c.ij))
+            de, dh = rapid_boost(n, r, (a.eps, b.eps, c.eps), (a.eps_ij, b.eps_ij, c.eps_ij))
+            return MaxwellState(
+                _vector([Ultra(real=e[i], ij=h[i], eps=de[i], eps_ij=dh[i]) for i in range(3)])
+            )
+
+        # exp(r) is well conditioned here. Retain the tiny O(r) and O(r²)
+        # terms explicitly instead of subtracting almost equal exponentials.
+        x, y, z = (v / scale for v in n)
+        length = math.hypot(x, y, z)
+        n = (x / length, y / length, z / length)
+        parallel = _dot(n, self.components)
+        cross = _cross(n, self.components)
 
         def transform(axis: float, v: Ultra, w: Ultra) -> Ultra:
-            along = axis * parallel
-            transverse = v - along
-            generator = -IJ * w
-            if abs(r) < 1:
-                return v + (2 * math.sinh(r / 2) ** 2) * transverse + math.sinh(r) * generator
-            # Scale the counterpropagating null directions separately. For a
-            # co-moving plane wave this preserves exp(-r) even when cosh(r)
-            # and sinh(r) have rounded to the same floating-point value.
-            high, low = transverse * 0.5 + generator * 0.5, transverse * 0.5 - generator * 0.5
-            return (
-                along
-                + (high * math.exp(r) if high else ZERO)
-                + (low * math.exp(-r) if low else ZERO)
-            )
+            transverse = v - axis * parallel
+            return v + (2 * math.sinh(r / 2) ** 2) * transverse - math.sinh(r) * IJ * w
 
         return MaxwellState(
             _vector(
@@ -129,28 +132,14 @@ class MaxwellState:
         )
 
     def energy_rest_boost(self) -> tuple[Direction, float]:
-        """A minimum-speed boost that cancels the body energy flux, when finite."""
-        # The direction depends only on field ratios. Normalize before squaring.
-        scale = max(abs(v) for x in self.components for v in (x.real, x.ij))
-        if scale == 0:
-            return (1.0, 0.0, 0.0), 0.0
-        state = MaxwellState.from_fields(
-            [x.real / scale for x in self.components], [x.ij / scale for x in self.components]
-        )
-        sx, sy, sz = (v.real for v in state.poynting)
-        flow = math.hypot(sx, sy, sz)
-        if not flow:
-            return (1.0, 0.0, 0.0), 0.0
-        inv = state.invariant
-        rest = math.hypot(inv.real, inv.ij) / 2
-        if not rest:
-            raise DomainError("A nonzero null field has no finite energy-rest observer")
-        # asinh(flow/rest), with a log form if that ratio would overflow.
-        ratio = flow / rest
-        double_r = (
-            math.asinh(ratio) if math.isfinite(ratio) else math.log(2 * flow) - math.log(rest)
-        )
-        return (sx / flow, sy / flow, sz / flow), double_r / 2
+        """Minimum-speed boost canceling the energy flux of the real body.
+
+        A zero flux needs no boost. A nonzero exactly null field admits
+        none. Classification uses the represented inputs without a noise
+        tolerance and excludes the epsilon variation.
+        """
+        a, b, c = self.components
+        return rest_boost((a.real, b.real, c.real), (a.ij, b.ij, c.ij))
 
 
 @dataclass(frozen=True, slots=True, init=False)

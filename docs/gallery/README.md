@@ -2,44 +2,51 @@
 
 [Documentation](../README.md) · [Engineering lab](impact.md) · [Waves and robotics](applications.md) · [Exact geometry](../unified-geometry.md) · [Research](../research/README.md)
 
-**[Linked light](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/maxwell.html)** lets you rotate linked Hopfion field lines, move through slices of electromagnetic waves and compare observers at the same event. [Equations and Python](../maxwell.md) · [Offline lab](maxwell.html).
+**[Open the gallery in your browser](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/index.html)** · [Download 0.7.0 ZIP](https://raw.githubusercontent.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/downloads/ultracomplexmath-labs-0.7.0.zip) · [Offline index](index.html) · [How to add an experiment](../architecture/README.md)
 
-**[Start with the winding-root and damping lab](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/polar-motion.html)** · [Open the geometry lab](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/lab.html) · [Open the engineering lab](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/impact-lab.html)
+![A loop enclosing one circular polarization changes the marked focus](assets/focus.svg)
 
-**[Listen to a zero divisor](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/five-experiments.html#sound)** and explore exact roots, three field equations, a ruled quadric and polarization in the same [five-experiment lab](../five-experiments.md).
+Extract the ZIP and open `index.html`. The eight labs, links between them and the catalogue work offline. Optional links to source and theory open GitHub. All browser links in the guides point to the same fixed snapshot. If the preview host is unavailable, the [ZIP in this checkout](../downloads/ultracomplexmath-labs-0.7.0.zip) contains the same HTML.
 
-**[Four bars at dead centre](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/four-bar.html)** follows two assemblies through their common toggle. Choose a branch and test a velocity that passes the linearized equations. [Offline lab](four-bar.html) · [Exact model and derivation](../four-bar.md).
+The download's SHA-256 is `0a1e876f3ac2f09878fd380827691da344ad56ed21d01fba8fc4e946a706645c`. The archive also contains a checksum list for the extracted files.
 
-**[Through the pole](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/projective-paths.html)** shows simultaneous chart and tangent readouts for a two-pole path and reflection at the Brewster angle. [Offline lab](projective-paths.html) · [Python and model guide](../unified-geometry.md#follow-a-path-through-a-pole).
+### Three routes through eight labs
 
-**[Draw a field loop](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/field-loops.html)** and predict which root returns around the two branch points of `F(z) = z − j`. The [standalone field lab](field-loops.html) works offline.
+Open an experiment from the middle column. Each HTML file contains its own data, scripts and graphics. Save the raw HTML and open it locally to work offline. In a checkout, open `docs/gallery/index.html` to keep the links between experiments. On GitHub a relative HTML link opens the file view.
 
-The [Python guide](../polar-motion.md) reproduces the winding and damping experiments. For offline use, download the [standalone file](polar-motion.html).
+| Route | Experiment | Derivation and offline copy |
+| --- | --- | --- |
+| 1 · Predict | [Which focus comes back?](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/field-loops.html) | [Follow a marked focus](../focus.md) · [HTML](field-loops.html) |
+| | [Which root returns after two turns?](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/polar-motion.html) | [Winding and motion](../polar-motion.md) · [HTML](polar-motion.html) |
+| | [Can the two intensities change independently?](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/lab.html) | [Coupled motion](#coupled-motion-and-sensitivity) · [HTML](lab.html) |
+| 2 · Geometry | [Can you go through a pole?](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/projective-paths.html) | [Charts and tangents](../unified-geometry.md#follow-a-path-through-a-pole) · [HTML](projective-paths.html) |
+| | [Which velocity works at dead centre?](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/four-bar.html) | [Exact linkage](../four-bar.md) · [HTML](four-bar.html) |
+| | [What disappears in a projection?](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/five-experiments.html) | [Five experiments](../five-experiments.md) · [HTML](five-experiments.html) |
+| 3 · Physics | [Where does the energy flow?](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/maxwell.html) | [Linked light](../maxwell.md) · [HTML](maxwell.html) |
+| | [Can you see a relative phase?](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/five-experiments.html#light) | [Stokes parameters](../five-experiments.md) · [HTML](five-experiments.html#light) |
+| | [Which frequency band distinguishes the parameters?](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/impact-lab.html) | [Engineering models](impact.md) · [Select a third reading](measurements.md) · [HTML](impact-lab.html) |
 
-Explore the union through exact constructions, three kinds of trigonometry, coupled motion and inverse problems. Each figure is computed from the library and accompanied by its formulas, interpretation and independent checks.
+### Rebuild one lab or the collection
 
-| Start with | What to notice |
-| --- | --- |
-| [Three engineering applications](impact.md) | Optical tolerances, impedance identification and critical damping combine response, derivatives and invariants |
-| [Formula compression](../formula-compression.md) | Three derivative equations become one algebraic solve; exactness and computational cost remain explicit |
-| [UltraField: space, time and surfaces](fields.md) | One rule generates spatial slices, sensitivity maps and seam-compatible surface values |
-| [Exact geometry](../unified-geometry.md) | Rational rotations, boosts and shears share one construction |
-| [Trigonometry and angles](#trigonometry-and-angles) | The same operation has different geometric behavior in C, S and D |
-| [Coupled motion](#coupled-motion-and-sensitivity) | Phase, split coupling and parameter sensitivity occupy all eight coefficients |
-| [Waves, robotics and interference](applications.md) | Geometric and field calculations feed concrete inverse problems |
-| [Root basins](#why-a-cubic-has-nine-roots-here) | Zero divisors change familiar polynomial root counting |
+Run these commands from a checkout with the [core installed](../getting-started.md). The wheel contains the library and command-line programs. Model and rendering sources live under `examples/` in the repository.
+
+- **Core only.** Run `python -m examples.labs --only field-loops --output build/labs`. Substitute `polar-motion`, `projective-paths`, `four-bar`, `five-experiments` or `maxwell` for the other core labs.
+- **NumPy.** Install `python -m pip install -e ".[arrays]"` for `lab` and `impact-lab`. Run `python -m examples.labs --output build/labs` to generate all eight plus the index, then `python -m tools.check_labs build/labs` to compare them with this checkout.
+- **Figures and animations.** Install `python -m pip install -e ".[plot]"` before using the plot commands below. [Reproduction settings](#reproduce-everything) give the full and reduced variants.
+
+For a closer look, compare [cosine and Euler curves](#trigonometry-and-angles), [nine roots](#why-a-cubic-has-nine-roots-here), [curved surfaces](fields.md), [waves and robot motion](applications.md) and [two derivatives in one equation](../formula-compression.md).
 
 ## Engineering lab
 
 ![Three-equation model compressed into one solve with an independent derivative check](assets/impact-formulas.png)
 
-The [new showcase](impact.md) adds three physical models and a fourth formula audit. Open the [offline engineering lab](impact-lab.html) to vary coating thickness and incidence angle, inspect measurement frequencies, and sweep a mode through critical damping. The guide includes four full figures, concrete synthetic results, model equations and reproduction commands.
+The [engineering guide](impact.md) adds three physical models and a fourth formula audit. Open the [offline engineering lab](impact-lab.html) to vary coating thickness and incidence angle, inspect measurement frequencies, and sweep a mode through critical damping. The guide includes four full figures, concrete synthetic results, model equations and reproduction commands.
 
 ## Exact geometry
 
 ![Exact rational geometry across three planes](assets/rational-geometry.png)
 
-The circular factor `(3/5,4/5)`, hyperbolic factor `(5/3,4/3)` and parabolic factor `(1,1)` all come from the same Cayley parameter 1/2. Their intrinsic quadrances equal one exactly. The fourth panel shows coupled rational steps through negative, zero and positive generator parameter. These are discrete Cayley maps; continuous-time evolution is a separate next step.
+The circular factor `(3/5,4/5)`, hyperbolic factor `(5/3,4/3)` and parabolic factor `(1,1)` all come from the same Cayley parameter 1/2. Their intrinsic quadrances equal one exactly. The fourth panel shows coupled rational steps through negative, zero and positive generator parameter. These are discrete Cayley maps. See [constant-generator motion](../polar-motion.md) for the continuous-time API.
 
 Read the [geometry guide](../unified-geometry.md) or run `python -m examples.exact_geometry --plot`. Computation and invariant checks use fractions; plotting alone converts coordinates to float.
 
@@ -140,8 +147,10 @@ $$z_1=e^{i\omega t}\cos(\kappa t),\qquad
 It implies `|z1|² + |z2|² = 1`. The ε coefficients agree with the derivatives
 of these formulas. A finite change is only approximated:
 
-$$z(\kappa+\Delta\kappa)
-  =z(\kappa)+\Delta\kappa\,\partial_\kappa z+O(\Delta\kappa^2).$$
+```math
+z(\kappa+\Delta\kappa)
+  =z(\kappa)+\Delta\kappa\,\partial_\kappa z+O(\Delta\kappa^2).
+```
 
 The static chart compares the actual change with the prediction error for
 mode 1; the interactive lab reports the Euclidean error over both modes.
@@ -220,7 +229,7 @@ seeds and explicit treatment of a singular derivative.
 
 ![Two coupled modes](assets/coupled-modes.gif)
 
-[Download the standalone HTML](https://raw.githubusercontent.com/hoechp/ultracomplexmath/master/docs/gallery/lab.html) and open the saved file locally. It includes sliders, trajectories, derivatives and finite-change predictions, with no network dependency. GitHub displays HTML source rather than running it.
+[Download the standalone HTML](https://raw.githubusercontent.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/lab.html) and open the saved file locally. It includes sliders, trajectories, derivatives and finite-change predictions, with no network dependency. GitHub displays HTML source rather than running it.
 
 ## Reproduce everything
 
@@ -228,22 +237,24 @@ From the repository root, with Python 3.12+:
 
 ```sh
 python -m pip install -e '.[plot]'
-python examples/gallery.py
-python -m examples.applications
-python -m examples.impact
+python -m examples.gallery --output build/gallery
+python -m examples.applications --output build/applications
+python -m examples.impact --output build/engineering
+python -m examples.fields --animate --output build/fields
+python -m examples.exact_geometry --plot --output build/geometry.png
 # Faster preview in a separate directory:
-python examples/gallery.py --quick --output /tmp/ultra-gallery
-python -m examples.applications --quick --output /tmp/ultra-applications
+python -m examples.gallery --quick --output build/preview
+python -m examples.applications --quick --output build/preview-apps
 # Rebuild one demonstration:
-python examples/gallery.py --only coupling
-python examples/gallery.py --only newton
-python -m examples.applications --only robot
+python -m examples.gallery --only coupling --output build/gallery
+python -m examples.gallery --only newton --output build/gallery
+python -m examples.applications --only robot --output build/applications
 ```
 
 The normal render evaluates 360 × 360 samples per domain image. The Newton
 image can take several minutes because **every pixel runs the actual `Ultra`
 arithmetic**, including its nilpotent coefficients. `--quick` reduces sampling.
-The lab stores 21 coupling values and 241 time samples computed by `Ultra.exp()`;
+The coupled-mode lab stores 21 coupling values and 241 time samples computed by `Ultra.exp()`;
 JavaScript only draws the data and forms the first-order prediction. No CDN,
 server, external font or alternative algebra implementation is required.
 

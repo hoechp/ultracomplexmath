@@ -1,10 +1,10 @@
 # Polar coordinates, all roots and continuous motion
 
-[Open the browser lab](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/polar-motion.html) · [Offline file](gallery/polar-motion.html) · [Geometric derivation](research/geometric-structure.md)
+[Open the browser lab](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/polar-motion.html) · [Offline file](gallery/polar-motion.html) · [Geometric derivation](research/geometric-structure.md)
 
 ## Draw your own field loop
 
-In [the field lab](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/field-loops.html), trace a polygon with a mouse or touchscreen, or load a preset. Predict the factor and close the loop. For the field `F(z) = z − j`, the plus channel sees `z − 1` and the minus channel sees `z + 1`. Each winding reverses its channel's square root. A loop around +1 gives −j, a loop around −1 gives j, a loop around both gives −1, and a loop around neither gives 1. Multiple turns follow the parity in each channel. The dashed closing edge counts. Touching either marked disk invalidates the lift. [Download the offline file](gallery/field-loops.html).
+In [the field lab](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/field-loops.html), trace a polygon with a mouse or touchscreen, or load a preset. Predict the factor and close the loop. For the field `F(z) = z − j`, the plus channel sees `z − 1` and the minus channel sees `z + 1`. Each winding reverses its channel's square root. A loop around +1 gives −j, a loop around −1 gives j, a loop around both gives −1, and a loop around neither gives 1. Multiple turns follow the parity in each channel. The dashed closing edge counts. Touching either marked disk invalidates the lift. [Download the offline file](gallery/field-loops.html).
 
 ## Command line
 
@@ -45,8 +45,8 @@ channel angles θ+φ and θ−φ. `.shifted(k,l)` adds 2πk and 2πl to them.
 The corresponding changes of θ and φ are π(k+l) and π(k−l).
 
 Continuation selects the nearest lifts. Sample each channel more finely than
-half a revolution per step. An antipodal step is ambiguous, and a zero body
-channel has no phase. Both raise `DomainError`. An undersampled complete turn
+half a revolution per step. Steps within four ulps of a half turn in either channel raise `DomainError`. A zero body
+channel has no phase and also raises `DomainError`. An undersampled complete turn
 can have the same sampled endpoints as a constant path. Near a zero channel
 phases are ill-conditioned. Reconstruction and noninteger powers use binary64
 transcendental functions; branch angles that differ below float resolution
@@ -110,7 +110,7 @@ extend through δ=0 and propagate the epsilon variation of the matrix, including
 when the body and perturbation do not commute. Small scaled steps followed by
 squaring cover positive and negative times. Unbounded growth, large phases and
 ill-conditioned matrix exponentials remain subject to binary64 range and
-conditioning. Exact rational Cayley steps and the [critical polynomial](research/novelty.md)
+conditioning. For widely separated decay rates, use `generator.flow_matrix(t)` to preserve separate entries. Packing checks each coefficient as described in the [flow contract](contracts.md#modeoperatorflow). Exact rational Cayley steps and the [critical polynomial](research/novelty.md)
 are available separately. Time-dependent generators require ordered evolution.
 
 ## Component accuracy

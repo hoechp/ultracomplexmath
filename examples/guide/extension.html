@@ -1,0 +1,43 @@
+<section class="chapter" id="wave">
+  <p class="eyebrow">04 &nbsp; / &nbsp; Space and time</p>
+  <h2>Keep the circle. Move the zeros.</h2>
+  <p>Now take a separate scalar wave and hold the path |ζ − 1| = 1 fixed. At depth z and time t its two zeros move to exp(i(2z − t)) and −exp(i(−2z − t)). A zero on the loop interrupts continuation.</p>
+  <div class="layout card">
+    <svg id="moving" viewBox="0 0 400 266" role="img" aria-label="A fixed loop and two moving channel zeros"></svg>
+    <div>
+      <label for="depth">Depth z &nbsp; <output id="depth-value"></output></label>
+      <input type="range" id="depth" min="0" max="24" value="0">
+      <label for="clock">Time t &nbsp; <output id="clock-value"></output></label>
+      <input type="range" id="clock" min="0" max="48" value="0">
+      <label for="wave-view">Show channels at p = 0</label>
+      <select id="wave-view"><option value="both">Both channels</option><option value="plus">Plus only</option><option value="minus">Minus only</option><option value="hidden">Hide both · predict first</option></select>
+      <p role="status" id="wave-result"></p>
+      <div class="buttons"><button id="boundary">Hit a zero</button><button id="depth-reset">Reset</button></div>
+    </div>
+  </div>
+  <label for="wave-position">Sample the circle at angle <output id="wave-angle"></output></label>
+  <input type="range" id="wave-position" min="0" max="48" value="0">
+  <div class="channel-pair" id="wave-pair">
+    <div id="view-plus"><strong>F₊</strong><output id="wave-plus"></output></div>
+    <div id="view-minus"><strong>F₋</strong><output id="wave-minus"></output></div>
+  </div>
+  <p id="wave-basis"></p>
+  <p class="fine">The spatial chart here uses ζ = 3(sin x + i sin y). The seven-wave focus model above has a different spatial frequency. Their common input is the algebraic slice at z = t = p = 0.</p>
+  __GUIDE_MIXING__
+</section>
+<section class="chapter" id="origins">
+  <p class="eyebrow">05 &nbsp; / &nbsp; The original question</p>
+  <h2>One cosine in three planes</h2>
+  <p>Replace the unit u in cos(x + uy). Watch how the same series gives hyperbolic growth, bounded oscillation or an exact first derivative. The dot shows the same input in each map. Hue is the angle of the two output coefficients. Brightness encodes their length.</p>
+  <div id="cosines">
+    <figure><figcaption>i² = −1 &nbsp;·&nbsp; complex</figcaption><canvas width="240" height="240" id="cos-i" aria-label="Complex cosine"></canvas><output id="value-i"></output></figure>
+    <figure><figcaption>j² = 1 &nbsp;·&nbsp; split</figcaption><canvas width="240" height="240" id="cos-j" aria-label="Split-complex cosine"></canvas><output id="value-j"></output></figure>
+    <figure><figcaption>ε² = 0 &nbsp;·&nbsp; dual</figcaption><canvas width="240" height="240" id="cos-e" aria-label="Dual cosine"></canvas><output id="value-e"></output></figure>
+  </div>
+  <div class="channel-pair">
+    <label for="cx">x &nbsp; <output id="cx-value"></output><input id="cx" type="range" min="-314" max="314" value="75"></label>
+    <label for="cy">y &nbsp; <output id="cy-value"></output><input id="cy" type="range" min="-314" max="314" value="115"></label>
+  </div>
+  <p>For i use cosh y and sinh y. For j use cos y and sin y. For ε all powers above the first vanish. Combine the units to carry both phase and a first variation in each channel.</p>
+  <p><a href="#experiment">Predict another return ↑</a> &nbsp; <a href="polar-motion.html">Next · Follow each root for two turns →</a></p>
+</section>

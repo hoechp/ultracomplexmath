@@ -141,7 +141,9 @@ def main():
     root = Path(__file__).resolve().parents[1]
     names = ["core.py", "exact.py", "transformations.py", "plane_geometry.py"]
     sources = {
-        name: hashlib.sha256((root / "src/ultracomplexmath" / name).read_bytes()).hexdigest()
+        f"src/ultracomplexmath/{name}": hashlib.sha256(
+            (root / "src/ultracomplexmath" / name).read_bytes().replace(b"\r\n", b"\n")
+        ).hexdigest()
         for name in names
     }
     try:

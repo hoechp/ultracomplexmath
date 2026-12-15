@@ -11,8 +11,6 @@ Newton step and sensitivity comes from ultracomplexmath, not a second algebra.
 from __future__ import annotations
 
 import argparse
-import cmath
-import io
 import json
 import math
 from pathlib import Path
@@ -26,22 +24,48 @@ from matplotlib.animation import FuncAnimation, PillowWriter
 from matplotlib.collections import LineCollection
 from matplotlib.colors import to_rgb
 from mpl_toolkits.mplot3d.art3d import Line3DCollection
-from PIL import Image
 
 from ultracomplexmath import EPS, ONE, Binary, Complex, Dual, I, J, Ultra
 from ultracomplexmath.geometry import vector_from_angle
 
-BG = "#090e1d"
-PANEL = "#10192b"
-FG = "#ecf0ff"
-MUTED = "#99aac8"
-CYAN = "#59e0df"
-PURPLE = "#b795ff"
-GOLD = "#ffcf7b"
-PINK = "#ff7ba8"
-COLORS = [CYAN, PURPLE, GOLD, PINK, "#75b3ff", "#b8ed9a", "#ef9bff", "#ff997b"]
-LABELS = ["1", "j", "i", "ij", "ε", "εj", "εi", "εij"]
-ROOTS = tuple(cmath.exp(2j * math.pi * k / 3) for k in range(3))
+# Preserve "python examples/gallery.py" as well as the module entry point.
+if not __package__:
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from examples._plotting import (
+    BG as BG,
+    COLORS as COLORS,
+    CYAN as CYAN,
+    FG as FG,
+    GOLD as GOLD,
+    LABELS as LABELS,
+    MUTED as MUTED,
+    PANEL as PANEL,
+    PINK as PINK,
+    PURPLE as PURPLE,
+    clean as clean,
+    configure as configure,
+    footer as footer,
+    save as save,
+    title as title,
+)
+from examples._provenance import provenance
+from examples.gallery_models import (
+    COUPLING as COUPLING,
+    OMEGA as OMEGA,
+    ROOTS as ROOTS,
+    angle_surface as angle_surface,
+    cosine_grid as cosine_grid,
+    coupled_samples as coupled_samples,
+    coupled_state as coupled_state,
+    mode_data,
+    newton_grid as newton_grid,
+    newton_point as newton_point,
+    unpack as unpack,
+)
+
 BASIN_COLORS = np.array(
     [
         to_rgb(c)
@@ -58,74 +82,6 @@ BASIN_COLORS = np.array(
         ]
     ]
 )
-OMEGA = 1.8
-COUPLING = 0.36
-
-
-def configure():
-    plt.rcParams.update(
-        {
-            "figure.facecolor": BG,
-            "axes.facecolor": PANEL,
-            "savefig.facecolor": BG,
-            "text.color": FG,
-            "axes.labelcolor": MUTED,
-            "xtick.color": MUTED,
-            "ytick.color": MUTED,
-            "axes.edgecolor": "#29354d",
-            "grid.color": "#394861",
-            "font.family": "DejaVu Sans",
-            "font.size": 10,
-            "axes.titlesize": 14,
-            "axes.titleweight": "bold",
-        }
-    )
-
-
-def title(fig, number, heading, subtitle):
-    fig.text(
-        0.045, 0.949, f"ULTRACOMPLEX MATH   /   {number}", fontsize=9, color=CYAN, weight="bold"
-    )
-    fig.text(0.045, 0.891, heading, fontsize=25, weight="bold")
-    fig.text(0.045, 0.844, subtitle, fontsize=10.5, color=MUTED)
-
-
-def footer(fig, text):
-    fig.text(0.045, 0.035, text, color=MUTED, fontsize=9)
-    fig.text(
-        0.957, 0.035, "i² = −1   ·   j² = +1   ·   ε² = 0", ha="right", color=MUTED, fontsize=9
-    )
-
-
-def clean(ax):
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.grid(alpha=0.26, linewidth=0.65)
-
-
-def save(fig, path):
-    raw = io.BytesIO()
-    fig.savefig(raw, format="png", dpi=135)
-    plt.close(fig)
-    raw.seek(0)
-    encoded = io.BytesIO()
-    with Image.open(raw) as im:
-        im.convert("RGB").save(encoded, format="PNG", optimize=True)
-    path.write_bytes(encoded.getvalue())
-    with Image.open(path) as im:
-        im.verify()
-    print(f"Rendered {path}", flush=True)
-
-
-def cosine_grid(kind, resolution=320, half_range=math.pi):
-    """Return the two real output coefficients, using Ultra.cos at every pixel."""
-    coordinates = np.linspace(-half_range, half_range, resolution)
-    component = {Complex: 2, Binary: 1, Dual: 4}[kind]
-    result = np.empty((resolution, resolution, 2))
-    for row, y in enumerate(coordinates):
-        for col, x in enumerate(coordinates):
-            value = kind(float(x), float(y)).to_ultra().cos()
-            result[row, col] = value.real, value.coefficients[component]
-    return coordinates, result
 
 
 def coefficient_colors(values):
@@ -219,12 +175,6 @@ def render_euler(output):
     save(fig, output / "assets/euler-triptych.png")
 
 
-def angle_surface(kind, a_values, b_values):
-    return np.array(
-        [[vector_from_angle(kind(float(a), float(b))) for a in a_values] for b in b_values]
-    )
-
-
 def render_angles(output):
     fig = plt.figure(figsize=(14, 6.5))
     title(
@@ -289,29 +239,6 @@ def render_angles(output):
         "White curves: a varying hypercomplex angle · wireframes: coordinate lines · independent panel scales",
     )
     save(fig, output / "assets/angle-surfaces.png")
-
-
-def coupled_state(t, coupling=COUPLING):
-    """Z=z1+j*z2+eps*(d_k z1+j*d_k z2), Z(0)=1, with real k.
-
-    d_t Z = i*(omega+j*k)*Z. Seeding k with k+eps differentiates the
-    complete exponential exactly in the algebra (up to floating point).
-    """
-    generator = I * (OMEGA + J * (float(coupling) + EPS))
-    return (float(t) * generator).exp()
-
-
-def coupled_samples(times, coupling=COUPLING):
-    return np.array([coupled_state(t, coupling).coefficients for t in times])
-
-
-def unpack(samples):
-    return (
-        samples[:, 0] + 1j * samples[:, 2],
-        samples[:, 1] + 1j * samples[:, 3],
-        samples[:, 4] + 1j * samples[:, 6],
-        samples[:, 5] + 1j * samples[:, 7],
-    )
 
 
 def colored_path(ax, x, y, color, width=2):
@@ -473,39 +400,6 @@ def render_flow(output, times, samples):
     save(fig, output / "assets/eight-dimensional-flow.png")
 
 
-def newton_point(value, iterations=45, tolerance=1e-9):
-    """Full Ultra Newton iteration; reject singular or unresolved points explicitly."""
-    for iteration in range(iterations + 1):
-        try:
-            square = value * value
-            residual = square * value - ONE
-            if abs(residual) < tolerance:
-                plus, minus = value.channels()
-                a = min(range(3), key=lambda k: abs(plus[0] - ROOTS[k]))
-                b = min(range(3), key=lambda k: abs(minus[0] - ROOTS[k]))
-                return 3 * a + b, iteration, value
-            if iteration == iterations:
-                break
-            value = value - residual / (3 * square)
-        except (ArithmeticError, ValueError):
-            break
-    return -1, iterations, None
-
-
-def newton_grid(resolution=320, progress=False):
-    coordinates = np.linspace(-1.8, 1.8, resolution)
-    labels = np.empty((resolution, resolution), dtype=int)
-    steps = np.empty_like(labels)
-    for row, y in enumerate(coordinates):
-        for col, x in enumerate(coordinates):
-            seed = Ultra(real=float(x), j=0.27, i=float(y), ij=0.20, eps=1)
-            label, count, _ = newton_point(seed)
-            labels[row, col], steps[row, col] = label, count
-        if progress and row % 40 == 0:
-            print(f"Newton basins: {row + 1}/{resolution} rows", flush=True)
-    return coordinates, labels, steps
-
-
 def render_newton(output, resolution):
     _, labels, steps = newton_grid(resolution, progress=True)
     brightness = 0.36 + 0.64 * np.exp(-0.065 * np.maximum(steps - 5, 0))
@@ -629,18 +523,9 @@ def render_animation(output, frames=90):
 
 
 def render_lab(output):
-    times = np.linspace(0, 18, 241)
-    couplings = np.linspace(0.10, 0.90, 21)
-    data = {
-        "times": np.round(times, 8).tolist(),
-        "couplings": np.round(couplings, 8).tolist(),
-        "omega": OMEGA,
-        "samples": [np.round(coupled_samples(times, float(k)), 8).tolist() for k in couplings],
-    }
-    template = Path(__file__).with_name("gallery_lab.html").read_text()
-    html = template.replace("/*__ULTRA_DATA__*/", json.dumps(data, separators=(",", ":")))
-    (output / "lab.html").write_text(html)
-    print("Rendered standalone lab.html", flush=True)
+    from examples._labs import write_lab
+
+    write_lab(output / "lab.html", "lab", "/*__ULTRA_DATA__*/", mode_data())
 
 
 def verify_math():
@@ -678,7 +563,7 @@ def verify_math():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=Path("docs/gallery"))
+    parser.add_argument("--output", type=Path, default=Path("build/gallery"))
     parser.add_argument(
         "--quick", action="store_true", help="smaller grids and a shorter animation"
     )
@@ -709,7 +594,10 @@ def main():
         if args.only in ("all", name):
             function()
     if args.only == "all":
-        (args.output / "verification.json").write_text(json.dumps(report, indent=2) + "\n")
+        report.update(provenance(quick=args.quick, selection=args.only))
+        (args.output / "verification.json").write_text(
+            json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n"
+        )
     print(json.dumps(report, indent=2), flush=True)
 
 

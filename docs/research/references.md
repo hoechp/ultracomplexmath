@@ -4,6 +4,8 @@
 
 Sources checked for the renewed review and geometric follow-up on 2026-10-03–04 (UTC). Established background is separate from project derivations, implementation findings and proposals. This is a focused feasibility review, not an exhaustive novelty search.
 
+See the [generator dictionary and chronology](notation.md) for bicomplex and dual bicomplex notation.
+
 ## Primary sources
 
 | Key | Source | Use and scope |
@@ -42,6 +44,8 @@ The [novelty investigation](novelty.md#sources-and-search-boundaries) adds a dat
 
 ## Reproduce
 
+The [evidence index](../evidence/README.md) dates the archived reports below. Run the probes from the checkout for the current results. Use `python -m tools.check_evidence --current build/current.json` to collect them in a separate file.
+
 ```sh
 python tools/research_probe.py
 python tools/frontier_probe.py
@@ -57,7 +61,7 @@ python -m pytest
 | [frontier_probe.py](../../tools/frontier_probe.py), [frontier-verification.json](frontier-verification.json) | Mixed derivatives, exact steps/maps, exhaustive F2 and rational-power gap | Specified functions/ranges and one small finite ring |
 | [geometric_structure_probe.py](../../tools/geometric_structure_probe.py), [geometric-verification.json](geometric-verification.json) | Unit polar reconstruction/branches; 81 exact matrix classifications; finite shear; optical cells; Stokes invariants; quadric/chart equations; analytic cubics | Moderate numerical units and specified rational examples; no global accuracy, topology-by-sampling or physical-device validation |
 | [Component regression tests](../../tests/test_component_accuracy.py) | Tiny exponential coefficients and compensated large values | Does not certify every other function |
-| [Novelty probe](../../tools/novelty_probe.py), [full report](novelty-verification.json) | First-power rank formulas versus exact elimination, graph and tensor representations; critical flows versus 4×4 rational blocks; reciprocal components versus exact arithmetic | ℓ=1 only; critical constant generators; reciprocal excludes near-zero-divisor cancellation; priority unconfirmed |
+| [Novelty probe](../../tools/novelty_probe.py), [full report](novelty-verification.json) | First-power graph and tensor checks, higher-power moments against elimination, equal-size even powers, critical flows and exact reciprocal references | Finite grids listed in the report. The flow assumes a constant generator. The guarded reciprocal excludes near-zero-divisor cancellation. Priority is unconfirmed |
 | [Exact geometry example](../../examples/exact_geometry.py) | Rational constructions/invariants | Float conversion only for display |
 | [Gallery tests](../../tests/test_gallery.py), [application tests](../../tests/test_applications.py) | Independent formulas, conservation, roots and inverse problems | Idealized models, not real-hardware measurements |
 | [Engineering tests](../../tests/test_impact_models.py), [full render report](../gallery/assets/impact-report.json) | Fresnel recursion and power balance; circuit derivatives and inverse fit; rational residuals; critical damping, dissipation and convergence | Specified model grids, synthetic observations and separate rational fixtures; includes small-channel numerical error |

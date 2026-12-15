@@ -1,17 +1,16 @@
 """Build the offline field, quadric, polarization, roots and sound experiments."""
 
-import json
 import math
 from fractions import Fraction as F
 from pathlib import Path
 
+from examples._labs import write_lab
 from ultracomplexmath import (
     CIRCULAR,
     HYPERBOLIC,
     PARABOLIC,
     QEPS,
     QI,
-    QJ,
     QONE,
     QZERO,
     ExactComplex,
@@ -23,10 +22,10 @@ from ultracomplexmath import (
     SegreQuadricPoint,
 )
 
+from ._channels import QMINUS as MINUS, QPLUS as PLUS
 from .comb_filter import comb_response, group_delays
 
 ROOT = Path(__file__).resolve().parents[1]
-PLUS, MINUS = (QONE + QJ) / 2, (QONE - QJ) / 2
 SAMPLE_RATE, DELAY = 48000, 48
 
 
@@ -155,9 +154,7 @@ def samples():
 
 
 def render(output):
-    template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
-    data = json.dumps(samples(), separators=(",", ":"), allow_nan=False)
-    output.write_text(template.replace("__DATA__", data), encoding="utf-8")
+    write_lab(output, "five-experiments", "__DATA__", samples())
 
 
 if __name__ == "__main__":

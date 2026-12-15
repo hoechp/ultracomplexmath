@@ -1,68 +1,51 @@
 # Prioritized implementation roadmap
 
-[Agenda](README.md) · [Geometric structure](geometric-structure.md) · [Operations](operations.md) · [Applications](applications.md)
+[Research](README.md) · [Operation atlas](operations.md) · [Applications](applications.md) · [Evidence](references.md)
 
-Version 0.6.0 supplies [unit polar coordinates, root families, sampled windings, mixed reciprocal and trigonometric repairs, and constant-generator flows](../polar-motion.md). The work packages below also cover their wider research domains. **P0** protects numerical correctness; **P1** continues exact coefficients and geometry; **P2** broadens application coverage. Proposed APIs below are not imports.
-
-Version 0.5.0 ships the [UltraField foundation](../fields.md): independent real space/time coordinates, located values, lazy numerical fields, slices, sampling, coordinate derivatives, torus/Möbius geometry, induced surface calculus and optional array adapters. These implement specific parts of G08/G12/G13/G18/G19; they do not complete a PDE solver, general geometric transport or independent higher parameter jets. See the [field consequences](fields.md) for verified identities and the next model-driven steps.
-
-The geometric follow-up adds G16–G19 and changes the suggested sequence: full polar structure, critical dynamics and projective geometry lead the applications. Existing derivative proposals remain useful parts of the toolkit.
-
-The [engineering showcase](../gallery/impact.md) now gives bounded baselines for G05/G14/G19: a two-polarization optical stack with tolerance prediction, an identifiable impedance fit with frequency-information analysis, and discrete critical damping with exact differentiated energy balance. Its [formula audit](../formula-compression.md) also makes G10 concrete: the packed solve now reuses the shared LU and body solution. These examples do not complete continuous operator functions, general scattering networks or application validation against measured devices.
-
-The [vacuum Maxwell solver](../maxwell.md) advances G12/G17/G18 with arbitrary transverse modes, periodic samples, local observer transformations and an exact knotted field on spacetime. Material interfaces, sources and general PDEs remain open.
-
-The [five experiments](../five-experiments.md) implement exact square-root families (G15), exact tangent-quadric coordinates and Stokes/coherency transformations (G17), and polynomial Cauchy data for all three planes (G18).
+The next question is how much of a path through a field can be recovered from observations. The [marked focus](../focus.md) provides a complete first example. Two different return factors can produce the same observed position. To distinguish them, specify a second observation and its precision.
 
 ## Correctness before new promises
 
-The huge-integer exponent bug is fixed: `I**(2**53+1)==I`. Rational coefficients, exact matrices/polynomials and geometry are implemented. The renewed review found a different defect: channel reconstruction erased the `j` coefficient of `exp(1+i*h+ij*h)`. Version 0.4.0 uses component-preserving factors and scaled real exponentials, with tests down to h=`1e-100` and large compensated split exponents.
-
-General division now rounds each quotient coefficient from the represented binary inputs. Channel-based logarithms and other functions still need scale sweeps. A dominant body can be accurate while a tiny mixed coefficient is wrong. The frontier probe reports this explicitly; a general bicomplex Hessian API would currently promise too much.
-
-The [novelty investigations](novelty.md) now supply a guarded inverse prototype for G01 and an exact cubic critical-flow reference for G05/G19. The 0.5.0 reciprocal tests exposed a specific inverse failure. It is fixed in 0.6.0. The logarithm succeeds on the same family. Neither prototype is a general replacement for the core APIs. On the operator side, a [closed first-power rank derivation](first-power-rank.md) addresses a subproblem in current literature; the [boundary note](boundary-rank.md) extends the block calculation to the second power. The [higher-power proof](higher-power-rank.md) treats every positive power blockwise and classifies the cubic case. The [Gram proof](equal-even-rank.md) yields a closed aggregate formula for equal Jordan sizes and even powers. A full aggregate classification and specialist review remain open.
+Measure errors in the quantity being used. Test a branch on both sides of its cut, an invariant under rescaling and a vanishing component by itself. A small global residual can conceal a lost direction. The [numerical regressions](../../tests/test_correctness_regressions.py), [field tests](../../tests/test_field_contracts.py) and [linear-system cases](../../tests/test_linear_contracts.py) fix concrete failures. They leave room for broader conditioning studies.
 
 ## Work packages
 
-| ID / priority | Gap | Next deliverable | Completion evidence |
-| --- | --- | --- | --- |
-| G01 / P0 | Componentwise accuracy and near-zero functions | Audit inverse/division/log/trig; stable selected paths, `expm1`, `log1p`, `sinc`, `sinhc` | Independent analytic/high-precision scale sweeps; coefficient errors; branch, range, underflow and compensated-large cases |
-| G02 / P1 | Rational powers whose result is rational | Exact nth-root detection and explicit rational-power branches, starting with real/closed inputs | Cube root of 8, negative odd roots, reciprocals, irrational/singular cases and exact powered-back identities |
-| G03 / P1 | Coefficient-domain extensibility | Minimal shared coefficient protocol; scoped algebraic/high-precision adapters | Same basis laws, domains and serialization; no implicit float conversion |
-| G04 / P1 | Exact constraints and implicit geometry | Constraint graph, rational Jacobians, exact rank/free motions and regular implicit sensitivities | Closed linkage/CAD examples; independent singularity classification; infinitesimal versus finite motion distinguished |
-| G05 / P1 | Continuous dynamics and matrix functions | Entire `C_kappa/S_kappa`, operator exponential/Fréchet derivative, midpoint time-step interface | Critical limits, independent ODE/matrix oracle, convergence order, invariant and differentiated identities |
-| G06 / P1 | General derivative interface | JVP/seed helpers, real-linear contracts, scoped bicomplex Hessian entries and epsilon variations | Analytic oracles, non-holomorphic contracts, step/underflow diagnostics, repeated-seed Jacobians |
-| G07 / P1 | Angles and projective continuation | Derivative-aware `atan2`, phase/sector histories and chart events | Loops/cuts/zeros/null rays/mixed-chart poles; agreement with homogeneous evolution |
-| G08 / P1 | Conics and spatial geometry | Incidence, algebraic intersections, separate 3D pose/operator layer | Exact degeneracies/transformed incidence; noncommuting pose composition |
-| G09 / P2 | Polynomial algebra over a ring | Nonunit-leading division strategy, factor/root metadata, resultants and rational splines | Degenerate/zero-divisor examples; field assumptions explicitly checked |
-| G10 / P1 | Reusable and conditioned linear algebra | Factorizations, condition/rank diagnostics, repeated RHS, adjoints and sparse adapters | Exact residuals, independent references, singular families and scale tests |
-| G11 / P2 | Modular hypercomplex coefficients | Full `A_(Z/nZ)`, unit algorithms, Hensel/Hasse and reconstruction | Exhaustive small rings including F2, odd-prime factors, lifted residuals/nonunit failures |
-| G12 / P2 | Integration, transforms, special functions | Selected derivative-preserving quadrature/response APIs and FFT adapter | Scalar/complex references, branch/singularity contracts and convergence evidence |
-| G13 / P2 | Ecosystem interoperability | NumPy batching/ufunc policy, schemas, units and AD boundaries | Round trips, dtype/shape errors and benchmarks with equal requested work |
-| G14 / P2 | Validated application components | One transfer/scattering network, observations, fit and noise model | Model-specific conservation/passivity, independent solver, derivatives and identifiability |
-| G15 / P1 | Complete root families | Independent sheets, tangent families and singular classifications; exact counterparts where supported | n² unit roots, empty/infinite cases, residuals and path consistency |
-| G16 / P1 | Full polar structure and singular strata | Structured eight-parameter unit decomposition, coupled phase lattice, multiplication and zero-divisor classifications | Reconstruction across scales; branch-loop histories; singular boundaries; agreement with G01 accuracy contracts |
-| G17 / P1 | Geometric models and real structures | Quadric/tangent-chart adapters, coherency/Stokes conversions and explicit reality conditions | Exact quadric/tangent incidence, all chart overlaps, positivity and determinant invariants; physical model assumptions retained |
-| G18 / P2 | Analysis over the three geometries | Specified analytic domains, Cauchy–Riemann operators, characteristic/contour examples and scoped mixed extensions | Independent harmonic/wave/contact examples; characteristic singularities and boundary data; no identification of dual analyticity with diffusion |
-| G19 / P1 | Independent geometric and perturbation directions | Explicit direction semantics; separate nilpotent operators or an optional larger coefficient algebra when two roles are required | Nonvanishing mixed-direction examples; deliberate truncation rules; no silent reuse of one epsilon for independent variables |
+This table is the status record for the nineteen original questions. A version identifies the implementation of the stated subset. **Core** is installed code. **Example** requires a checkout. **Probe** is a bounded calculation. The last column is future work and gives a way to evaluate it. The [status check](../../tests/test_roadmap.py) resolves every named entry point and checks the linked test source.
+
+| ID | Current scope | Entry point | Evidence | Next decision and test |
+| --- | --- | --- | --- | --- |
+| G01 | Core 0.7.0 · Selected branch, reciprocal, product, logarithm and trig repairs | `Ultra.log` | [Small components](../../tests/test_component_accuracy.py) | Compare near-zero special functions against high-precision references by coefficient across cuts and underflow. |
+| G02 | Core 0.7.0 · Integer powers and rational square roots | `ExactUltra.square_roots` | [Exact families](../../tests/test_five_experiments.py) | Specify rational higher roots, including 8, negative odd powers, reciprocals and irrational exclusions. |
+| G03 | Core 0.3.0 · Distinct rational and numerical types | `ExactUltra.approximate` | [Conversion](../../tests/test_exact.py) | Require a real coefficient-domain use case before generalizing. Preserve JSON and reject implicit rounding. |
+| G04 | Core 0.7.0 · Pinned planar bars, velocities and accelerations | `BarFramework2D.acceleration_for` | [Toggles](../../tests/test_exact_framework.py) | Follow an algebraic assembly through a singularity and compare infinitesimal with finite motions. |
+| G05 | Core 0.6.0 · Constant generator flow. 0.7.0 adds direct matrix output | `ModeOperator.flow`, `ModeOperator.flow_matrix` | [Critical and oscillatory cases](../../tests/test_polar_motion.py) | Compare time-dependent operators with a separate integrator and check order. Scalar series helpers are internal. |
+| G06 | Core 0.3.0 · Explicit seeds and first variations | `Ultra.with_tangent`, `Ultra.abs2` | [Independent directions](../../tests/test_loop_experiment.py) | Specify derivative directions and domains for a Jacobian or a mixed step. Compare the full error curve with an analytic result. |
+| G07 | Core 0.7.0 · Sampled phase lifts and automatic projective chart selection | `Ultra.polar`, `projective_path` | [Charts and reversals](../../tests/test_projective_path.py) | Detect unresolved motion between samples under explicit speed bounds. A derivative-aware two-input arctangent remains open. |
+| G08 | Core 0.7.0 · Exact circle intersections and tangent quadric coordinates | `circle_intersection2d`, `SegreQuadricPoint.from_projective` | [Incidence](../../tests/test_five_experiments.py) | Test general conic degeneracies and noncommuting pose composition separately. |
+| G09 | Core 0.3.0 · Rational polynomial arithmetic and Hermite interpolation | `ExactPolynomial.hermite` | [Eight right-hand sides](../../tests/test_linear_contracts.py) | For nonunit leading coefficients give solvability and nonuniqueness examples before specifying division. |
+| G10 | Core 0.7.0 · Internal complex LU reuse, direct channel output and exact multiple right-hand sides | `solve_channels`, `ExactMatrix.solve_many` | [Linear contracts](../../tests/test_linear_contracts.py) | Compare public factor reuse and condition diagnostics to the [explicit baseline](../architecture/costs.md) on adversarial systems. |
+| G11 | Probe 0.4.0 · One finite algebra and scalar modular arithmetic | `modular.ModularRing` | [Integer inputs](../../tests/test_integer_foundations.py) | Check an eight-component backend exhaustively on small rings. Derive separate rules in characteristic two. |
+| G12 | Core 0.5.0 · Surface integration. 0.7.0 adds periodic Maxwell Fourier input | `ParametricSurface.integrate`, `periodic_maxwell_field` | [FFT reconstruction](../../tests/test_maxwell.py) | Test dense inverse transforms and convergence. General transform and contour libraries remain open. |
+| G13 | Core 0.5.0 · Optional grid export | `FieldGrid.to_numpy`, `FieldGrid.to_xarray` | [Axes and shapes](../../tests/test_fields.py) | Specify dtype, units and return policy before introducing general batched operations. |
+| G14 | Example 0.7.0 · Layer optics, experimental design, impedance and critical damping | `examples.impact_models.impedance_channels`, `examples.measurement_plan.design` | [Third reading](../../tests/test_measurement_plan.py) and [independent models](../../tests/test_impact_models.py) | Repeat with spectral calibration uncertainty and correlated noise. Device data would be a separate validation. |
+| G15 | Core 0.6.0 · Numerical nth roots. 0.7.0 adds rational square-root families | `Ultra.roots`, `ExactUltra.square_roots` | [Sheets](../../tests/test_polar_motion.py) | Keep singular tangent families explicit in any extension to exact higher roots. See G02. |
+| G16 | Core 0.6.0 · Unit polar form, coupled phase lattice and singular strata | `PolarForm.reconstruct`, `UltraRoots.strata` | [Extreme scales](../../tests/test_supported_ranges.py) | Bound phase resolution for long paths and distinguish approach to a zero divisor from crossing it. |
+| G17 | Core 0.7.0 · Coherency, Stokes, tangent charts and Maxwell observers | `ExactStokes.through`, `MaxwellState.boosted` | [Null and near-null fields](../../tests/test_observer_and_scale.py) | Compare observable and hidden phases under explicit reality, calibration and polarization constraints. |
+| G18 | Core 0.7.0 · Polynomial Cauchy data for three planes and transverse vacuum waves | `PolynomialCauchyField`, `MaxwellMode.traveling` | [Three planes](../../tests/test_five_experiments.py) | Study characteristic boundaries and variable media. The current specializations do not solve general PDEs. |
+| G19 | Example 0.7.0 · Separate square-zero operator and coefficient | `ModeOperator.from_matrix` | [Mixed product](../../tests/test_loop_experiment.py) | Preserve the mixed term of two independent directions. Check what happens when sensors observe only one of them. |
 
 ## Suggested sequence
 
-**Milestone A: trustworthy exact and polar geometry.** G01, the small rational-root portion of G02, G16 polar/stratum structure and G04 exact constraints. Polar reconstruction and branch lifts shipped in 0.6.0. The [closed four-bar lab](../four-bar.md) now checks rational assemblies, driven velocities and both collinear toggles through second order. Algebraic joint coordinates in broader constraint graphs remain open. Introduce G03 abstractions around concrete coefficient needs; use G06 helpers where they serve the geometry.
+1. **Observe the hidden sign.** In [the field experiment](../focus.md), vary the noise, start phase and observation plane separately. Find exactly which observations distinguish all four return factors. G07, G16 and G17 set the boundaries.
+2. **Fit a second thickness.** The [optical example](../gallery/measurements.md) fits one scale and a background and checks for drift in a second scale. Explore a fourth reading, reserving one setting for testing the enlarged fit. G10 and G14 determine whether the experiment is informative.
+3. **Keep the algebra and observation distinct.** In [the channel experiment](observation.md), couple an explicit pair of amplitudes and test a change of basis before comparing projections. G05, G06 and G19 rule out reusing the same nilpotent for two independent perturbations.
 
-**Milestone B: motion and charts.** G05 generalized functions with existing exact Cayley steps, plus G07 continuation. The continuous oscillator and RLC experiment shipped in 0.6.0. [Sampled projective continuation](../unified-geometry.md#follow-a-path-through-a-pole) now covers mixed-channel poles and a bare-glass optical example. Layered optical cells are a follow-up. Include G17 tangent chart transitions and apply G19 whenever geometric and perturbation nilpotents meet.
-
-**Milestone C: a full-union application.** G14's optical/transfer network with G17 Stokes/coherency observables and the relevant G10/G13 pieces. Connect phase, boosts, shears and projective observations. Compare transfer/scattering stability and solve an identifiable inverse problem.
-
-**Research branches:** develop the G18 field-equation foundations and the G17 quadric/null-geometry interpretation with explicit domains and reality conditions. After G01, investigate bicomplex/dual higher derivatives on a thermodynamic potential. Modular G11 work can proceed independently. These are dependency recommendations, not implementations already underway.
+For the separate matrix-function investigation see [exact block ranks](higher-power-rank.md), the [proposed profile reduction](central-rank.md) and [the equal-size even-power family](equal-even-rank.md). Computational checks and project proofs have distinct roles. Independent specialist review and publication priority remain open.
 
 ## Decisions that remain explicit
 
-- Full-algebra order, floor, remainder and probability need chosen semantics; naming them does not inherit real-number laws.
-- Exact coefficient domains must state their closure. Q excludes generic radicals; a small algebraic extension excludes generic transcendental values.
-- The epsilon ideal alone gives first-order jets. Arbitrary exact higher jets need a larger algebra; bicomplex finite steps are a different opportunity within the current algebra.
-- A finite geometric shear and a parameter derivative can require independent square-zero directions. G19 must preserve that distinction; adding a second scalar generator changes the eight-dimensional coefficient algebra.
-- General 3D poses need noncommuting operators or another extension. Keep scalar, operator and point types distinct.
-- Accuracy contracts must identify protected components, not merely a body-dominated total norm.
-
-No existing benchmark establishes an advantage over specialized arrays or established AD libraries. Compare equal requested outputs and accuracy in each concrete application.
+- Order, floor and remainder require a specified real projection or a restricted input domain.
+- A rational result and a numerical approximation have different closure rules.
+- A finite step, a first variation and an independent mixed derivative answer different questions.
+- An algebraic coefficient is not a spatial coordinate. Rotations of physical frames may require noncommuting operators.
+- Compare costs only for equal requested outputs and accuracy.

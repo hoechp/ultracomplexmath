@@ -2,8 +2,16 @@ import math
 
 import pytest
 
-from ultracomplexmath import EPS, ONE, DomainError, I, J, NonInvertibleError, evaluate
-from ultracomplexmath import geometry as g
+from ultracomplexmath import (
+    EPS,
+    ONE,
+    DomainError,
+    I,
+    J,
+    NonInvertibleError,
+    evaluate,
+    geometry as g,
+)
 from ultracomplexmath.numbers import Binary, Complex, Dual
 
 

@@ -1,0 +1,21 @@
+<details id="mixing">
+  <summary>Can one channel create the other?</summary>
+  <p>Keep only the plus channel at the entrance. A scalar phase multiplies each channel independently. A second experiment adds a channel swap to the generator. Predict which one populates the empty channel.</p>
+  <div class="experiment-controls">
+    <label>Evolution
+      <select id="exchange">
+        <option value="scalar">Multiply by a phase</option>
+        <option value="swap">Mix the channels</option>
+      </select>
+    </label>
+    <button id="seed" aria-pressed="true">ε seed on</button>
+  </div>
+  <label for="duration">Duration τ <output id="duration-value"></output></label>
+  <input id="duration" type="range" min="0" max="48" value="12">
+  <div class="channel-pair">
+    <div><strong>Plus intensity</strong><output id="power-plus"></output><meter id="meter-plus" min="0" max="1" value="1" aria-label="Plus intensity"></meter></div>
+    <div><strong>Minus intensity</strong><output id="power-minus"></output><meter id="meter-minus" min="0" max="1" value="0" aria-label="Minus intensity"></meter></div>
+  </div>
+  <p id="exchange-result"></p>
+  <p class="fine">Here ε varies the rate κ at κ = 1. The input is (1, 0). The swap is conjugation in j. The generator is iκ times the identity or iκ times this swap. This is a separate two-mode model. The scalar wave above contains no exchange term.</p>
+</details>

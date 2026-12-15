@@ -12,7 +12,8 @@ from dataclasses import dataclass
 from fractions import Fraction
 from typing import Literal
 
-from .core import DomainError
+from ._dyadic import integers
+from .core import DomainError, NonFiniteError
 from .exact import ExactBinary, ExactComplex, ExactDual, ExactHypercomplex, Rational, rational
 from .numbers import Binary, Complex, Dual, Hypercomplex
 
@@ -40,15 +41,17 @@ def metric_project[V: (Hypercomplex, ExactHypercomplex)](value: V, direction: V)
             raise DomainError("Projection onto a null direction is undefined")
         weight = (value.real * direction.real - value.square * value.imag * direction.imag) / q
         return direction * weight
-    # Scaling avoids squaring a tiny or very large direction.
-    scale = max(abs(direction.real), abs(direction.imag))
-    if not scale:
-        raise DomainError("Projection onto zero is undefined")
-    unit = type(direction)(direction.real / scale, direction.imag / scale)
-    q = unit.determinant
+    # Keep scale and signs until the last division. In the degenerate
+    # dual case q=x² can be tiny even for a unit Euclidean direction.
+    (a, b, x, y), d = integers((value.real, value.imag, direction.real, direction.imag))
+    q = x * x - direction.square * y * y
     if not q:
         raise DomainError("Projection onto a null direction is undefined")
-    return unit * ((value.real * unit.real - value.square * value.imag * unit.imag) / q)
+    weight = a * x - value.square * b * y
+    try:
+        return type(direction)((x * weight) / (d * q), (y * weight) / (d * q))
+    except OverflowError as error:
+        raise NonFiniteError("Projection exceeds binary64") from error
 
 
 def metric_reflect[V: (Hypercomplex, ExactHypercomplex)](value: V, normal: V) -> V:

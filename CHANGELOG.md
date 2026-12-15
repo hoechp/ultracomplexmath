@@ -1,13 +1,20 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 — field geometry, observation and numerical reliability
 
+- Start from the [marked focus](docs/focus.md). Compare three planes, carry a square root around two singularities and predict what a detector can see. All [eight browser labs](docs/gallery/README.md) run offline. The desktop comparison view shares the original cosine experiment.
+- Preserve small coefficients in powers, logarithms, roots and derivatives across a wider range. Reject ambiguous half turns and guard mode packing. Compare projective points including their variations. Distinguish the angular and distance tolerances of lines.
+- Add `solve_channels`, `ExactMatrix.solve_many` and `ModeOperator.flow_matrix`. Reuse reductions in exact interpolation. Compute finite differences on the sampled coordinates and keep Fourier filtering independent of the vacuum constraint.
+- Align formula, CLI and display behaviour. Reject implicit rounding of non-real values, guard calculator inputs and avoid partial JSON on batch failures. See the [migration guide](docs/compatibility.md) and [selected contracts](docs/contracts.md).
+- Separate the [models, independent references and renderers](docs/architecture/README.md), check the public imports, verify executable documentation and generate text artifacts with portable encoding and line endings.
+
+- Add a [two-sided optical model and a measurement plan](docs/gallery/measurements.md). Resolve the weak transmission of a long stack and test a fit with a held-out synthetic reading.
 - Add source-free Maxwell fields in 3+1 dimensions, periodic Fourier initial data, observer boosts and an exact electromagnetic Hopfion. The [linked-light lab](docs/maxwell.md) shows field-line topology alongside energy transport.
 - Add exact square-root families, polynomial Cauchy fields, reversible tangent-quadric coordinates and Jones/Stokes optics. Explore them with an audible two-path filter in the [five-experiment lab](docs/five-experiments.md).
 - Add exact circle intersections and pinned planar bar frameworks with driven velocities and second-order compatibility. The offline four-bar lab follows both finite assemblies through their toggles.
-
 - Preserve tiny mixed components of general numerical quotients and accept finite answers even when an intermediate channel would overflow.
 - Continue a sampled projective path through mixed-channel poles, keeping coordinate and tangent in a well-scaled local chart. The offline lab includes an exact model path and an air–glass reflection experiment.
+- Add a [research note for review](docs/research/central-rank.md) and independent exact checks of a proposed reduction of a full rank profile to one weighted block.
 - Prove that all graded blocks have full possible rank for equal Jordan sizes and even powers in characteristic zero. Compute the total rank in closed form.
 
 ## 0.6.1 — field loops, scalar division and powered block ranks

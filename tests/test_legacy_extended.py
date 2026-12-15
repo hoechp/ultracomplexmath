@@ -12,7 +12,7 @@ from ultracomplexmath.numbers import Binary, Complex, Dual
 from ultracomplexmath.polynomial import guess
 
 FIXTURE = json.loads(
-    (Path(__file__).parents[1] / "tests/fixtures/legacy-extended.json").read_text()
+    (Path(__file__).parents[1] / "tests/fixtures/legacy-extended.json").read_text(encoding="utf-8")
 )["cases"]
 
 

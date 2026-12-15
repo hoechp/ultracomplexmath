@@ -12,7 +12,9 @@ The strongest candidate is a **rank reduction for all positive powers of structu
 
 The connection is **independent nilpotent directions**. An operator's critical geometry and the coefficient epsilon variation can coexist; their mixed product must survive. This leads naturally from the eight-dimensional scalar algebra to operators, their derivatives and rank questions. Arbitrarily large Jordan blocks are not encoded inside one `Ultra`. The rank investigation is an operator-side research extension, while the critical and reciprocal experiments directly use existing algebra types.
 
-## 1. A small part of a real open problem
+## 1. From individual blocks to a rank profile
+
+The separate [central-window note](central-rank.md) proposes a way to obtain the total rank and every block loss from one middle rank. It includes a further closed subfamily, a proof for review and a finite independent monomial check. The existing per-window functions keep their original contracts.
 
 [Noferini, arXiv:2512.08399v5](https://arxiv.org/abs/2512.08399v5), Problem 4.19, requests a characterization of rank losses in structured Toeplitz blocks arising in matrix-function derivatives. We derive a complete formula **for power ℓ=1**, including rectangular blocks and all admissible sizes. The [boundary note](boundary-rank.md) also gives a first-power proof by divisibility and a second-power classification over characteristic zero.
 
@@ -38,26 +40,26 @@ The large example illustrates the formula's representation advantage; that speci
 
 Let A be a constant 2×2 matrix over complex-dual coefficients, represented by `ModeOperator`. Suppose its body has a repeated eigenvalue. Center the **full** trace, including epsilon:
 
-\[
-\mu=\tfrac12\operatorname{tr}A,\qquad B=A-\mu I.
-\]
+$$
+\mu=\tfrac12\mathrm{tr}A,\qquad B=A-\mu I.
+$$
 
 Cayley–Hamilton gives B²=δI. Criticality makes the body of δ zero, so δ²=0 and B⁴=0. Consequently,
 
-\[
+$$
 \boxed{e^{tA}=e^{t\mu}
 \left(I+tB+\frac{t^2}{2}B^2+\frac{t^3}{6}B^3\right).}
-\]
+$$
 
 This is exact for the whole first variation. It is not a Taylor approximation in time. The scalar factor e^(tμ) may be transcendental; the rational implementation keeps it separate. Criticality concerns the body only: the perturbation may move the system away from criticality to first order.
 
 For the existing Cayley map, define C_h=(I+hB/2)(I−hB/2)^(−1). Nilpotence gives
 
-\[
+$$
 C_h=I+hB+\frac{h^2}{2}B^2+\frac{h^3}{4}B^3,
 \qquad
 \boxed{e^{nhB}=C_h^n-\frac{nh^3}{12}B^3.}
-\]
+$$
 
 To see the second identity, C_h=e^(hB)(I+h³B³/12). These factors commute, (B³)²=0, and e^(nhB)B³=B³. Integer powers therefore yield exactly one correction term, also for negative n.
 
@@ -89,10 +91,10 @@ The underlying mathematics follows established Fréchet/block-matrix methods, in
 
 Write x=a+jb+epsilon(c+jd), where a,b,c,d are ordinary complex numbers. If a²−b²≠0, then
 
-\[
+$$
 u=\frac{a-jb}{a^2-b^2},\qquad
 \boxed{x^{-1}=u-\varepsilon u(c+jd)u.}
-\]
+$$
 
 This familiar conjugate identity follows from j²=1 and epsilon²=0. It avoids reconstructing tiny basis components by subtracting nearly equal split-channel answers. The prototype first scales a,b and deliberately excludes ill-conditioned cancellation in a²−b².
 
@@ -105,7 +107,7 @@ For f(x)=1/x, evaluate x=1+ih+ijh+epsilon. The quantities −[j]f(x)/h² and −
 | 10^-100 | 0 | 2 | 0 | −6 |
 | 10^-140 | 0 | 2 | 0 | −6 |
 
-The table records the historical 0.5.0 comparison. Version 0.6.0 computes non-real reciprocals by capturing the binary input fractions, evaluating the reciprocal exactly and rounding the eight coefficients. The [current verification report](novelty-verification.json) records both the shipped result and the guarded floating-point prototype.
+The table records the historical 0.5.0 comparison. Version 0.6.0 computes non-real reciprocals by capturing the binary input fractions, evaluating the reciprocal exactly and rounding the eight coefficients. The [archived verification report](novelty-verification.json) records both the shipped result and the guarded floating-point prototype.
 
 A useful negative result: `log` retains the tiny component for this same probe family. Its possible numerical gaps must be demonstrated separately; this inverse experiment is not evidence of a logarithm failure.
 
@@ -116,7 +118,7 @@ From an installed development checkout, with no additional numerical dependencie
 ```sh
 python -m pytest tests/test_novelty_models.py
 python tools/novelty_probe.py
-python tools/novelty_probe.py --full --output docs/research/novelty-verification.json
+python tools/novelty_probe.py --full --output build/novelty-verification.json
 ```
 
 The default probe runs a smaller deterministic grid suitable for CI. The full report records source hashes, input ranges and counterexamples:

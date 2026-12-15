@@ -8,12 +8,16 @@ from __future__ import annotations
 
 import argparse
 import math
+import re
 from typing import Any
 
 from .core import BASIS
+from .expressions import FormulaSystem
+from .formula import ExpressionError
 from .geometry import ZERO3
 from .mechanisms import Actor, Freedom, Joint, Machine, Mechanism
-from .visuals import ALGEBRAS, domain_color_grid, sample_curve
+from .numbers import Hypercomplex
+from .visuals import ALGEBRAS, DomainGrid, domain_color_grid, sample_curve
 
 
 def _plotting() -> tuple[Any, Any]:
@@ -28,10 +32,24 @@ def _plotting() -> tuple[Any, Any]:
 class FormulaExplorer:
     """Editable formulas, eight traces, parametric paths, domain colors and vectors."""
 
-    def __init__(self, source: str = "exp((x+t)*i)", mode: str = "components") -> None:
+    def __init__(
+        self,
+        source: str = "cos(x)",
+        mode: str = "compare",
+        *,
+        plane: str = "complex",
+        components: str = "auto",
+    ) -> None:
         plt, widgets = _plotting()
-        self.figure, self.axes = plt.subplots(figsize=(11, 7))
-        self.figure.subplots_adjust(left=0.10, bottom=0.38, top=0.89)
+        self.figure, self.axes = plt.subplots(figsize=(12, 7.8))
+        self.figure.subplots_adjust(left=0.09, right=0.94, bottom=0.39, top=0.875)
+        self.figure.set_facecolor("#f6f7f5")
+        self.panels = [
+            self.axes,
+            self.figure.add_axes((0.365, 0.404, 0.27, 0.43)),
+            self.figure.add_axes((0.68, 0.404, 0.27, 0.43)),
+        ]
+        self.error: str | None = None
         self.formula = widgets.TextBox(
             self.figure.add_axes((0.13, 0.94, 0.78, 0.04)), "Formula ", initial=source
         )
@@ -41,12 +59,21 @@ class FormulaExplorer:
         self.limits = widgets.TextBox(
             self.figure.add_axes((0.57, 0.27, 0.34, 0.04)), "View bounds ", initial="auto"
         )
-        modes = ("components", "paths", "domain", "vectors")
+        modes = ("components", "paths", "domain", "vectors", "compare")
         self.mode = widgets.RadioButtons(
             self.figure.add_axes((0.10, 0.04, 0.20, 0.19)), modes, active=modes.index(mode)
         )
         self.algebra = widgets.RadioButtons(
-            self.figure.add_axes((0.34, 0.04, 0.17, 0.19)), tuple(ALGEBRAS)
+            self.figure.add_axes((0.335, 0.10, 0.15, 0.13)),
+            tuple(ALGEBRAS),
+            active=tuple(ALGEBRAS).index(plane),
+        )
+        self.components = widgets.TextBox(
+            self.figure.add_axes((0.377, 0.036, 0.107, 0.04)), "Pair ", initial=components
+        )
+        self.figure.text(0.335, 0.234, "Input plane", fontsize=9)
+        self.figure.text(
+            0.53, 0.218, "Pair selects output coefficients 0–7 or norm. Try 1,3.", fontsize=9
         )
         self.phase = widgets.Slider(
             self.figure.add_axes((0.60, 0.13, 0.30, 0.04)), "t", -math.pi, math.pi, valinit=0
@@ -55,13 +82,13 @@ class FormulaExplorer:
         self.legacy = widgets.CheckButtons(
             self.figure.add_axes((0.76, 0.03, 0.20, 0.08)), ("Legacy colors",), (False,)
         )
-        self.status = self.figure.text(0.10, 0.33, "", fontsize=9)
+        self.status = self.figure.text(0.1, 0.337, "", fontsize=9)
         self.marker: complex = 0j
         self.timer = self.figure.canvas.new_timer(interval=150)
         self.timer.add_callback(self.tick)
         self.running = False
         self.play.on_clicked(self.toggle_animation)
-        for control in (self.formula, self.range, self.limits):
+        for control in (self.formula, self.range, self.limits, self.components):
             control.on_submit(self.redraw)
         self.mode.on_clicked(self.redraw)
         self.algebra.on_clicked(self.redraw)
@@ -77,6 +104,8 @@ class FormulaExplorer:
         self.phase.set_val(value)
 
     def toggle_animation(self, event: Any = None) -> None:
+        if not self.phase.active and not self.running:
+            return
         self.running = not self.running
         if self.running:
             self.timer.start()
@@ -84,7 +113,7 @@ class FormulaExplorer:
             self.timer.stop()
 
     def on_key(self, event: Any) -> None:
-        if event.inaxes is not self.axes:
+        if event.inaxes not in self.panels:
             return
         shifts = {
             "left": -0.1,
@@ -103,12 +132,107 @@ class FormulaExplorer:
             self.toggle_animation()
 
     def on_click(self, event: Any) -> None:
-        if event.inaxes is self.axes and event.xdata is not None and event.ydata is not None:
+        if event.inaxes in self.panels and event.xdata is not None and event.ydata is not None:
             self.marker = complex(event.xdata, event.ydata)
-            if self.mode.value_selected in ("domain", "vectors", "domain-clusters"):
+            if self.mode.value_selected in ("domain", "vectors", "compare"):
                 self.redraw()
 
+    def _projection(self) -> tuple[int | None, int | None] | None:
+        value = self.components.text.strip()
+        if value == "auto":
+            return None
+        parts = [p.strip() for p in value.split(",")]
+        if len(parts) != 2 or not all(
+            p == "norm" or p in "01234567" and len(p) == 1 for p in parts
+        ):
+            raise ValueError("Pair needs auto or two output coefficients, e.g. 1,3 or norm,4")
+        return (
+            None if parts[0] == "norm" else int(parts[0]),
+            None if parts[1] == "norm" else int(parts[1]),
+        )
+
+    def _layout(self, mode: str) -> None:
+        compare = mode == "compare"
+        maps = mode in ("vectors", "domain", "compare")
+        varying = re.search(r"\bt\b", self.formula.text) is not None
+        if not varying and self.running:
+            self.toggle_animation()
+        for control, enabled in (
+            (self.phase, varying),
+            (self.play, varying),
+            (self.algebra, mode in ("domain", "vectors")),
+            (self.components, maps),
+            (self.legacy, mode in ("compare", "domain")),
+        ):
+            control.active = enabled
+            control.ax.set_facecolor("white" if enabled else "#e2e6e5")
+        for i, panel in enumerate(self.panels):
+            panel.clear()
+            panel.set_visible(i == 0 or compare)
+            panel.set_position(
+                (0.067 + 0.315 * i, 0.417, 0.255, 0.446) if compare else (0.09, 0.406, 0.85, 0.461)
+            )
+
+    def _map(
+        self,
+        axes: Any,
+        kind: type[Hypercomplex],
+        mode: str,
+        start: float,
+        stop: float,
+        resolution: int,
+        parameters: dict[str, float],
+    ) -> DomainGrid:
+        grid = domain_color_grid(
+            self.formula.text,
+            kind=kind,
+            bounds=(start, stop, start, stop),
+            resolution=resolution,
+            parameters=parameters,
+            legacy_colors=self.legacy.get_status()[0],
+            components=self._projection(),
+        )
+        if mode != "vectors":
+            pad = (stop - start) / (2 * (resolution - 1))
+            axes.imshow(
+                grid.colors,
+                origin="lower",
+                extent=(start - pad, stop + pad, start - pad, stop + pad),
+                interpolation="nearest",
+                aspect="equal",
+            )
+        else:
+            points = [
+                (x, y, v)
+                for y, row in zip(grid.ys, grid.values, strict=True)
+                for x, v in zip(grid.xs, row, strict=True)
+                if v is not None
+            ]
+            if points:
+                axes.quiver(
+                    [x for x, y, v in points],
+                    [y for x, y, v in points],
+                    [v.real for x, y, v in points],
+                    [v.imag for x, y, v in points],
+                    angles="xy",
+                    scale_units="xy",
+                    scale=6,
+                )
+            axes.set(xlim=(start, stop), ylim=(start, stop), aspect="equal")
+        axes.plot(
+            self.marker.real,
+            self.marker.imag,
+            "+",
+            color="white" if mode != "vectors" else "red",
+            markersize=12,
+        )
+        symbol = "ε" if kind.symbol == "eps" else kind.symbol
+        label = {"i": "Complex", "j": "Split-complex", "ε": "Dual"}[symbol]
+        axes.set(xlabel="real", ylabel=symbol, title=f"{label}   ·   {symbol}² = {kind.square}")
+        return grid
+
     def redraw(self, event: Any = None) -> None:
+        self.error = None
         try:
             parts = [p.strip() for p in self.range.text.split(",")]
             start, stop, count = float(parts[0]), float(parts[1]), int(parts[2])
@@ -117,7 +241,8 @@ class FormulaExplorer:
             mode, kind = self.mode.value_selected, ALGEBRAS[self.algebra.value_selected]
             parameters = {"t": float(self.phase.val)}
             axes = self.axes
-            axes.clear()
+            self._layout(mode)
+            target = FormulaSystem(self.formula.text).root
             if mode in ("components", "paths"):
                 curve = sample_curve(self.formula.text, start, stop, count, parameters=parameters)
                 for index, label in enumerate(BASIS):
@@ -131,56 +256,41 @@ class FormulaExplorer:
                 axes.set_xlabel("x" if mode == "components" else "real component")
                 axes.set_ylabel("coefficient")
                 axes.legend(ncol=4, fontsize=8)
-                message = f"{curve.undefined_count} undefined samples; gaps are left in the curves"
+                if curve.undefined_count == len(curve.values):
+                    raise ValueError("All samples are undefined")
+                message = f"{target}  ·  {curve.undefined_count} undefined samples, shown as gaps"
+                axes.set_title(f"Ultracomplex Math · {mode}")
+                axes.grid(alpha=0.2)
             else:
-                resolution = min(count, 19) if mode == "vectors" else min(count, 129)
-                grid = domain_color_grid(
-                    self.formula.text,
-                    kind=kind,
-                    bounds=(start, stop, start, stop),
-                    resolution=resolution,
-                    parameters=parameters,
-                    legacy_colors=self.legacy.get_status()[0],
+                resolution = min(
+                    count, 19 if mode == "vectors" else 61 if mode == "compare" else 129
                 )
-                if mode == "domain":
-                    axes.imshow(
-                        grid.colors,
-                        origin="lower",
-                        extent=(start, stop, start, stop),
-                        interpolation="nearest",
-                        aspect="equal",
-                    )
+                planes = list(ALGEBRAS.values()) if mode == "compare" else [kind]
+                grids = [
+                    self._map(panel, plane, mode, start, stop, resolution, parameters)
+                    for panel, plane in zip(self.panels[: len(planes)], planes, strict=True)
+                ]
+                stats = f"{sum(g.domain_errors for g in grids)} undefined  ·  {sum(g.outside_plane for g in grids)} outside plane  ·  {sum(g.overflows for g in grids)} overflow"
+                if all(g.undefined_count == resolution**2 for g in grids):
+                    raise ValueError(f"No valid samples. {stats}")
+                if mode == "compare":
+                    message = f"{target}  ·  x = {self.marker.real:.3g} {self.marker.imag:+.3g} u   (u = i, j, ε)  ·  {stats}"
                 else:
-                    points = [
-                        (x, y, v)
-                        for y, row in zip(grid.ys, grid.values, strict=True)
-                        for x, v in zip(grid.xs, row, strict=True)
-                        if v is not None
-                    ]
-                    axes.quiver(
-                        [x for x, y, v in points],
-                        [y for x, y, v in points],
-                        [v.real for x, y, v in points],
-                        [v.imag for x, y, v in points],
-                        angles="xy",
-                        scale_units="xy",
-                        scale=6,
-                    )
-                    axes.set(xlim=(start, stop), ylim=(start, stop), aspect="equal")
-                axes.plot(
-                    self.marker.real,
-                    self.marker.imag,
-                    "+",
-                    color="white" if mode == "domain" else "red",
-                    markersize=12,
-                )
-                from .expressions import FormulaSystem
-
-                result = FormulaSystem(self.formula.text).result(
-                    {**parameters, "x": kind(self.marker.real, self.marker.imag).to_ultra()}
-                )
-                message = f"x={self.marker:.3g} → {result}; click / arrows / WASD move the probe"
-                axes.set(xlabel="real", ylabel=kind.symbol)
+                    probe = kind(self.marker.real, self.marker.imag)
+                    try:
+                        result = str(
+                            FormulaSystem(self.formula.text).result(
+                                {**parameters, "x": probe.to_ultra()}
+                            )
+                        )
+                    except ExpressionError:
+                        raise
+                    except (ValueError, ArithmeticError):
+                        result = "undefined at marker"
+                    symbol = "ε" if kind.symbol == "eps" else kind.symbol
+                    if len(result) > 54:
+                        result = result[:51] + "…"
+                    message = f"{target}  ·  x = {self.marker.real:.3g} {self.marker.imag:+.3g}{symbol} → {result}  ·  {stats}"
             if self.limits.text.strip() != "auto":
                 xmin, xmax, ymin, ymax = map(float, self.limits.text.split(","))
                 if (
@@ -189,13 +299,13 @@ class FormulaExplorer:
                     or ymin >= ymax
                 ):
                     raise ValueError("View bounds must be increasing and finite")
-                axes.set(xlim=(xmin, xmax), ylim=(ymin, ymax))
-            axes.set_title(f"Ultracomplex Math · {mode}")
-            if mode != "domain":
-                axes.grid(alpha=0.2)
+                for panel in self.panels:
+                    if panel.get_visible():
+                        panel.set(xlim=(xmin, xmax), ylim=(ymin, ymax))
             self.status.set_text(message)
             self.status.set_color("#444444")
-        except (ValueError, ArithmeticError, IndexError) as error:
+        except (ValueError, ArithmeticError, IndexError, TypeError) as error:
+            self.error = str(error)
             self.status.set_text(str(error))
             self.status.set_color("#ad2323")
         self.figure.canvas.draw_idle()
@@ -267,15 +377,25 @@ def main() -> None:
     parser.add_argument(
         "--view",
         choices=(
+            "compare",
             "components",
             "paths",
             "domain",
             "vectors",
             "mechanism",
         ),
-        default="components",
+        default="compare",
     )
-    parser.add_argument("--formula", default="exp((x+t)*i)")
+    parser.add_argument("--formula", default="cos(x)")
+    parser.add_argument(
+        "--plane",
+        choices=tuple(ALGEBRAS),
+        default="complex",
+        help="Input algebra for one domain or vector map",
+    )
+    parser.add_argument(
+        "--components", default="auto", help="Output projection, e.g. 1,3 or norm,4"
+    )
     parser.add_argument("--output", help="Render without a display to PNG, SVG or PDF")
     args = parser.parse_args()
     if args.output:
@@ -286,9 +406,11 @@ def main() -> None:
     app = (
         MechanismExplorer()
         if args.view == "mechanism"
-        else FormulaExplorer(args.formula, args.view)
+        else FormulaExplorer(args.formula, args.view, plane=args.plane, components=args.components)
     )
     if args.output:
+        if isinstance(app, FormulaExplorer) and app.error:
+            parser.error(app.error)
         app.figure.savefig(args.output, dpi=150)
     else:
         plt, _ = _plotting()

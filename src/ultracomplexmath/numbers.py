@@ -13,7 +13,7 @@ from fractions import Fraction
 from typing import ClassVar, Self
 
 from .coordinates import Cartesian2D, Polar2D, wrap_angle
-from .core import DomainError, Ultra
+from .core import DomainError, NonFiniteError, Ultra
 
 
 @dataclass(frozen=True)
@@ -85,7 +85,12 @@ class Hypercomplex:
 
     @property
     def euler_length(self) -> float:
-        return math.sqrt(abs(self.determinant))
+        if self.square == -1:
+            return self.length
+        x, y = sorted((abs(self.real), abs(self.imag)), reverse=True)
+        if x == y:
+            return 0.0
+        return x * (math.sqrt((x - y) / x) * math.sqrt(1 + y / x))
 
     @property
     def euler_angle(self) -> float:
@@ -165,22 +170,33 @@ class Hypercomplex:
         return self._coerce(other) / self
 
     def __pow__(self, exponent: Hypercomplex | float) -> Self:
-        if type(exponent) is int:
-            return type(self).from_ultra(self.to_ultra() ** exponent)
+        if isinstance(exponent, int) and not isinstance(exponent, bool):
+            return type(self).from_ultra(self.to_ultra() ** int(exponent))
         v = self._coerce(exponent)
+        if v.is_real_integer:
+            return self ** int(v.real)
+        if v.is_real and v.real == 0.5:
+            return self.sqrt()
         return type(self).from_ultra(self.to_ultra() ** v.to_ultra())
 
     def __rpow__(self, base: Hypercomplex | float) -> Self:
         return self._coerce(base) ** self
 
     def power(self, exponent: Hypercomplex | float, *, branch: int = 0) -> Self:
+        """Return a power in the same closed plane.
+
+        A nonzero integer branch selects an extra turn of the complex
+        logarithm. Split and dual planes reject that choice with DomainError.
+        Integer powers bypass the logarithm. A negative power needs a unit.
+        For the default half power use the principal root in this plane.
+        """
         if type(branch) is not int:
             raise TypeError("Logarithm branch must be an integer")
         if branch and self.square != -1:
             raise DomainError("Real split/dual logarithms have no integer branches")
         # Integer powers are independent of the complex logarithm branch and
         # remain defined at zero without taking its logarithm.
-        if type(exponent) is int or isinstance(exponent, float) and exponent.is_integer():
+        if not branch or isinstance(exponent, int) or self._coerce(exponent).is_real_integer:
             return self**exponent
         return (self.log(branch=branch) * exponent).exp()
 
@@ -201,7 +217,36 @@ class Hypercomplex:
         return self._function("exp")
 
     def sqrt(self) -> Self:
-        return self._function("sqrt")
+        """Principal root inside this plane. Embed explicitly to leave the plane.
+
+        A split root needs two nonnegative diagonal values. A dual root
+        needs a positive body or the zero input, whose chosen root is zero.
+        """
+        a, b = self.real, self.imag
+        if self.square == -1:
+            return self._function("sqrt")
+        if self.square == 0:
+            if a < 0 or (a == 0 and b != 0):
+                raise DomainError("Dual square root needs a positive body or zero")
+            if a == 0:
+                return type(self)()
+            u = math.sqrt(a)
+            tangent = b / (2 * u)
+            if not math.isfinite(tangent):
+                raise NonFiniteError("Dual root tangent exceeds binary64")
+            return type(self)(u, tangent)
+        if a < abs(b):
+            raise DomainError("Binary square root needs real >= abs(imag)")
+        if a == 0:
+            return type(self)()
+        # Scale by an even power of two. Diagonal addition can otherwise
+        # overflow. Recover the odd component from 2uv=b without subtraction.
+        shift = math.frexp(a)[1] // 2
+        x, y = math.ldexp(a, -2 * shift), math.ldexp(b, -2 * shift)
+        u = math.ldexp((math.sqrt(x + y) + math.sqrt(x - y)) / 2, shift)
+        if a == abs(b):
+            return type(self)(u, math.copysign(u, b))
+        return type(self)(u, b / (2 * u))
 
     def sin(self) -> Self:
         return self._function("sin")
@@ -284,10 +329,27 @@ class Hypercomplex:
     ln = log
 
     def roots(self, degree: int) -> RootSet:
+        """Return roots of positive integer degree in this plane.
+
+        A missing root gives an empty RootSet. Zero in the dual plane
+        has a whole line of roots for every degree above one. The list
+        of discrete roots is eager, so keep the degree modest.
+        """
         if type(degree) is not int or degree <= 0:
             raise ValueError("Root degree must be a positive integer")
         if degree == 1:
             return RootSet((self,))
+        if degree == 2 and self.square != -1:
+            if self.square == 0 and not self:
+                return RootSet((), Dual(0, 1))
+            try:
+                root = self.sqrt()
+            except DomainError:
+                return RootSet(())
+            if self.square == 0:
+                return RootSet((root, -root))
+            swapped = type(self)(root.imag, root.real)
+            return RootSet(tuple(dict.fromkeys((root, swapped, -swapped, -root))))
         if self.square == -1:
             if not self:
                 return RootSet((type(self)(),))
@@ -346,7 +408,7 @@ class Hypercomplex:
         return self.real * other.real + self.imag * other.imag
 
     def normalized(self) -> Self:
-        from .geometry import unit
+        from ._vectors import unit
 
         x, y = unit((self.real, self.imag))
         return type(self)(x, y)
@@ -365,7 +427,7 @@ class Hypercomplex:
         return self.dot(other) > 0
 
     def part_in_direction(self, other: Hypercomplex) -> Self:
-        from .geometry import project
+        from ._vectors import project
 
         x, y = project((self.real, self.imag), (other.real, other.imag))
         return type(self)(x, y)
@@ -444,8 +506,7 @@ class Binary(Hypercomplex):
             else Binary(0, math.copysign(1, self.imag))
         )
         a, b = self.real / scale, self.imag / scale
-        norm = math.sqrt(abs(a - b)) * math.sqrt(abs(a + b))
-        length = scale * norm
+        length = self.euler_length
         parameter = math.atanh(b / a if abs(a) > abs(b) else a / b)
         return length, direction, parameter
 

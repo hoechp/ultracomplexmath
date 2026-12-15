@@ -180,7 +180,9 @@ def test_free_rigid_triangle_pins_and_validation():
 
 
 def test_committed_offline_experiment_matches_exact_backend():
-    html = (Path(__file__).resolve().parents[1] / "docs/gallery/four-bar.html").read_text()
+    html = (Path(__file__).resolve().parents[1] / "docs/gallery/four-bar.html").read_text(
+        encoding="utf-8"
+    )
     match = re.search(
         r'<script id="samples" type="application/json">\s*(.*?)\s*</script>', html, re.S
     )

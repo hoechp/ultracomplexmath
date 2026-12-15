@@ -6,7 +6,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from .geometry import BASE, Vector, rotate, scale, unit
+from ._vectors import BASE, Vector, rotate, scale, unit
 from .numbers import Binary, Complex, Dual, Hypercomplex
 
 
@@ -79,12 +79,10 @@ class Matrix:
     def __matmul__(self, other: Matrix) -> Matrix:
         if self.shape[1] != other.shape[0]:
             raise ValueError("Matrix dimensions do not align")
+        columns = other.transpose.rows
         return Matrix(
             [
-                [
-                    math.fsum(a * b for a, b in zip(row, col, strict=True))
-                    for col in other.transpose.rows
-                ]
+                [math.fsum(a * b for a, b in zip(row, col, strict=True)) for col in columns]
                 for row in self.rows
             ]
         )

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Draw a root path · Ultracomplex Math</title>
+    <title>Which focus comes back? · Ultracomplex Math</title>
     <style>
       :root {
         color-scheme: light;
@@ -135,27 +135,52 @@
           margin-top: 1.2rem;
         }
       }
+      #draw { margin-bottom:1.75rem; }
     </style>
+    <style>__GUIDE_STYLE__</style>
   </head>
   <body>
     <main>
-      <header>
-        <a href="polar-motion.html">Polar motion lab</a>
-        <h1>Draw a root path</h1>
+      __GUIDE_INTRO__
+      <section id="draw" class="chapter">
+        <p class="eyebrow">03 &nbsp; / &nbsp; Make your own prediction</p>
+        <h2>Draw a root path</h2>
         <p>
           Follow a square root of <i>F(z) = z − j</i>. Draw a path around the
           marked points, or choose a preset. The dashed segment shows how the
           loop will close.
         </p>
-      </header>
       <div class="layout">
         <section class="card" aria-label="Path drawing">
           <canvas
             id="plane"
-            aria-label="Complex plane with branch points at minus one and plus one. The presets below can be used with a keyboard."
+            tabindex="0"
+            aria-label="Complex plane with branch points at minus one and plus one"
+            aria-describedby="keyboard-hint"
           ></canvas>
+          <p class="fine" id="keyboard-hint">Focus the plane and use the arrow keys to move by 0.1. Hold Shift to move by 0.01. Enter adds a point. Backspace removes the last point.</p>
           <div class="buttons" id="presets" aria-label="Example paths"></div>
           <button id="clear">Clear path</button>
+          <button id="undo">Undo last point</button>
+          <form id="vertices">
+            <div class="inline">
+              <label>x <input type="number" step="any" min="-2.4" max="2.4" id="vx" value="0" required></label>
+              <label>y <input type="number" step="any" min="-1.9" max="1.9" id="vy" value="0" required></label>
+              <button type="submit">Add vertex</button>
+            </div>
+            <output id="vertex-count" aria-live="polite"></output>
+          </form>
+          <details id="coordinate-editor">
+            <summary>Edit or copy the path</summary>
+            <label for="points">One pair per line · x, y</label>
+            <textarea id="points" rows="6" spellcheck="false" aria-describedby="range-help"></textarea>
+            <p class="fine" id="range-help">Use decimal points. Keep x between −2.4 and 2.4, and y between −1.9 and 1.9. The last edge closes automatically.</p>
+            <div class="buttons">
+              <button id="apply-path">Use these points</button>
+              <button id="read-path">Reload current path</button>
+            </div>
+            <p id="editor-status" role="status"></p>
+          </details>
         </section>
         <section class="card">
           <h2>Lifted phase changes</h2>
@@ -188,6 +213,8 @@
         restore it. A path through a marked disk cannot be lifted in this
         experiment.
       </p>
+      </section>
+      __GUIDE_END__
     </main>
     <footer>
       <a href="lab.html">Geometry lab</a> ·
@@ -245,6 +272,8 @@
         return { w, h, scale };
       }
       function render() {
+        el("undo").disabled = !path.length;
+        el("vertex-count").textContent = path.length + " vertices" + (path.length ? " · last at (" + path.at(-1).map(x => x.toFixed(3)).join(", ") + ")" : "");
         const { w, h, scale } = size(),
           ratio = window.devicePixelRatio || 1;
         plane.width = Math.round(w * ratio);
@@ -307,6 +336,18 @@
           dot(path[0], 4, "#132d42");
           dot(path[path.length - 1], 3, "#446d91");
         }
+        if (document.activeElement === plane) {
+          const cursor = [el("vx").valueAsNumber, el("vy").valueAsNumber];
+          if (cursor.every(Number.isFinite)) {
+            const [px,py] = pixel(cursor);
+            ctx.strokeStyle = "#ba4314";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(px,py,7,0,Math.PI*2);
+            ctx.stroke();
+            el("vertex-count").textContent += " · cursor (" + cursor.join(", ") + ")";
+          }
+        }
         const turns = trace(path, closed, data.clearance);
         ["plus", "minus"].forEach(
           (id, n) =>
@@ -320,7 +361,7 @@
           closed || path.length < 3 || el("guess").value === "" || !turns;
         if (!turns)
           el("result").textContent =
-            "The path touches a branch-point disk. Draw a new loop or load a preset.";
+            "The path touches a branch-point disk. Undo or edit a point, then try again.";
         else if (closed) {
           const actual = returnFactor(turns);
           el("result").textContent =
@@ -345,7 +386,7 @@
           });
       }
       function reset(vertices = []) {
-        path = vertices;
+        path = vertices.slice();
         closed = false;
         el("guess").value = "";
         render();
@@ -354,8 +395,8 @@
         const box = plane.getBoundingClientRect(),
           { w, h, scale } = size();
         return [
-          (e.clientX - box.left - w / 2) / scale,
-          (h / 2 - e.clientY + box.top) / scale,
+          clamp((e.clientX - box.left - w / 2) / scale, 2.4),
+          clamp((h / 2 - e.clientY + box.top) / scale, 1.9),
         ];
       }
       function append(e) {
@@ -397,6 +438,67 @@
         el("presets").append(button);
       }
       el("clear").onclick = () => reset();
+      el("undo").onclick = () => reset(path.slice(0, -1));
+      el("vertices").onsubmit = (event) => {
+        event.preventDefault();
+        path.push([el("vx").valueAsNumber, el("vy").valueAsNumber]);
+        closed = false;
+        render();
+        el("vx").focus();
+      };
+      function clamp(value, extent) {
+        return Math.max(-extent, Math.min(extent, value));
+      }
+      plane.onfocus = plane.onblur = render;
+      plane.onkeydown = (event) => {
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        const arrows = { ArrowLeft: [-1,0], ArrowRight: [1,0], ArrowDown: [0,-1], ArrowUp: [0,1] };
+        if (event.key === "Enter") {
+          if (!event.repeat) el("vertices").requestSubmit();
+          plane.focus();
+        } else if (event.key === "Backspace") {
+          el("undo").click();
+        } else if (Object.hasOwn(arrows, event.key)) {
+          const delta = event.shiftKey ? 0.01 : 0.1;
+          ["vx","vy"].forEach((id,i)=>{
+            const field = el(id), before = field.valueAsNumber || 0;
+            field.value = clamp(before + arrows[event.key][i]*delta, Number(field.max)).toFixed(2);
+          });
+        } else return;
+        event.preventDefault();
+        render();
+      };
+      function loadPoints() {
+        el("points").value = path.map(p=>p.join(", ")).join("\n");
+        el("editor-status").textContent = "";
+      }
+      el("read-path").onclick = loadPoints;
+      el("coordinate-editor").ontoggle = () => {
+        if (el("coordinate-editor").open) loadPoints();
+      };
+      el("apply-path").onclick = () => {
+        const vertices = [];
+        const lines = el("points").value.split("\n");
+        for (const [i,row] of lines.entries()) {
+          if (!row.trim()) continue;
+          const fields = row.split(",").map(x=>x.trim());
+          const values = fields.map(Number);
+          if (fields.length !== 2 || fields.some(x=>!x) || !values.every(Number.isFinite) ||
+            Math.abs(values[0])>2.4 || Math.abs(values[1])>1.9) {
+            el("editor-status").textContent = "Check line " + (i+1) + ". Enter two finite coordinates within the ranges above.";
+            return;
+          }
+          vertices.push(values);
+        }
+        if (vertices.length < 3) {
+          el("editor-status").textContent = "Enter at least three points.";
+          return;
+        }
+        reset(vertices);
+        el("editor-status").textContent = trace(path,true,data.clearance)
+          ? "Loaded " + path.length + " points. Predict the return factor."
+          : "A segment touches a marked disk. Check the closing edge too.";
+      };
       el("guess").onchange = render;
       el("close").onclick = () => {
         closed = true;
@@ -405,5 +507,7 @@
       window.addEventListener("resize", queueRender);
       render();
     </script>
+    <script id="guide-data" type="application/json">__GUIDE_DATA__</script>
+    <script>__GUIDE_SCRIPT__</script>
   </body>
 </html>

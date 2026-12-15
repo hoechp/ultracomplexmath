@@ -2,31 +2,31 @@
 
 [Documentation](README.md) · [Engineering showcase](gallery/impact.md) · [Exact arithmetic](exact-arithmetic.md)
 
-The useful simplification is **write the physical model once and propagate its first variations through the same expression**. It does not remove the underlying equations or promise faster execution. Dual numbers and forward automatic differentiation already provide this principle; the split structure supplies two independent complex-dual channels inside one `Ultra` value.
+Write the equations of one complex model and let the algebra carry two first variations. Dual numbers supply forward differentiation. The split unit distinguishes the two seeds. See the [measured comparison](architecture/costs.md) for the computational cost.
 
 ## From three equations to one solve
 
-Let \(A_0\) be an invertible complex matrix, and let \(A_1,A_2,b_1,b_2\) be its matrix/RHS variations in two real parameter directions. Ordinary complex arithmetic gives
+Let $A_0$ be an invertible complex matrix, and let $A_1,A_2,b_1,b_2$ be its matrix/RHS variations in two real parameter directions. Ordinary complex arithmetic gives
 
-\[
+$$
 A_0x_0=b_0,\qquad A_0u=b_1-A_1x_0,\qquad A_0v=b_2-A_2x_0.
-\]
+$$
 
-The idempotents \(p_\pm=(1\pm j)/2\) obey \(p_+p_-=0\), \(p_++p_-=1\). Define
+The idempotents $p_\pm=(1\pm j)/2$ obey $p_+p_-=0$, $p_++p_-=1$. Define
 
-\[
+$$
 A_\star=A_0+\varepsilon(p_+A_1+p_-A_2),\qquad
 b_\star=b_0+\varepsilon(p_+b_1+p_-b_2).
-\]
+$$
 
 Then one expression suffices:
 
-\[
-\boxed{x_\star=\operatorname{solve}(A_\star,b_\star)
+$$
+\boxed{x_\star=\mathrm{solve}(A_\star,b_\star)
 =x_0+\varepsilon(p_+u+p_-v).}
-\]
+$$
 
-Multiplication and comparison of the coefficients of 1, \(\varepsilon p_+\) and \(\varepsilon p_-\) gives precisely the three ordinary equations above. This is an algebraic identity whenever the body matrix is invertible. It is not established merely by a numerical example.
+Multiplication and comparison of the coefficients of 1, $\varepsilon p_+$ and $\varepsilon p_-$ gives precisely the three ordinary equations above. This is an algebraic identity whenever the body matrix is invertible. It is not established merely by a numerical example.
 
 ### A self-contained executable example
 
@@ -51,7 +51,7 @@ assert abs(d_log_g1 - (-2 * d * d / determinant**2)) < 1e-14
 assert abs(d_log_g2 - (-3 / determinant**2)) < 1e-14
 ```
 
-The [protective-coating demo](gallery/impact.md#2-impedance-diagnostics-identify-the-parameters-not-just-a-curve) uses this pattern in a three-node Kirchhoff system and passes both derivatives directly to an inverse fit. Log seeds preserve positive parameters during fitting and make derivative scales interpretable: \(\partial Z/\partial\log R=R\,\partial Z/\partial R\).
+The [protective-coating demo](gallery/impact.md#2-impedance-diagnostics-identify-the-parameters-not-just-a-curve) uses this pattern in a three-node Kirchhoff system and passes both derivatives directly to an inverse fit. Log seeds preserve positive parameters during fitting and make derivative scales interpretable: $`\partial Z/\partial\log R=R\,\partial Z/\partial R`$.
 
 ## Exactness has a precise meaning
 
@@ -61,18 +61,27 @@ For rational coefficients, the same identity holds without floating-point roundi
 from ultracomplexmath import QI, QJ, QEPS, QONE, QZERO, ExactMatrix
 
 plus, minus = (QONE + QJ) / 2, (QONE - QJ) / 2
-A = ExactMatrix(
+exact_matrix = ExactMatrix(
     (
         (2 * (QONE + QEPS * plus) + QONE + QI, -QONE),
         (-QONE, 3 * (QONE + QEPS * minus) + QONE + 2 * QI),
     )
 )
 b = (QONE, QZERO)
-x = A.solve(b)
-assert A.apply(x) == b  # all coefficients, exact Fraction arithmetic
+x = exact_matrix.solve(b)
+assert exact_matrix.apply(x) == b  # all coefficients, exact Fraction arithmetic
 ```
 
-`ExactMatrix` uses rational arithmetic; it does not turn measured parameters into exact knowledge. The showcase's larger rational fixture is independent of its synthetic noisy data. At 8 Hz in the floating fixture, both Ultra impedance derivatives agree with separately derived formulas to roughly \(3.2\times10^{-14}\) relative. At higher frequencies, a tiny channel derivative loses relative digits beside a much larger channel. The report records that loss instead of hiding it inside a body-dominated norm.
+`ExactMatrix` uses rational arithmetic; it does not turn measured parameters into exact knowledge. The showcase's larger rational fixture is independent of its synthetic noisy data. The [original engineering report](gallery/assets/impact-report.json) measured a loss of relative digits when one derivative was much smaller than its neighbour. In 0.7.0 the fit uses `solve_channels` to read both derivatives before recombination. For this two-by-two example the same call is
+
+```python
+from ultracomplexmath import solve_channels
+
+(first, second) = solve_channels(A, (ONE, ZERO))[0]
+assert abs(first[0] - voltage) < 1e-14
+assert abs(first[1] - d_log_g1) < 1e-14
+assert abs(second[1] - d_log_g2) < 1e-14
+```
 
 ![Formula and derivative comparison](gallery/assets/impact-formulas.png)
 
@@ -80,14 +89,14 @@ Epsilon is a nilpotent algebra element, not a tiny floating perturbation. Theref
 
 ## A second compact identity: layered projective transformations
 
-For fixed scalar coefficients and \(T(z)=(az+b)/(cz+d)\),
+For fixed scalar coefficients and $T(z)=(az+b)/(cz+d)$,
 
-\[
+$$
 T(z+\varepsilon w)
 =T(z)+\varepsilon\frac{(ad-bc)w}{(cz+d)^2},
-\]
+$$
 
-provided the denominator is invertible. If \(ad-bc=1\), the transported tangent is simply \(w/(cz+d)^2\). Ordered composition then propagates state and tangent together; manually nesting all quotient and chain rules is unnecessary.
+provided the denominator is invertible. If $ad-bc=1$, the transported tangent is simply $w/(cz+d)^2$. Ordered composition then propagates state and tangent together; manually nesting all quotient and chain rules is unnecessary.
 
 ```python
 from ultracomplexmath import EPS, ONE, Ultra, Mobius
@@ -109,7 +118,7 @@ The optical demo additionally places epsilon in the **layer coefficients**, so i
 | What becomes shorter? | The model expression and derivative bookkeeping: one construction feeds values and two first variations |
 | What does `j` contribute here? | Two orthogonal complex-dual channels; this encoding is mathematically equivalent to an explicit pair |
 | Is there more geometry than batching? | In the damping example, noncommuting operators retain a Jordan part across circular/parabolic/hyperbolic regimes; the choice of action and invariant is additional structure |
-| Is it faster than ordinary linear algebra? | Not established. This fixture needs one shared LU factorization and three right-hand sides (one body, two tangents). No timing comparison was made |
+| Is it faster than ordinary linear algebra? | The [explicit baseline](architecture/costs.md) was faster in the six measured cases. Both routes used one shared LU factorization and three right-hand sides |
 | Does it give a Hessian? | No. All products of these epsilon directions vanish; second and mixed parameter derivatives are not stored |
 | Can both channels also represent different polarizations? | Yes, but then each channel has its own body and one derivative; it no longer provides two derivatives of the same body |
 | Does it fix a singular model? | No. Singular body systems have no unique inverse; numerical singularity checks remain active |

@@ -434,7 +434,8 @@ def report(full=False):
         "paper_version": "Noferini, arXiv:2512.08399v5; Problem 4.19",
         "full": full,
         "source_sha256": {
-            name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in files
+            name: hashlib.sha256((ROOT / name).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+            for name in files
         },
         "rank": rank_probe(full),
         "higher_power_rank": higher_power_probe(full),
@@ -454,7 +455,9 @@ def main():
     data = report(arguments.full)
     if arguments.output:
         arguments.output.parent.mkdir(parents=True, exist_ok=True)
-        arguments.output.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n")
+        arguments.output.write_text(
+            json.dumps(data, indent=2, allow_nan=False) + "\n", encoding="utf-8", newline="\n"
+        )
     print(
         json.dumps(
             {key: data[key] for key in ("full", "rank", "higher_power_rank", "critical_jet")},

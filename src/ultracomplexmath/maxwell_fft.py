@@ -17,16 +17,18 @@ def periodic_maxwell_field(
     electric_tangent: Any = None,
     magnetic_tangent: Any = None,
     atol: float = 0.0,
+    divergence_atol: float = 0.0,
 ) -> MaxwellField:
     """Fit real arrays shaped (nx,ny,nz,3), sampled at x_i=L*i/n.
 
-    Drop FFT roundoff within each input layer and the requested absolute
-    amplitude tolerance. Reject longitudinal content and occupied Nyquist
-    planes where off-grid continuation of the real samples is ambiguous.
+    atol is the largest component amplitude to drop in a *real* harmonic
+    (or constant mode). Check longitudinal amplitude independently against
+    divergence_atol, before filtering. The roundoff floor is relative to each
+    input layer. Reject occupied Nyquist planes with ambiguous continuation.
     """
     np = importlib.import_module("numpy")
     sides = _direction(lengths)
-    if min(sides) <= 0 or not math.isfinite(atol) or atol < 0:
+    if min(sides) <= 0 or any(not math.isfinite(x) or x < 0 for x in (atol, divergence_atol)):
         raise ValueError("Positive periods and a finite nonnegative tolerance are required")
     e = np.asarray(electric)
     if e.ndim != 4 or e.shape[-1] != 3 or min(e.shape[:3]) < 1:
@@ -46,7 +48,7 @@ def periodic_maxwell_field(
         v = v.astype(float)
         spectrum = np.fft.fftn(v, axes=(0, 1, 2), norm="forward")
         spectra.append(spectrum)
-        tolerances.append(max(atol, 32 * np.finfo(float).eps * float(np.max(np.abs(v)))))
+        tolerances.append(32 * np.finfo(float).eps * float(np.max(np.abs(v))))
     if spectra[1] is None:
         raise ValueError("Magnetic samples are required")
     shape = e.shape[:3]
@@ -69,21 +71,26 @@ def periodic_maxwell_field(
         amplitudes = []
         for spectrum, threshold in zip(spectra, tolerances, strict=True):
             a = np.zeros(3, dtype=complex) if spectrum is None else spectrum[index].copy()
-            if max(abs(a)) <= threshold:
+            factor = 1 if index == partner else 2
+            a *= factor
+            noise = threshold * factor
+            if max(abs(a)) <= noise:
                 a[:] = 0
             elif any(n % 2 == 0 and i == n // 2 for i, n in zip(index, shape, strict=True)):
                 raise ValueError("An occupied Nyquist plane needs a finer sampling grid")
             elif normal is not None:
                 longitudinal = np.dot(normal, a)
-                if abs(longitudinal) > 4 * threshold:
+                if abs(longitudinal) > max(divergence_atol, 4 * noise):
                     raise ValueError("Initial samples violate a vacuum divergence constraint")
                 a -= normal * longitudinal
                 # FFT roundoff can leave a tiny real part beside an imaginary
                 # signal (or vice versa). Apply the same noise floor to each.
                 for quadrature in (a.real, a.imag):
-                    if max(abs(quadrature)) <= threshold:
+                    if max(abs(quadrature)) <= noise:
                         quadrature[:] = 0
-            amplitudes.append(a if index == partner else 2 * a)
+            if max(abs(a)) <= atol:
+                a[:] = 0
+            amplitudes.append(a)
         if any(np.any(a) for a in amplitudes):
             e0, b0, de, db = amplitudes
 

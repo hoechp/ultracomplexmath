@@ -2,13 +2,16 @@
 
 [Documentation](README.md) · [Getting started](getting-started.md)
 
-This is a task-oriented map of the implemented interfaces. Mathematical domains and examples live in the linked guides; method docstrings define local argument contracts.
+Use this map to find an operation. The [contract reference](contracts.md) gives signatures,
+domains, source and boundary cases for the most sensitive operations.
+
+[Power](contracts.md#hypercomplexpower) · [Roots](contracts.md#ultraroots) · [Projective comparison](contracts.md#projectivepointequivalent) · [Flow](contracts.md#modeoperatorflow) · [Solve](contracts.md#solve) · [Coordinate derivative](contracts.md#ultrafieldpartial)
 
 | Task | Public interface / module | Guide |
 | --- | --- | --- |
 | Unit polar form and lifted paths | `Ultra.polar(previous=...)`, `PolarForm.reconstruct/shifted/root` | [Polar coordinates](polar-motion.md) |
 | All numerical roots | `Ultra.roots(n)`, `UltraRoots.at/representatives`, `.count`, `.strata` | [Root families](polar-motion.md#enumerate-sheets-or-sample-a-root-family) |
-| Continuous two-mode flow | `ModeOperator.flow(t)` | [Constant generators](polar-motion.md#one-differential-equation-two-physical-systems) |
+| Continuous two-mode flow | `ModeOperator.flow(t)`, `.flow_matrix(t)` | [Constant generators](polar-motion.md#one-differential-equation-two-physical-systems) |
 | Located values and rule-defined fields | `CoordinateSpace`, `SpaceTimePoint`, `LocatedUltra`, `UltraField`; `fields` | [UltraField](fields.md) |
 | Slices, grids and array exports | `FieldView`, `FieldGrid`, `.slice()`, `.sample()`, `.to_numpy()`, `.to_xarray()` | [Field views](fields.md#slices-views-and-samples) |
 | External coordinate calculus | `.partial()`, `.gradient()`, `.laplacian()`, `.wave_operator()` | [Coordinate derivatives](fields.md#differentiate-coordinates-without-consuming-epsilon) |
@@ -24,8 +27,8 @@ This is a task-oriented map of the implemented interfaces. Mathematical domains 
 | Numerical formulas | `Formula`, `evaluate`, `evaluate_system`; `formula` | [Getting started](getting-started.md) |
 | Exact formulas and JSON | `ExactFormula`, `evaluate_exact`, exact values' `to_json` / `from_json` | [Exact arithmetic](exact-arithmetic.md) |
 | Bound/legacy expressions | `FormulaSystem`, `BoundFormula`, `Parameter`, `Calculation`, `SimpleCalculation`; `expressions` | [Compatibility](compatibility.md) |
-| Numerical linear equations | `solve`, `solution_space`, `LinearSolution`; `linalg` | [Operation atlas](research/operations.md#linear-algebra-and-implicit-equations) |
-| Exact matrices and solution families | `ExactMatrix`, `exact_solve`, `exact_solution_space`, `ExactLinearSolution` | [Exact arithmetic](exact-arithmetic.md) |
+| Numerical linear equations | `solve`, `solve_channels`, `solution_space`, `LinearSolution`; `linalg` | [Operation atlas](research/operations.md#linear-algebra-and-implicit-equations) |
+| Exact matrices and solution families | `ExactMatrix`, `.solve_many`, `exact_solve`, `exact_solution_space`, `ExactLinearSolution` | [Exact arithmetic](exact-arithmetic.md) |
 | Polynomials and interpolation | `Polynomial`, `ExactPolynomial`; `polynomial`, `exact_polynomial` | [Exact arithmetic](exact-arithmetic.md) |
 | Intrinsic metrics and angles | `CIRCULAR`, `HYPERBOLIC`, `PARABOLIC`, `QuadraticPlane`, `PlanePolar`, `metric_dot`, `metric_project`, `metric_reflect` | [Unified geometry](unified-geometry.md) |
 | Isometries | `PlaneIsometry`, plane `.rotor()` / `.cayley()` | [Unified geometry](unified-geometry.md) |
@@ -54,14 +57,14 @@ This is a task-oriented map of the implemented interfaces. Mathematical domains 
 | `plane.quadrance(value)` | Intrinsic circular, hyperbolic or parabolic form |
 | `.channels()` | Faithful split-eigenspace coordinates; numerical conversion can lose small differences |
 
-There is no exported general `jacobian`, `hessian`, ODE solver, FFT, constraint graph, arbitrary-precision backend or `Ultra.roots()` in this release. Names proposed in the [roadmap](research/roadmap.md) are designs, not imports.
+The core includes `Ultra.roots()` and a Fourier constructor for periodic vacuum Maxwell data with the arrays extra. General Jacobians, Hessians, ODE solvers, transforms, arbitrary constraint graphs and arbitrary-precision numerical backends remain open. The [roadmap](research/roadmap.md) distinguishes imports from proposals.
 
 ## Follow an API into a complete example
 
 | Existing API | Demonstrated composition | Example entry point, from a checkout |
 | --- | --- | --- |
 | `Mobius`, `ProjectivePoint`, `.abs2()` | Ordered optical layers, s/p power and a thickness derivative | `examples.impact_models.coating_response` |
-| `solve`, `.channels()` | Kirchhoff response and two log-resistance derivatives, feeding an inverse fit | `examples.impact_models.impedance`, `fit_impedance` |
+| `solve_channels` | Kirchhoff response and two log-resistance derivatives, feeding an inverse fit | `examples.impact_models.impedance_channels`, `fit_impedance` |
 | `ExactMatrix.solve` | A rational three-node circuit with zero residual in all coefficients | `examples.impact_models.exact_circuit_audit` |
 | `ModeOperator.from_matrix`, `.cayley` | Discrete damping through the critical point with sensitivity | `examples.impact_models.oscillator_path` |
 | `ExactUltra`, `ModeOperator` | Exact differentiated dissipation and distinct nilpotent roles | `examples.impact_models.exact_damping_audit` |

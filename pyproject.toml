@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ultracomplexmath"
-version = "0.6.1"
+dynamic = ["version"]
 description = "A typed, eight-dimensional commutative algebra combining complex, split-complex and dual numbers"
 readme = "README.md"
 license = "0BSD"
@@ -34,6 +34,9 @@ arrays = ["numpy>=1.26", "xarray>=2024.1"]
 ultracomplex = "ultracomplexmath.__main__:main"
 ultracomplex-gui = "ultracomplexmath.gui:main"
 
+[tool.setuptools.dynamic]
+version = {attr = "ultracomplexmath.__version__"}
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
@@ -51,6 +54,9 @@ line-length = 100
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
 ignore = ["E501", "E741"]  # I is the conventional imaginary-unit constant.
+
+[tool.ruff.lint.isort]
+combine-as-imports = true
 
 [tool.mypy]
 python_version = "3.12"

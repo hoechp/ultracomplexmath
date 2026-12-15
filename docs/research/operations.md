@@ -16,7 +16,7 @@ C = complex (`i²=-1`), S = split-complex (`j²=1`), D = dual (`eps²=0`). Juxta
 | SD | A null sector can obstruct division despite nonzero coefficients: transfer/rapidity sensitivity with singular diagnostics. |
 | CSD | Mixed products retain phase, split structure and first variations: differentiable field calculations. |
 
-**Status:** numerical and rational arithmetic, integer powers, conjugations and unit checks exist. Nonunit equations use linear solution families. Small-component division and coefficient protocols remain open [G01/G03](roadmap.md).
+Numerical and rational arithmetic include conjugations, integer powers, unit tests and solution families for nonunit equations. Numerical division rounds the final coefficients from the binary inputs. See [G01 and G03](roadmap.md) for the remaining scale and coefficient questions.
 
 ## Powers, roots and branches
 
@@ -30,7 +30,7 @@ C = complex (`i²=-1`), S = split-complex (`j²=1`), D = dual (`eps²=0`). Juxta
 | SD | Root validity and tangent solvability can differ by sector: null-boundary and bifurcation diagnostics. |
 | CSD | Chosen body roots have tangent equations; zero-body factors can produce free families or no roots: multiplicity-aware continuation. |
 
-**Status:** numerical principal functions, independent logarithm branches and closed 2D root APIs exist. [Full numerical root families](../polar-motion.md) include empty sets and free tangents. Exact integer powers and [all rational square roots](../five-experiments.md#all-rational-square-roots) exist; even `ExactUltra(8)**Fraction(1,3)` is currently unsupported. Rational-power and complete-root contracts are separate tasks [G02/G15](roadmap.md).
+Numerical principal functions, independent logarithm branches and closed 2D root APIs exist. [Full numerical root families](../polar-motion.md) include empty sets and free tangents. Exact integer powers and [all rational square roots](../five-experiments.md#all-rational-square-roots) exist; even `ExactUltra(8)**Fraction(1,3)` is currently unsupported. Rational-power and complete-root contracts are separate tasks [G02/G15](roadmap.md).
 
 ## Exponential and trigonometry
 
@@ -44,7 +44,7 @@ C = complex (`i²=-1`), S = split-complex (`j²=1`), D = dual (`eps²=0`). Juxta
 | SD | Hyperbolic motion and its derivative share one expression: growth/boost sensitivity. |
 | CSD | All factors and mixed variations coexist: coupled dynamics and critical-regime models. |
 
-**Status:** numerical elementary, inverse and reciprocal functions exist. The exponential's mixed-component defect is corrected. Stable `expm1`, `log1p`, `sinc`, `sinhc`, generalized `C_kappa/S_kappa` and broader special functions are missing. Rational coefficients alone cannot close transcendental evaluation [G01/G05/G12](roadmap.md).
+Numerical elementary, inverse and reciprocal functions are implemented. The [constant-generator flow](../polar-motion.md) evaluates its own series internally. Standalone generalized trigonometric functions, `expm1`, `log1p`, `sinc` and `sinhc` have separate domain and accuracy questions. See [G01, G05 and G12](roadmap.md).
 
 ## Angles, logarithms and periodicity
 
@@ -58,7 +58,7 @@ C = complex (`i²=-1`), S = split-complex (`j²=1`), D = dual (`eps²=0`). Juxta
 | SD | Rapidity/slope changes must respect sector boundaries: moving-frame estimation. |
 | CSD | Circular sheets, split sectors and tangent data need joint tracking: coupled model continuation. |
 
-**Status:** intrinsic polar coordinates, directed relative angles, rotors, sectors, logarithm branches and phase derivatives exist. Derivative-aware `atan2`, path unwrapping, branch histories and automatic chart changes do not. A single real angle would discard essential information [G07](roadmap.md).
+[PolarForm](../polar-motion.md) unwraps both channel phases against a previous sample. [Projective continuation](../unified-geometry.md#follow-a-path-through-a-pole) chooses charts per channel. Half-turn ties, zeros, and undetected excursions between samples need distinct handling. See [G07](roadmap.md).
 
 ## Metrics, norms and order
 
@@ -72,7 +72,7 @@ C = complex (`i²=-1`), S = split-complex (`j²=1`), D = dual (`eps²=0`). Juxta
 | SD | Invariants have differentiated conservation laws: sensitivity of a preserved Lorentzian form. |
 | CSD | Energy, flux, metric and coefficient diagnostics coexist: multiple observables for the same model. |
 
-**Status:** coefficient norms, intrinsic forms, projection/reflection and complex observables exist. There is no compatible total order, universal min/max, or positive multiplicative norm on the full ring. Cone orders, operator adjoints/conditioning and interval enclosures require explicit semantics [G10/G13](roadmap.md).
+Coefficient norms, intrinsic forms, projection/reflection and complex observables exist. There is no compatible total order, universal min/max, or positive multiplicative norm on the full ring. Cone orders, operator adjoints/conditioning and interval enclosures require explicit semantics [G10/G13](roadmap.md).
 
 ## Differentiation
 
@@ -86,7 +86,7 @@ C = complex (`i²=-1`), S = split-complex (`j²=1`), D = dual (`eps²=0`). Juxta
 | SD | Each split sector has a first variation; all epsilon-seed products remain zero: paired first-order sensitivities. |
 | CSD | Bicomplex second steps plus epsilon can probe third derivatives: potential Hessians with parameter sensitivity. |
 
-**Status:** first-order lifts and real-linear observables exist. General JVP/Jacobian/Hessian APIs, seed management, reverse mode and reliable mixed-step pipelines do not. The [new experiment](experiments.md#mixed-higher-derivatives) shows both potential and remaining accuracy problems. Arbitrary exact higher jets require extra generators [G01/G06](roadmap.md).
+First-order lifts and real-linear observables exist. General JVP/Jacobian/Hessian APIs, seed management, reverse mode and reliable mixed-step pipelines do not. The [mixed-step experiment](experiments.md#mixed-higher-derivatives) shows both potential and remaining accuracy problems. Arbitrary exact higher jets require extra generators [G01/G06](roadmap.md).
 
 ## Linear algebra and implicit equations
 
@@ -100,7 +100,7 @@ C = complex (`i²=-1`), S = split-complex (`j²=1`), D = dual (`eps²=0`). Juxta
 | SD | Singularities and free tangent directions differ by sector: degenerate constraints. |
 | CSD | Coefficient equations expose full solution families even with zero-divisor entries: exact small constraints with phase and sensitivity. |
 
-**Status:** numerical/exact solution-space APIs and exact matrix determinants/inverses exist. Families are real/Q vector spaces, not automatically free modules over the ring. Factorizations, reusable solves, condition estimates, sparse/batch interfaces and implicit nonlinear solvers with rank events are missing [G04/G10](roadmap.md).
+Numerical and rational solution families are vector spaces over the coefficient field. They need not be free modules over the algebra. [Solve and solve_channels](../formula-compression.md) use private LU factors. [ExactMatrix.solve_many](../exact-arithmetic.md) shares rational elimination across right-hand sides. See [G04 and G10](roadmap.md) for public reuse, conditioning and rank events.
 
 ## Polynomials, interpolation and integration
 
@@ -114,7 +114,7 @@ C = complex (`i²=-1`), S = split-complex (`j²=1`), D = dual (`eps²=0`). Juxta
 | SD | Hermite data can retain split values and tangents: matched geometric trajectories. |
 | CSD | Rational polynomials carry mixed geometric and first-order data: exact curve families and differentiated quadrature. |
 
-**Status:** exact polynomial calculus, antiderivatives, rational-node interpolation/Hermite and division by unit-leading polynomials exist. General quadrature, contours, splines, resultants, factorization and nonunit-leading division theory remain open. Polynomial integration alone is not a general integration package [G09/G12](roadmap.md).
+Exact polynomial calculus, antiderivatives, rational-node interpolation/Hermite and division by unit-leading polynomials exist. General quadrature, contours, splines, resultants, factorization and nonunit-leading division theory remain open. Polynomial integration alone is not a general integration package [G09/G12](roadmap.md).
 
 ## Geometry and projective constructions
 
@@ -128,7 +128,7 @@ C = complex (`i²=-1`), S = split-complex (`j²=1`), D = dual (`eps²=0`). Juxta
 | SD | Differentiated boosts/shears near null boundaries: boundary-aware continuation. |
 | CSD | Rational isometries, mixed homogeneous charts and varied coefficients combine: geometry feeding field/kinematic inverse problems. |
 
-**Status:** plane/projective primitives and exact Euclidean predicates exist. Conic/chain incidence, algebraic intersections, automatic continuation, constraint graphs and a coherent 3D pose layer remain open. The dual-plane API implements a shear/reflection/translation subgroup, not the full group preserving a degenerate form [G04/G07/G08](roadmap.md).
+[Chart continuation](../unified-geometry.md#follow-a-path-through-a-pole), [exact bar constraints](../four-bar.md) and [tangent incidence](../five-experiments.md) have bounded implementations. General conic intersections and a coherent 3D pose layer are open. Dual isometries cover a subgroup of the degenerate form's symmetries. See [G04, G07 and G08](roadmap.md).
 
 ## Operators, flows and mechanics
 
@@ -142,7 +142,7 @@ C = complex (`i²=-1`), S = split-complex (`j²=1`), D = dual (`eps²=0`). Juxta
 | SD | Nilpotent/critical operators connect to growth regimes: near-critical sensitivity. |
 | CSD | Complex-dual 2×2 operators act on the complete state: rational structure-preserving dynamics and interacting fields. |
 
-**Status:** `ModeOperator` composition, inverse and Cayley exist; a general operator has 16 real/rational coordinates. The [continuous exponential](../polar-motion.md) propagates general first variations for constant numerical generators. Other matrix functions remain open. For noncommuting perturbations, `d exp(B)` is not generally `exp(B)*dB`. Cayley is a rational time approximation, not the exact exponential [G05](roadmap.md).
+`ModeOperator` composition, inverse and Cayley exist; a general operator has 16 real/rational coordinates. The [continuous exponential](../polar-motion.md) propagates general first variations for constant numerical generators. Other matrix functions remain open. For noncommuting perturbations, `d exp(B)` is not generally `exp(B)*dB`. Cayley is a rational time approximation, not the exact exponential [G05](roadmap.md).
 
 ## Frequency analysis and differential equations
 
@@ -156,7 +156,7 @@ C = complex (`i²=-1`), S = split-complex (`j²=1`), D = dual (`eps²=0`). Juxta
 | SD | Characteristic solutions retain speed variation: propagation fitting. |
 | CSD | Phase, opposing directions, interfaces and sensitivity can share a model: layered optics, transmission lines and acoustics. |
 
-**Status:** a constant-speed travelling-wave solution and coupled-mode demos exist. General PDE discretization, boundaries/interfaces, FFT/Laplace and causal/passive network libraries do not. Constant-coefficient factorization is not a solver for variable media or nonlinear PDEs [G12/G14](roadmap.md).
+The [scalar field](../fields.md) supports coordinate derivatives. [Polynomial Cauchy fields](../five-experiments.md) cover three planes. [Maxwell modes](../maxwell.md) evolve source-free fields with periodic FFT input. General PDE discretization, material boundaries and general transform libraries have a different scope. See [G12, G14 and G18](roadmap.md).
 
 ## Integer, rational and modular operations
 
@@ -170,7 +170,7 @@ C = complex (`i²=-1`), S = split-complex (`j²=1`), D = dual (`eps²=0`). Juxta
 | SD | Characteristic two merges split factors into a nilpotent direction: local-ring behavior. |
 | CSD | Over F2 three commuting square-zero generators give 256 elements: exhaustive checks and finite-ring models. |
 
-**Status:** rational coefficients and scalar integer/residue utilities exist. Exact `//`, `%`, floor and ceil are real-rational operations, not arbitrary ring division. Modular hypercomplex coefficients, Hensel/Hasse, Gaussian-integer gcd and characteristic-aware root rules remain open [G02/G11](roadmap.md). See [finite coefficients](experiments.md#finite-coefficients).
+Rational coefficients and scalar integer/residue utilities exist. Exact `//`, `%`, floor and ceil are real-rational operations, not arbitrary ring division. Modular hypercomplex coefficients, Hensel/Hasse, Gaussian-integer gcd and characteristic-aware root rules remain open [G02/G11](roadmap.md). See [finite coefficients](experiments.md#finite-coefficients).
 
 ## Estimation, optimization and uncertainty
 
@@ -184,7 +184,7 @@ C = complex (`i²=-1`), S = split-complex (`j²=1`), D = dual (`eps²=0`). Juxta
 | SD | Sensitivities must be separated from rank/sector changes: geometric continuation. |
 | CSD | Mixed derivatives connect geometry, fields and parameters: joint design/calibration. |
 
-**Status:** robot and interference fits are examples, not a general optimizer. Covariance propagation, weighted residuals, constrained optimization and identifiability need dedicated APIs. Dual coefficients are not distributions; split numbers are not automatically interval bounds [G04/G06/G14](roadmap.md).
+Robot and interference fits, weighted complex residuals and local information estimates are [example models](../gallery/impact.md). Dual coefficients carry variations, while uncertainties require a statistical model. See [G04, G06 and G14](roadmap.md).
 
 ## Numerical representation and interoperability
 
@@ -198,4 +198,4 @@ C = complex (`i²=-1`), S = split-complex (`j²=1`), D = dual (`eps²=0`). Juxta
 | SD | Null structure and tangent scale need separate diagnostics: boundary calculations. |
 | CSD | No one representation or norm certifies every component: exact/numerical pipelines with explicit accuracy targets. |
 
-**Status:** immutable typed scalars, explicit conversions and exact JSON exist. NumPy dtype/ufunc support, arbitrary precision, interval certification, compiled batches, units and AD adapters remain open. The exponential fix demonstrates why an algorithm must preserve the requested information [G01/G03/G13](roadmap.md).
+Immutable typed scalars, explicit conversions and exact JSON exist. NumPy dtype/ufunc support, arbitrary precision, interval certification, compiled batches, units and AD adapters remain open. The exponential fix demonstrates why an algorithm must preserve the requested information [G01/G03/G13](roadmap.md).

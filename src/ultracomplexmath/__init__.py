@@ -59,6 +59,7 @@ from .linalg import (
     SingularSystemError,
     solution_space,
     solve,
+    solve_channels,
 )
 from .matrix import M2R, Matrix
 from .maxwell import MaxwellField, MaxwellMode, MaxwellState
@@ -90,7 +91,7 @@ from .transformations import (
     projective_path,
 )
 
-__version__ = "0.6.1"
+__version__ = "0.7.0"
 __all__ = [
     "Actor",
     "BarFramework2D",
@@ -143,6 +144,7 @@ __all__ = [
     "guess",
     "solution_space",
     "solve",
+    "solve_channels",
     "ExactUltra",
     "ExactSquareRoots",
     "PolynomialCauchyField",

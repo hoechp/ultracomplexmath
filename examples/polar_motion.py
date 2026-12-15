@@ -1,10 +1,10 @@
 """Build the standalone winding and damping lab from the public numerical APIs."""
 
 import cmath
-import json
 import math
 from pathlib import Path
 
+from examples._labs import write_lab
 from ultracomplexmath import EPS, ONE, ZERO, ModeOperator, Ultra
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,17 +42,16 @@ def response(damping: float) -> dict[str, object]:
     return {"values": values, "modes": [[z.real, z.imag] for z in (-damping + gap, -damping - gap)]}
 
 
-def main() -> None:
+def render(output: Path) -> None:
     samples = {
         "paths": [winding(p, m) for p, m in [(1, 0), (0, 1), (1, 1), (1, -1)]],
         "responses": [response(k / 20) for k in range(DAMPING_STEPS + 1)],
     }
-    template = Path(__file__).with_name("polar_motion.html").read_text()
-    (ROOT / "docs/gallery/polar-motion.html").write_text(
-        template.replace(
-            "__LAB_DATA__", json.dumps(samples, separators=(",", ":"), allow_nan=False)
-        )
-    )
+    write_lab(output, "polar-motion", "__LAB_DATA__", samples)
+
+
+def main() -> None:
+    render(ROOT / "docs/gallery/polar-motion.html")
 
 
 if __name__ == "__main__":

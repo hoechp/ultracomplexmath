@@ -1,27 +1,21 @@
 # Documentation
 
-Ultracomplex Math combines complex, split-complex and dual numbers, including their mixed directions, over numerical or rational coefficients. Start with a working example, then choose a mathematical or application route.
+Pick a question. The [browser experiment](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/field-loops.html) needs no installation. The [first Python calculation](getting-started.md) needs only the core.
 
-| Your goal | Start here | Continue with |
+| Question | Start here | Check your answer |
 | --- | --- | --- |
-| Evolve light in 3+1 dimensions | [Maxwell fields and the exact Hopfion](maxwell.md) | [Offline spacetime explorer](gallery/maxwell.html) |
-| Explore five sides of the algebra | [Five experiments](five-experiments.md) | [Offline laboratory](gallery/five-experiments.html) |
-| Follow a square root around a loop | [Browser lab](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/polar-motion.html) | [Polar and motion APIs](polar-motion.md) |
-| See a practical payoff | [Engineering showcase](gallery/impact.md) | [Interactive lab](gallery/impact-lab.html), [models and verification](gallery/impact.md#reproduce-and-extend) |
-| Simplify a model and its derivatives | [Formula compression](formula-compression.md) | [Linear algebra APIs](api.md), [exact arithmetic](exact-arithmetic.md) |
-| Add independent space and time | [UltraField guide](fields.md) | [Field showcase](gallery/fields.md), [mathematical consequences](research/fields.md) |
-| Install and calculate | [Getting started](getting-started.md) | [API map](api.md) |
-| Understand the number system | [Mathematical foundation](mathematics.md) | [Operation atlas](research/operations.md) |
-| Understand the connected geometries | [Geometry inside the full union](research/geometric-structure.md) | [Unified geometry APIs](unified-geometry.md) |
-| Keep every coefficient exact | [Exact arithmetic](exact-arithmetic.md) | [Unified geometry](unified-geometry.md) |
-| See useful computations | [Visual showcase](gallery/README.md) | [Waves, robotics and interference](gallery/applications.md) |
-| Build the next capability | [Research overview](research/README.md) | [Applications](research/applications.md), [roadmap](research/roadmap.md) |
-| Reproduce new findings | [Research experiments](research/experiments.md) | [Sources and evidence](research/references.md) |
-| Assess possible novelty | [Three concrete investigations](research/novelty.md) | [First- and second-power ranks](research/boundary-rank.md), [exact verification](research/novelty-verification.json) |
-| Extend the project | [Contributing](../CONTRIBUTING.md) | [Scope](scope.md), [compatibility](compatibility.md) |
+| What will come back? | [Mark one focus](focus.md) | [Follow the phases](polar-motion.md) and try the [other experiments](gallery/README.md). |
+| Can I calculate it? | [Install and run one formula](getting-started.md) | [Repeat it exactly](exact-arithmetic.md) or [solve for two derivatives](formula-compression.md). |
+| When is the result defined? | [Compare the three geometries](mathematics.md) | Find the [API contract](api.md) and [switch projective charts](unified-geometry.md). |
+| What is known and what is open? | [Explore the questions](research/README.md) | Check the [roadmap](research/roadmap.md), [references](research/references.md) and [experiments](research/experiments.md). |
+| Where did this idea start? | [The original Java experiments](history.md) | Compare [compatibility](compatibility.md), [scope](scope.md) and [changes](../CHANGELOG.md). |
 
-The user guides describe shipped APIs. The research section labels derived possibilities, experimental evidence and unimplemented proposals separately. Numerical, exact and physical-model limitations are stated where they matter.
+## Follow a quantity through the project
 
-For an application-first route, start with the engineering lab, read the relevant model's assumptions, then follow its API links. Optical design shows ordered projective composition; coating diagnostics shows complex solves with two sensitivities; damping shows how a critical operator survives without an eigenbasis switch. The formula guide explains the common algebra and its actual computational cost. These examples require a checkout; they do not add application solvers to the core package namespace.
+- **From a field to a reading.** Start with [space-time coordinates](fields.md), [slices and surfaces](gallery/fields.md) and a [Maxwell field](maxwell.md). Use [Stokes parameters](five-experiments.md) to decide which changes can be observed.
+- **From a singularity to a decision.** Compare a [pole](unified-geometry.md#follow-a-path-through-a-pole) with a [dead centre](four-bar.md). Test the distinction between a coordinate problem and a constraint on the motion.
+- **From an equation to a model.** Try [waves, robot motion and interference](gallery/applications.md) or [coatings, impedance and damping](gallery/impact.md). Check [the cost of a shorter formula](architecture/costs.md).
 
-[Project overview](../README.md) · [Change log](../CHANGELOG.md) · [Historical material](history.md)
+## Build on it
+
+[Check archived and current results](evidence/README.md) · [Add an experiment](architecture/README.md) · [Contribute and verify](../CONTRIBUTING.md) · [Project overview](../README.md)

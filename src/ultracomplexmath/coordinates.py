@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 
 def wrap_angle(angle: float) -> float:
-    value = (angle + math.pi) % math.tau - math.pi
+    value = math.remainder(angle, math.tau)
     return math.pi if value == -math.pi else value
 
 

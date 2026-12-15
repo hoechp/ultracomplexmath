@@ -139,9 +139,11 @@ explicitly rejected.
 
 The composition rule follows directly from `sigma²=Id`:
 
-$$(\alpha,\beta)\circ(\gamma,\delta)
+```math
+(\alpha,\beta)\circ(\gamma,\delta)
 =(\alpha\gamma+\beta\sigma(\delta),\;
-  \alpha\delta+\beta\sigma(\gamma)).$$
+  \alpha\delta+\beta\sigma(\gamma)).
+```
 
 In a split-mode basis this is a full 2×2 matrix over the complex-dual algebra.
 `ModeOperator.from_matrix(a,b,c,d)` accepts entries with no `j` components;
@@ -159,13 +161,17 @@ complex/split/dual state algebra. Tests verify these identities directly.
 
 Choose the retained matrix generator
 
-$$B_\kappa=\begin{pmatrix}0&1\\\kappa&0\end{pmatrix},\qquad B_\kappa^2=\kappa I.$$
+```math
+B_\kappa=\begin{pmatrix}0&1\\\kappa&0\end{pmatrix},\qquad B_\kappa^2=\kappa I.
+```
 
 Its Cayley map is
 
-$$C_h(B_\kappa)=(I+hB_\kappa)(I-hB_\kappa)^{-1}
+```math
+C_h(B_\kappa)=(I+hB_\kappa)(I-hB_\kappa)^{-1}
 =\frac{1}{1-\kappa h^2}
-\begin{pmatrix}1+\kappa h^2&2h\\2\kappa h&1+\kappa h^2\end{pmatrix}.$$
+\begin{pmatrix}1+\kappa h^2&2h\\2\kappa h&1+\kappa h^2\end{pmatrix}.
+```
 
 It describes circular, hyperbolic and parabolic rational step maps for negative,
 positive and zero kappa. It is regular at kappa zero and retains the generator
@@ -249,9 +255,9 @@ assert (plus.chart, plus.value, plus.tangent) == (
 assert (minus.chart, minus.value, minus.tangent) == ("x", ExactComplex(0), ExactComplex(1))
 ```
 
-The tangent differentiates each input's epsilon variation. For a chart ratio $z=a/b$ it is $(da-z\,db)/b$. On an overlap the new value is $1/z$ and its tangent is $-dz/z^2$. Multiplying the homogeneous pair by any unit gives the same exact chart readings, even if the unit has a tangent. Numerical inputs use their represented binary coefficients and round the resulting per-channel readings to complex floats. A tangent outside that range raises `NonFiniteError`. Each point must be unimodular in both channels.
+The tangent differentiates each input's epsilon variation. For a chart ratio $z=a/b$ it is $`(da-z\,db)/b`$. On an overlap the new value is $1/z$ and its tangent is $-dz/z^2$. Multiplying the homogeneous pair by any unit gives the same exact chart readings, even if the unit has a tangent. Numerical inputs use their represented binary coefficients and round the resulting per-channel readings to complex floats. A tangent outside that range raises `NonFiniteError`. Each point must be unimodular in both channels.
 
-The [browser lab](https://raw.githack.com/hoechp/ultracomplexmath/master/docs/gallery/projective-paths.html) replays both trace directions. The first path crosses $t=-1$ and $t=1$ at $[1:t+j]$. In the optical path, air meets bare glass of index 1.5. Write $u=\tan\theta$, $A=\sqrt{n^2+(n^2-1)u^2}$. With tangential electric-field amplitudes the Fresnel coefficients are $r_s=(1-A)/(1+A)$ and $r_p=(A-n^2)/(A+n^2)$. At $u=n$, only the p reflection vanishes. The experiment follows $[0.1:r]$ in each channel; 0.1 is a reference amplitude used to set the scale of the charts. Tangents are per unit $u$. The [model](../examples/projective_paths.py) is checked against the [ordinary-complex Fresnel reference](../examples/impact_models.py). To regenerate the [offline file](gallery/projective-paths.html), run `python -m examples.projective_paths`.
+The [browser lab](https://rawcdn.githack.com/hoechp/ultracomplexmath/d4ce0f160fa5914ee590ed64b35ce7696c512920/docs/gallery/projective-paths.html) replays both trace directions. The first path crosses $t=-1$ and $t=1$ at $[1:t+j]$. In the optical path, air meets bare glass of index 1.5. Write $u=\tan\theta$, $A=\sqrt{n^2+(n^2-1)u^2}$. With tangential electric-field amplitudes the Fresnel coefficients are $r_s=(1-A)/(1+A)$ and $r_p=(A-n^2)/(A+n^2)$. At $u=n$, only the p reflection vanishes. The experiment follows $[0.1:r]$ in each channel; 0.1 is a reference amplitude used to set the scale of the charts. Tangents are per unit $u$. The [model](../examples/projective_paths.py) is checked against the [ordinary-complex Fresnel reference](../examples/impact_models.py). To regenerate the [offline file](gallery/projective-paths.html), run `python -m examples.projective_paths`.
 
 ## Measurements connecting geometry to applications
 
@@ -260,9 +266,11 @@ The numerical `Ultra` API provides `.primal`, `.tangent`, `.with_tangent`,
 The last two return real values and real directional derivatives in each split
 mode; they are not presented as holomorphic functions:
 
-$$d|z|=\operatorname{Re}(\bar z\,dz)/|z|,\qquad
-d\arg z=\operatorname{Im}(dz/z),\qquad
-d|z|^2=2\operatorname{Re}(\bar z\,dz).$$
+```math
+d|z|=\mathrm{Re}(\bar z\,dz)/|z|,\qquad
+d\arg z=\mathrm{Im}(dz/z),\qquad
+d|z|^2=2\mathrm{Re}(\bar z\,dz).
+```
 
 Phase at a zero body is rejected. Amplitude at a zero with nonzero tangent is
 also rejected as nondifferentiable. At the negative real phase cut the value

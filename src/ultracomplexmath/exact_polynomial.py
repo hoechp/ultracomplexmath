@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from .exact import QONE, QZERO, ExactScalar, ExactUltra, Rational, rational
-from .exact_linalg import exact_solve
+from .exact_linalg import _real_coefficients
 
 
 @dataclass(frozen=True, init=False)
@@ -118,10 +118,10 @@ class ExactPolynomial:
         ):
             raise ValueError("Distinct nodes with one value and derivative each are required")
         n = 2 * len(xs)
-        matrix: list[list[ExactScalar]] = []
+        matrix: list[list[Rational]] = []
         rhs: list[ExactScalar] = []
         for x, y, dy in zip(xs, values, derivatives, strict=True):
             matrix.append([x**k for k in range(n)])
             matrix.append([0, *(k * x ** (k - 1) for k in range(1, n))])
             rhs.extend((y, dy))
-        return cls(exact_solve(matrix, rhs))
+        return cls(_real_coefficients(matrix, rhs))

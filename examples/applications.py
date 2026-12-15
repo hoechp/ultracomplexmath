@@ -7,7 +7,6 @@ Use --quick for a lower-resolution preview, or --only to select one demo.
 from __future__ import annotations
 
 import argparse
-import cmath
 import json
 import math
 from pathlib import Path
@@ -20,7 +19,7 @@ import numpy as np
 from matplotlib.animation import FuncAnimation, PillowWriter
 from matplotlib.colors import LinearSegmentedColormap, LogNorm
 
-from examples.gallery import (
+from examples._plotting import (
     BG,
     CYAN,
     FG,
@@ -33,15 +32,32 @@ from examples.gallery import (
     save,
     title,
 )
-from ultracomplexmath import EPS, ONE, I, J
+from examples._provenance import provenance
+from examples.application_models import (
+    LENGTHS as LENGTHS,
+    PACKET_K as PACKET_K,
+    PACKET_OFFSET as PACKET_OFFSET,
+    PACKET_WIDTH as PACKET_WIDTH,
+    WAVELENGTH as WAVELENGTH,
+    arm_joints as arm_joints,
+    arm_path as arm_path,
+    arm_position_jacobian as arm_position_jacobian,
+    arm_state as arm_state,
+    fit_separation as fit_separation,
+    interference_field as interference_field,
+    interference_intensity as interference_intensity,
+    solve_arm as solve_arm,
+    wave_samples as wave_samples,
+    wave_state as wave_state,
+)
+from examples.application_references import (
+    arm_reference as arm_reference,
+    interference_observations as interference_observations,
+    interference_reference as interference_reference,
+    wave_reference as wave_reference,
+)
+from ultracomplexmath import EPS, I, J
 
-P_PLUS = (ONE + J) / 2
-P_MINUS = (ONE - J) / 2
-LENGTHS = (1.2, 1.0)
-PACKET_WIDTH = 0.85
-PACKET_K = 5.5
-PACKET_OFFSET = 3.0
-WAVELENGTH = 0.7
 SIGNED = LinearSegmentedColormap.from_list("ultra_signed", [CYAN, BG, GOLD])
 
 
@@ -83,26 +99,6 @@ def render_trigonometry(output):
         "Identical y range: −π to π · equal aspect within each panel · independent panel scales · white point: y = 0",
     )
     save(fig, output / "assets/trigonometry-slices.png")
-
-
-def wave_state(x, t, speed=1.0):
-    """Two characteristic waves and their speed derivative in one Ultra value."""
-    q = float(x) - J * ((float(speed) + EPS) * float(t) - PACKET_OFFSET)
-    return (-(q * q) / PACKET_WIDTH**2 + I * PACKET_K * q).exp()
-
-
-def wave_reference(x, t, speed=1.0):
-    result = []
-    for sign in (1, -1):
-        q = x - sign * (speed * t - PACKET_OFFSET)
-        f = cmath.exp(-((q / PACKET_WIDTH) ** 2) + 1j * PACKET_K * q)
-        derivative = -sign * t * (-2 * q / PACKET_WIDTH**2 + 1j * PACKET_K) * f
-        result.append((f, derivative))
-    return result
-
-
-def wave_samples(xs, times):
-    return np.array([[wave_state(x, t).coefficients for x in xs] for t in times])
 
 
 def render_waves(output, quick=False):
@@ -209,65 +205,6 @@ def render_wave_animation(output, xs, times, values, quick):
     animation = FuncAnimation(fig, update, frames=frames, interval=60)
     animation.save(output / "assets/travelling-waves.gif", writer=PillowWriter(fps=18), dpi=92)
     plt.close(fig)
-
-
-def arm_state(theta):
-    """Differentiate theta1 in the + channel, theta2 in the - channel."""
-    a = float(theta[0]) + EPS * P_PLUS
-    b = float(theta[1]) + EPS * P_MINUS
-    return LENGTHS[0] * (I * a).exp() + LENGTHS[1] * (I * (a + b)).exp()
-
-
-def arm_position_jacobian(theta):
-    plus, minus = arm_state(theta).channels()
-    position = np.array([plus[0].real, plus[0].imag])
-    jacobian = np.array([[plus[1].real, minus[1].real], [plus[1].imag, minus[1].imag]])
-    return position, jacobian
-
-
-def arm_reference(theta):
-    a, b = theta
-    elbow = LENGTHS[0] * cmath.exp(1j * a)
-    distal = LENGTHS[1] * cmath.exp(1j * (a + b))
-    p = elbow + distal
-    da, db = 1j * p, 1j * distal
-    return np.array([p.real, p.imag]), np.array([[da.real, db.real], [da.imag, db.imag]])
-
-
-def solve_arm(target, initial, tolerance=1e-10, max_iterations=60):
-    """Damped least-squares IK using the two AD Jacobian columns."""
-    theta = np.array(initial, dtype=float)
-    for iteration in range(max_iterations):
-        point, jacobian = arm_position_jacobian(theta)
-        error = np.asarray(target) - point
-        if np.linalg.norm(error) < tolerance:
-            return theta, iteration
-        step = np.linalg.solve(jacobian.T @ jacobian + 1e-8 * np.eye(2), jacobian.T @ error)
-        step *= min(1.0, 0.3 / max(float(np.linalg.norm(step)), 1e-15))
-        theta += step
-    raise RuntimeError("Planar arm target did not converge")
-
-
-def arm_path(count=361):
-    t = np.linspace(0, math.tau, count)
-    radius = 0.40 + 0.115 * np.cos(5 * t)
-    targets = np.column_stack((1.13 + radius * np.cos(t), 0.28 + radius * np.sin(t)))
-    angles, errors, iterations = [], [], []
-    guess = [-0.65, 1.45]
-    for target in targets:
-        guess, count = solve_arm(target, guess)
-        actual, _ = arm_position_jacobian(guess)
-        angles.append(guess.copy())
-        errors.append(float(np.linalg.norm(actual - target)))
-        iterations.append(count)
-    return targets, np.array(angles), np.array(errors), iterations
-
-
-def arm_joints(theta):
-    # Link endpoints are also evaluated through the ultracomplex exponential.
-    elbow = LENGTHS[0] * (I * float(theta[0])).exp()
-    tip, _ = arm_position_jacobian(theta)
-    return np.array([[0, 0], [elbow.real, elbow.i], tip])
 
 
 def render_robot(output, quick=False):
@@ -400,70 +337,6 @@ def render_robot_animation(output, targets, angles, errors, quick):
     plt.close(fig)
 
 
-def interference_field(x, z, separation):
-    """Two coherent scalar 3D point sources, sampled in the x-z plane (z>0)."""
-    if z <= 0 or separation <= 0:
-        raise ValueError("Positive detector distance and source separation required")
-    offset = float(x) - J * (float(separation) + EPS) / 2
-    radius = (offset * offset + float(z) ** 2).sqrt()
-    return (I * (math.tau / WAVELENGTH) * radius).exp() / radius
-
-
-def interference_intensity(x, z, separation):
-    value = interference_field(x, z, separation)
-    amplitude = 2 * complex(value.real, value.i)
-    derivative = 2 * complex(value.eps, value.eps_i)
-    # Fixed distance compensation makes screen intensities approximately order one.
-    return abs(amplitude) ** 2 * z * z / 4, 2 * (
-        amplitude.conjugate() * derivative
-    ).real * z * z / 4
-
-
-def interference_reference(x, z, separation):
-    """Independent scalar propagators and their analytic distance derivatives."""
-    field, derivative = 0j, 0j
-    for sign in (1, -1):
-        dx = x - sign * separation / 2
-        r = math.hypot(dx, z)
-        a = cmath.exp(1j * math.tau * r / WAVELENGTH) / r
-        dr = -sign * dx / (2 * r)
-        field += a
-        derivative += a * (1j * math.tau / WAVELENGTH - 1 / r) * dr
-    return abs(field) ** 2 * z * z / 4, 2 * (field.conjugate() * derivative).real * z * z / 4
-
-
-def interference_observations():
-    xs = np.linspace(-6, 6, 81)
-    truth, distance = 2.4, 8.0
-    exact = np.array([interference_reference(x, distance, truth)[0] for x in xs])
-    observed = exact + np.random.default_rng(20261002).normal(0, 0.008, len(xs))
-    return xs, observed, truth, distance
-
-
-def fit_separation(xs, observed, distance, initial=2.0):
-    separation = float(initial)
-    history = []
-    for _ in range(20):
-        values = np.array([interference_intensity(x, distance, separation) for x in xs])
-        residual, gradient = values[:, 0] - observed, values[:, 1]
-        cost = float(np.dot(residual, residual))
-        history.append((separation, cost))
-        step = -float(np.dot(gradient, residual) / np.dot(gradient, gradient))
-        if abs(step) < 1e-11:
-            break
-        for scale in (1, 0.5, 0.25, 0.125, 0.0625, 0.03125):
-            candidate = separation + scale * step
-            if not 0.2 < candidate < 5.0:
-                continue
-            changed = np.array([interference_intensity(x, distance, candidate)[0] for x in xs])
-            if np.dot(changed - observed, changed - observed) < cost:
-                separation = candidate
-                break
-        else:
-            break
-    return separation, np.array(history)
-
-
 def render_interference(output, quick=False):
     xs, observed, truth, distance = interference_observations()
     fitted, history = fit_separation(xs, observed, distance)
@@ -575,7 +448,7 @@ def verify_applications():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=Path("docs/gallery"))
+    parser.add_argument("--output", type=Path, default=Path("build/applications"))
     parser.add_argument("--quick", action="store_true")
     parser.add_argument(
         "--only", choices=["trigonometry", "waves", "robot", "interference", "all"], default="all"
@@ -593,8 +466,9 @@ def main():
         if args.only in (name, "all"):
             report[name] = function()
     if args.only == "all":
+        report.update(provenance(quick=args.quick, selection=args.only))
         (args.output / "applications-verification.json").write_text(
-            json.dumps(report, indent=2) + "\n"
+            json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n"
         )
     print(json.dumps(report, indent=2), flush=True)
 

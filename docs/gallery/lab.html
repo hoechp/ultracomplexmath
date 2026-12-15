@@ -9,8 +9,36 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;line-height:1.5}main{max-width:1220px;margin:0 auto;padding:44px 28px}a{color:var(--cyan)}.eyebrow{font-size:12px;letter-spacing:.18em;color:var(--cyan);font-weight:700}h1{font-size:clamp(28px,4.8vw,52px);letter-spacing:-.04em;line-height:1.08;margin:16px 0}h2{font-size:19px;margin:0 0 8px}.intro{color:var(--muted);max-width:850px;font-size:16px}.formula{display:inline-block;padding:12px 18px;border:1px solid var(--line);border-radius:10px;margin:6px 0 24px;font-size:19px}.controls{display:grid;grid-template-columns:1.5fr 1fr 1fr auto;gap:22px;background:var(--panel);border:1px solid var(--line);padding:20px;border-radius:16px;align-items:center}label{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}output{display:block;font-size:21px;color:var(--text);font-variant-numeric:tabular-nums;margin:5px 0}input[type=range]{width:100%;accent-color:var(--cyan);min-height:28px}select,button{font:inherit;color:var(--text);background:#18243a;border:1px solid #48627d;border-radius:7px;padding:9px 13px;min-height:44px}button{cursor:pointer}button:hover{border-color:var(--cyan)}:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:20px 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}.card p{font-size:13px;color:var(--muted);margin:4px 0}.cyan{color:var(--cyan)}.purple{color:var(--purple)}.gold{color:var(--gold)}canvas{display:block;width:100%;height:330px}.wide{grid-column:1/-1}.wide canvas{height:190px}.legend{display:flex;flex-wrap:wrap;gap:8px 24px;color:var(--muted);font-size:13px;margin:12px 0}.legend b{margin-right:6px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}.metric{padding:18px;border:1px solid var(--line);border-radius:12px}.metric span{font-size:12px;color:var(--muted);display:block}.metric strong{font-size:23px;font-variant-numeric:tabular-nums;font-weight:500}.note{color:var(--muted);font-size:13px}details{border-top:1px solid var(--line);padding-top:18px;margin-top:24px}summary{cursor:pointer;color:var(--cyan)}table{width:100%;border-collapse:collapse;font-size:13px;margin:18px 0}td,th{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}code{color:var(--gold)}footer{margin-top:35px;color:var(--muted);font-size:12px}
 @media(max-width:750px){main{padding:25px 16px}.controls{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr}.wide{grid-column:auto}canvas{height:290px}.formula{font-size:15px}.metric strong{font-size:20px}}
 </style>
+<meta name="generator" content="ultracomplexmath 0.7.0">
+<style>.ucm-bar,.ucm-end,.ucm-prompt {
+  font: 500 .93rem/1.5 system-ui,sans-serif;
+  letter-spacing: normal;
+  text-align: left;
+}
+.ucm-bar,.ucm-end { background:#0c3034; color:#e7f2eb; }
+.ucm-row,.ucm-prompt { width:min(100% - 2.4rem,72rem);margin-inline:auto; }
+.ucm-row,.ucm-links { display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1.4rem; }
+.ucm-row { justify-content:space-between;padding-block:.68rem; }
+.ucm-bar a,.ucm-end a { color:#80e6d5;text-decoration:underline;text-underline-offset:.2em; }
+.ucm-bar a:hover,.ucm-end a:hover,.ucm-end span a { color:#ffd483; }
+.ucm-bar a:focus-visible,.ucm-end a:focus-visible { outline:2px solid #ffd483;outline-offset:3px; }
+.ucm-bar span { font-size:.8rem;color:#c3dad6; }
+.ucm-prompt { margin-top:1.3rem; }
+.ucm-prompt strong { margin-right:.4rem; }
+.ucm-end { margin-top:2rem;padding-block:1.4rem; }
+.ucm-end strong { color:#ffd483; }
+.ucm-end p { color:inherit;font:inherit;max-width:48rem;margin:.25rem 0 .8rem; }
+.ucm-links { gap:.6rem 1.3rem; }
+@media (max-width:520px) {
+  .ucm-bar .ucm-row { gap:.12rem 1rem; }
+  .ucm-bar span { font-size:.73rem; }
+}
+</style>
 </head>
 <body>
+<div class="ucm-bar" role="navigation" aria-label="Gallery">
+<div class="ucm-row"><a href="index.html">← Ultracomplex Math</a>
+<span>Two modes · v0.7.0</span></div></div><div class="ucm-prompt"><strong>Can energy move while the total stays fixed?</strong> Move time forward and change the coupling.</div>
 <main>
 <div class="eyebrow">ULTRACOMPLEX MATH / INTERACTIVE LAB</div>
 <h1>Eight coefficients.<br>One evolving system.</h1>
@@ -84,9 +112,37 @@ function render(){
  $("coefficient-table").replaceChildren(...pairs.map(([basis,name,a,b])=>{const tr=document.createElement("tr");for(const value of [basis,name,`${r[a].toFixed(5)}, ${r[b].toFixed(5)}`]){const td=document.createElement("td");td.textContent=value;tr.appendChild(td);}return tr;}));
 }
 inputs.forEach(input=>input.addEventListener("input",render));
-$("play").addEventListener("click",()=>{playing=!playing;$("play").textContent=playing?"Ⅱ Pause":"▶ Play";$("play").setAttribute("aria-pressed",String(playing));last=0;accumulator=0;});
-function animate(now){if(playing){if(last)accumulator+=Math.min(now-last,150);if(accumulator>=45){const advance=Math.floor(accumulator/45);inputs[0].value=(+inputs[0].value+advance)%241;accumulator%=45;render();}last=now;}requestAnimationFrame(animate);}
-window.addEventListener("resize",render);render();requestAnimationFrame(animate);
+let animation = 0;
+function setPlaying(value){
+ playing=value;
+ $("play").textContent=playing?"Ⅱ Pause":"▶ Play";
+ $("play").setAttribute("aria-pressed",String(playing));
+ last=0;
+ accumulator=0;
+ cancelAnimationFrame(animation);
+ animation=playing?requestAnimationFrame(animate):0;
+}
+$("play").addEventListener("click",()=>setPlaying(!playing));
+document.addEventListener("visibilitychange",()=>{if(document.hidden)setPlaying(false);});
+function animate(now){
+ if(!playing)return;
+ if(last)accumulator+=Math.min(now-last,150);
+ if(accumulator>=45){
+   const advance=Math.floor(accumulator/45);
+   inputs[0].value=(+inputs[0].value+advance)%241;
+   accumulator%=45;
+   render();
+ }
+ last=now;
+ animation=requestAnimationFrame(animate);
+}
+window.addEventListener("resize",render);
+render();
 </script>
+<div class="ucm-end" role="navigation" aria-label="Explore further">
+<div class="ucm-row"><div><strong>Try a second run</strong>
+<p>The two intensities exchange weight. Their sum stays one. At fixed time, compare the gold tangent with a small increase and decrease in coupling.</p></div>
+<div class="ucm-links"><a href="https://github.com/hoechp/ultracomplexmath/blob/master/docs/gallery/README.md">Derivation on GitHub ↗</a>
+<a href="index.html">All labs</a><span>Next · <a href="projective-paths.html">Through the pole</a> →</span></div></div></div>
 </body>
 </html>

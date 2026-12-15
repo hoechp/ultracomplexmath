@@ -2,6 +2,36 @@
 
 [Documentation](README.md) · [History](history.md) · [Scope changes](scope.md)
 
+## Moving from 0.6.1 to 0.7.0
+
+The package retains all previously listed [top-level names](architecture/README.md).
+The following inputs and numerical decisions deserve a check when upgrading.
+The [method reference](contracts.md) gives individual signatures and boundary cases.
+
+| If you used | What to check in 0.7.0 |
+| --- | --- |
+| Non-real arguments to `round`, `floor` or `ceil` in a formula | Select the real coefficient explicitly, for example `floor(re(z))`. Nearest-integer ties for `round` go towards positive infinity. |
+| Chained superscripts or constant overrides in calculators | Write the intended power explicitly, for example `z^23` or `(z^2)^3`. Rename bindings that would shadow constants. Calculator exponent guards apply independently of Python's integer powers. |
+| Half turns in a sampled path | Add an intermediate point to select a direction. A half turn within the documented roundoff margin now raises `DomainError`. Undersampled whole turns can still be invisible. |
+| `ProjectivePoint.equivalent` | Numerical comparisons use chordal distances for the body and compare both projector variations. A common invertible scale should leave the decision unchanged. Exact comparisons retain the cross-product test. |
+| `Line.closest_points` or `.intersection` | Set `angular_tolerance` for the sine of the angle between directions. The intersection distance tolerance remains in coordinate units. |
+| `ModeOperator.from_matrix` or `.flow` | A coefficient that cannot survive packing can now raise `NonFiniteError`. Keep separate matrix entries or call `.flow_matrix(t)` before applying a projection. |
+| Small derivatives of linear systems | For independent channel outputs use `solve_channels`. For coefficients of a single algebra element use `solve`. The two representations can lose different small components. |
+| `UltraField.partial` | Choose a step in the coordinate's units. Invalid scales and coincident stencil points are rejected. Compare two step sizes on smooth input. |
+| Periodic Maxwell input in earlier development snapshots | `atol` applies to real harmonic amplitudes. Use `divergence_atol` for a separate bound on the longitudinal amplitude. The constraint is checked before filtering. |
+| Figure generators | Default output directories for the four archived series have moved to `build/`. Pass `--output` to choose a destination. New reports include a nested environment record and an expanded source list. |
+| Scripted CLI and GUI runs | JSON output is staged so a failing batch leaves no partial array. Select a view explicitly when relying on an old GUI default. The comparison view starts from the same cosine on three planes. |
+
+```python
+from ultracomplexmath import ONE, EPS, J, evaluate, solve, solve_channels
+
+assert evaluate("floor(re(2.1+i))") == 2 * ONE
+assert evaluate("round(-1.5)") == -ONE
+z = ONE + J * EPS
+assert solve([[ONE]], [z]) == (z,)
+assert solve_channels([[ONE]], [z]) == (((1, 1), (1, -1)),)
+```
+
 ## Values and geometry
 
 - `Binary` means split-complex (`j²=1`). `Dual` means `eps²=0`; neither is a renamed complex number.

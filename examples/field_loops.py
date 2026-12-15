@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import cmath
-import json
 import math
 from dataclasses import dataclass
 from pathlib import Path
 
+from examples._labs import GUIDE, encode, write_lab
+from examples.loop_model import experiment_data
 from ultracomplexmath import ONE, CoordinateSpace, DomainError, J, Ultra, UltraField
 
 FIELD = UltraField.from_formula("x+i*y-j", space=CoordinateSpace.cartesian(2, time_axis=None))
@@ -64,12 +65,31 @@ def presets() -> list[dict[str, object]]:
     return samples
 
 
-def main() -> None:
-    template = Path(__file__).with_suffix(".html").read_text()
-    data = {"clearance": CLEARANCE, "presets": presets()}
-    (ROOT / "docs/gallery/field-loops.html").write_text(
-        template.replace("__FIELD_DATA__", json.dumps(data, allow_nan=False, separators=(",", ":")))
+def render(output: Path) -> None:
+    parts = {
+        f"__GUIDE_{marker}__": (GUIDE / name).read_text(encoding="utf-8")
+        for marker, name in (
+            ("INTRO", "focus.html"),
+            ("END", "extension.html"),
+            ("MEASUREMENT", "readout.html"),
+            ("MIXING", "mixing.html"),
+            ("STYLE", "focus.css"),
+            ("SCRIPT", "focus.js"),
+            ("CONTROLS", "controls.js"),
+        )
+    }
+    parts["__GUIDE_DATA__"] = encode(experiment_data())
+    write_lab(
+        output,
+        "field-loops",
+        "__FIELD_DATA__",
+        {"clearance": CLEARANCE, "presets": presets()},
+        parts=parts,
     )
+
+
+def main() -> None:
+    render(ROOT / "docs/gallery/field-loops.html")
 
 
 if __name__ == "__main__":

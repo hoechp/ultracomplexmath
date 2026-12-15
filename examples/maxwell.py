@@ -1,12 +1,12 @@
 """Generate the Maxwell laboratory, including linked electric lines at t=0."""
 
 import argparse
-import json
 import math
 from fractions import Fraction as F
 from itertools import pairwise
 from pathlib import Path
 
+from examples._labs import write_lab
 from ultracomplexmath import CIRCULAR, MaxwellMode
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -104,10 +104,7 @@ def render(output):
         ],
         links=links,
     )
-    source = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
-    output.write_text(
-        source.replace("__DATA__", json.dumps(data, separators=(",", ":"))), encoding="utf-8"
-    )
+    write_lab(output, "maxwell", "__DATA__", data)
 
 
 def figure(path):

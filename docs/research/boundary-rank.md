@@ -21,8 +21,8 @@ Write $n_0,n_1$ for the numbers of empty and singleton classes, and $x_+=\max(0,
 
 | Power and field | Nullity of $R$ |
 | --- | --- |
-| $\ell=1$, any field | $\sum_t(m_t-1)_+ + \mathbf1_{n_0=0}$ |
-| $\ell=2$, characteristic zero | $\sum_t(m_t-2)_+ + \mathbf1_{n_0=0}(2-n_1)_+$ |
+| $\ell=1$, any field | $`\sum_t(m_t-1)_+ + \mathbf1_{n_0=0}`$ |
+| $\ell=2$, characteristic zero | $`\sum_t(m_t-2)_+ + \mathbf1_{n_0=0}(2-n_1)_+`$ |
 
 **Rank is $q-\mathrm{nullity}$**. The block defect is $\min(r,q)-\mathrm{rank}$.
 For Noferini's Definition 4.10 take $r=u(k-s), q=u(k), c=\min(s,\max(0,k-n))$,
@@ -50,9 +50,9 @@ This proves the first assertion, including in positive characteristic.
 (the nontrivial $D$-th roots of unity in a splitting field). Thus $K^2\mid W$
 exactly when both $W$ and $zW'$ are divisible by $K$.
 Applying the preceding remainder argument twice requires the pairs
-$$
+```math
 \left(\sum_{k\equiv t}w_k,\ \sum_{k\equiv t}k\,w_k\right)
-$$
+```
 to be the same pair $(A,B)$ for all $t$. In class $t$ the moment map has
 columns $(1,k)$. Two different exponents give determinant $k'-k\ne0$.
 The local kernel contributes $(m_t-2)_+$. The set of feasible common pairs is

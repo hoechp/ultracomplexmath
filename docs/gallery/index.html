@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ultracomplex Math · Eight experiments</title>
+  <style>
+    * { box-sizing:border-box }
+    body { font:1rem/1.53 system-ui,sans-serif; color:#103433; background:#f7f8f2; margin:0 }
+    header,main,footer { width:min(73rem,100% - 2.4rem); margin-inline:auto }
+    header,footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.3rem 1rem; padding:1.15rem 0 }
+    header { border-bottom:1px solid #cad9cf; font-weight:750 }
+    header span, h2 span, small { font:700 .79rem/1.5 ui-monospace,Consolas,monospace; color:#006960; letter-spacing:.075em; text-transform:uppercase }
+    header span { text-transform:none; letter-spacing:.02em; font-size:.96rem }
+    a { color:#006960; font-weight:650; text-underline-offset:.2em; text-decoration-color:#9bbfba }
+    a:hover { color:#a03c18; text-decoration-color:currentColor }
+    a:focus-visible { outline:3px solid #c24c1c; outline-offset:4px }
+    h1 { font-size:clamp(2.45rem,4.8vw,4.3rem); line-height:1.03; letter-spacing:-.052em; margin:.75rem 0 1.15rem }
+    article { display:grid; grid-template-columns: .92fr 1.28fr; align-items:center; gap:2.5rem; padding:3.3rem 0 3rem }
+    article p { max-width:32rem; margin:.3rem 0 1.6rem; font-size:1.08rem; line-height:1.58 }
+    .start { display:inline-block; background:#006960; color:white; padding:.78rem 1.27rem; border-radius:2rem; text-decoration:none }
+    .start:hover { background:#0c3034; color:white }
+    figure { margin:0 }
+    svg { display:block; width:100%; height:auto }
+    figcaption { margin-top:.75rem; font-size:.92rem; color:#375b56; max-width:40rem }
+    .routes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2.1rem }
+    h2 { font-size:clamp(1.16rem,1.9vw,1.48rem); line-height:1.2; margin:0; padding:1.2rem 0 .45rem; border-top:2px solid #0c3034; letter-spacing:-.025em }
+    h2 span { color:#a03c18; margin-right:.45rem; vertical-align:middle }
+    ol { list-style:none; padding:0; margin:0 }
+    li { padding:.85rem 0 }
+    li+li { border-top:1px solid #cad9cf }
+    li a { font-size:1.06rem }
+    li a::after { content:" →" }
+    li p { margin:.23rem 0 0; color:#375b56; font-size:.94rem }
+    footer { border-top:1px solid #cad9cf; margin-top:2.25rem; font-size:.91rem; padding:1.4rem 0 2.4rem }
+    @media (max-width:880px) {
+      article { grid-template-columns:1fr; gap:1.6rem; padding:2rem 0 }
+      article p { max-width:40rem }
+      .routes { grid-template-columns:1fr; gap:1.25rem }
+      li { padding:.72rem 0 }
+      h2 { font-size:1.37rem }
+    }
+  </style>
+</head>
+<body>
+  <header>Ultracomplex Math <span>i² = −1 &nbsp; j² = 1 &nbsp; ε² = 0</span></header>
+  <main>
+    <article>
+      <div>
+        <small>Start here · Field loops</small>
+        <h1>Which focus comes back?</h1>
+        <p>Mark one focus of a polarization ellipse. Follow a closed path through the field. The ellipse returns unchanged. Where is your mark?</p>
+        <a class="start" href="field-loops.html">Try the experiment →</a>
+      </div>
+      <figure>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 390" role="img" aria-labelledby="heading info">
+<title id="heading">A marked focus after one loop</title>
+<desc id="info">The path surrounds +1 and misses −1. The same ellipse returns with the mark on the opposite focus, from 20 percent to 80 percent measured from the right edge.</desc>
+<rect width="1060" height="390" rx="22" fill="#0c3034"/>
+<g font-family="system-ui, sans-serif" text-anchor="middle">
+<g transform="translate(173 187)">
+  <text y="-140" fill="#b3d5ce" font-size="17" letter-spacing="2">START</text>
+  <g fill="none">
+    <circle r="110" stroke="#54817f" stroke-dasharray="4 6"/>
+    <path d="M-125 0H125M0 -111V111" stroke="#34595c"/>
+    <polyline points="-30.80,-0.00 -28.01,-3.84 -25.16,-7.67 -22.27,-11.49 -19.33,-15.28 -16.36,-19.05 -13.35,-22.78 -10.32,-26.46 -7.27,-30.10 -4.21,-33.68 -1.14,-37.19 1.94,-40.63 5.01,-44.00 8.07,-47.28 11.11,-50.47 14.14,-53.57 17.13,-56.57 20.10,-59.45 23.02,-62.23 25.91,-64.88 28.74,-67.41 31.52,-69.82 34.24,-72.09 36.89,-74.22 39.47,-76.21 41.98,-78.06 44.41,-79.76 46.75,-81.30 49.00,-82.69 51.17,-83.93 53.23,-85.00 55.19,-85.91 57.05,-86.66 58.80,-87.25 60.43,-87.67 61.96,-87.92 63.36,-88.00 64.64,-87.92 65.80,-87.67 66.84,-87.25 67.75,-86.66 68.52,-85.91 69.17,-85.00 69.69,-83.93 70.07,-82.69 70.32,-81.30 70.44,-79.76 70.42,-78.06 70.27,-76.21 69.99,-74.22 69.57,-72.09 69.02,-69.82 68.33,-67.41 67.52,-64.88 66.58,-62.23 65.51,-59.45 64.32,-56.57 63.01,-53.57 61.57,-50.47 60.02,-47.28 58.35,-44.00 56.58,-40.63 54.69,-37.19 52.70,-33.68 50.61,-30.10 48.43,-26.46 46.15,-22.78 43.78,-19.05 41.33,-15.28 38.81,-11.49 36.20,-7.67 33.53,-3.84 30.80,-0.00 28.01,3.84 25.16,7.67 22.27,11.49 19.33,15.28 16.36,19.05 13.35,22.78 10.32,26.46 7.27,30.10 4.21,33.68 1.14,37.19 -1.94,40.63 -5.01,44.00 -8.07,47.28 -11.11,50.47 -14.14,53.57 -17.13,56.57 -20.10,59.45 -23.02,62.23 -25.91,64.88 -28.74,67.41 -31.52,69.82 -34.24,72.09 -36.89,74.22 -39.47,76.21 -41.98,78.06 -44.41,79.76 -46.75,81.30 -49.00,82.69 -51.17,83.93 -53.23,85.00 -55.19,85.91 -57.05,86.66 -58.80,87.25 -60.43,87.67 -61.96,87.92 -63.36,88.00 -64.64,87.92 -65.80,87.67 -66.84,87.25 -67.75,86.66 -68.52,85.91 -69.17,85.00 -69.69,83.93 -70.07,82.69 -70.32,81.30 -70.44,79.76 -70.42,78.06 -70.27,76.21 -69.99,74.22 -69.57,72.09 -69.02,69.82 -68.33,67.41 -67.52,64.88 -66.58,62.23 -65.51,59.45 -64.32,56.57 -63.01,53.57 -61.57,50.47 -60.02,47.28 -58.35,44.00 -56.58,40.63 -54.69,37.19 -52.70,33.68 -50.61,30.10 -48.43,26.46 -46.15,22.78 -43.78,19.05 -41.33,15.28 -38.81,11.49 -36.20,7.67 -33.53,3.84 -30.80,0.00" stroke="#80e6d5" stroke-width="4"/>
+    <path d="M66.0 -84.47999999999999L-66.0 84.47999999999999" stroke="#a8c9c4" stroke-dasharray="4 4"/>
+    <path d="M66.0 -84.47999999999999V120" stroke="#ffd483" stroke-width="1.5" stroke-dasharray="4 5"/>
+    <path d="M-110 120H110" stroke="#517b7c" stroke-width="3"/>
+    <path d="M66.0 120H110" stroke="#ffd483" stroke-width="5"/>
+  </g>
+  <circle cx="-66.0" cy="84.47999999999999" r="6.5" fill="#0c3034" stroke="#e8f3ec" stroke-width="2.5"/>
+  <circle cx="66.0" cy="-84.47999999999999" r="9" fill="#ffd483" stroke="#0c3034" stroke-width="2.5"/>
+  <text y="165" fill="#ffd483" font-size="28" font-weight="700">20%</text>
+</g>
+<g transform="translate(495 212)">
+  <text x="35" y="-165" fill="#b3d5ce" font-size="17" letter-spacing="2">ONE LOOP</text>
+  <path d="M-122 0H192M0 -132V82" stroke="#426768" fill="none"/>
+  <polyline points="-31.85,-65.52 -30.62,-63.60 -29.40,-61.67 -28.18,-59.74 -26.98,-57.80 -25.78,-55.86 -24.59,-53.91 -23.41,-51.96 -22.23,-50.00 -21.06,-48.03 -19.89,-46.06 -18.72,-44.08 -17.56,-42.09 -16.40,-40.09 -15.24,-38.09 -14.08,-36.07 -12.91,-34.05 -11.75,-32.02 -10.57,-29.97 -9.40,-27.92 -8.21,-25.85 -7.02,-23.77 -5.82,-21.68 -4.60,-19.58 -3.37,-17.47 -2.12,-15.35 -0.86,-13.21 0.43,-11.06 1.74,-8.90 3.08,-6.73 4.44,-4.54 5.84,-2.35 7.27,-0.15 8.74,2.07 10.25,4.29 11.80,6.52 13.40,8.76 15.06,11.00 16.77,13.25 18.54,15.49 20.37,17.73 22.27,19.97 24.25,22.20 26.31,24.42 28.45,26.62 30.68,28.80 33.00,30.95 35.42,33.07 37.94,35.15 40.57,37.18 43.31,39.15 46.18,41.06 49.16,42.89 52.26,44.64 55.50,46.28 58.86,47.82 62.36,49.22 65.99,50.49 69.75,51.59 73.64,52.52 77.65,53.26 81.79,53.78 86.04,54.06 90.39,54.10 94.83,53.85 99.35,53.31 103.93,52.46 108.54,51.27 113.17,49.72 117.78,47.79 122.35,45.48 126.84,42.76 131.21,39.64 135.42,36.09 139.44,32.12 143.21,27.73 146.68,22.93 149.82,17.73 152.58,12.16 154.90,6.24 156.75,-0.00 158.08,-6.51 158.86,-13.25 159.05,-20.17 158.63,-27.21 157.58,-34.30 155.90,-41.39 153.57,-48.41 150.61,-55.29 147.04,-61.97 142.87,-68.38 138.14,-74.47 132.89,-80.17 127.17,-85.45 121.02,-90.25 114.51,-94.55 107.69,-98.32 100.63,-101.55 93.38,-104.21 86.02,-106.32 78.58,-107.88 71.14,-108.89 63.75,-109.39 56.44,-109.39 49.26,-108.92 42.26,-108.01 35.46,-106.70 28.88,-105.03 22.55,-103.02 16.49,-100.73 10.71,-98.18 5.21,-95.41 0.00,-92.45 -4.92,-89.34 -9.56,-86.10 -13.92,-82.77 -18.01,-79.37 -21.84,-75.92 -25.41,-72.46 -28.74,-68.98 -31.85,-65.52" fill="none" stroke="#80e6d5" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="-31.85" cy="-65.52" r="7" fill="#ffd483" stroke="#0c3034" stroke-width="2"/>
+  <g fill="#0c3034" stroke="#ff9a79" stroke-width="3">
+    <circle cx="-91" r="6"/><circle cx="91" r="6"/>
+  </g>
+  <g fill="#ffb293" font-size="20"><text x="-91" y="30">−1</text><text x="91" y="30">+1</text></g>
+  <text x="35" y="138" fill="#c6dfda" font-size="20">around +1</text>
+</g>
+<path d="M312 187h39m-9 -9 9 9-9 9 M709 187h39m-9 -9 9 9-9 9" fill="none" stroke="#80e6d5" stroke-width="2.6"/>
+<g transform="translate(887 187)">
+  <text y="-140" fill="#b3d5ce" font-size="17" letter-spacing="2">RETURN</text>
+  <g fill="none">
+    <circle r="110" stroke="#54817f" stroke-dasharray="4 6"/>
+    <path d="M-125 0H125M0 -111V111" stroke="#34595c"/>
+    <polyline points="-30.80,-0.00 -28.01,-3.84 -25.16,-7.67 -22.27,-11.49 -19.33,-15.28 -16.36,-19.05 -13.35,-22.78 -10.32,-26.46 -7.27,-30.10 -4.21,-33.68 -1.14,-37.19 1.94,-40.63 5.01,-44.00 8.07,-47.28 11.11,-50.47 14.14,-53.57 17.13,-56.57 20.10,-59.45 23.02,-62.23 25.91,-64.88 28.74,-67.41 31.52,-69.82 34.24,-72.09 36.89,-74.22 39.47,-76.21 41.98,-78.06 44.41,-79.76 46.75,-81.30 49.00,-82.69 51.17,-83.93 53.23,-85.00 55.19,-85.91 57.05,-86.66 58.80,-87.25 60.43,-87.67 61.96,-87.92 63.36,-88.00 64.64,-87.92 65.80,-87.67 66.84,-87.25 67.75,-86.66 68.52,-85.91 69.17,-85.00 69.69,-83.93 70.07,-82.69 70.32,-81.30 70.44,-79.76 70.42,-78.06 70.27,-76.21 69.99,-74.22 69.57,-72.09 69.02,-69.82 68.33,-67.41 67.52,-64.88 66.58,-62.23 65.51,-59.45 64.32,-56.57 63.01,-53.57 61.57,-50.47 60.02,-47.28 58.35,-44.00 56.58,-40.63 54.69,-37.19 52.70,-33.68 50.61,-30.10 48.43,-26.46 46.15,-22.78 43.78,-19.05 41.33,-15.28 38.81,-11.49 36.20,-7.67 33.53,-3.84 30.80,-0.00 28.01,3.84 25.16,7.67 22.27,11.49 19.33,15.28 16.36,19.05 13.35,22.78 10.32,26.46 7.27,30.10 4.21,33.68 1.14,37.19 -1.94,40.63 -5.01,44.00 -8.07,47.28 -11.11,50.47 -14.14,53.57 -17.13,56.57 -20.10,59.45 -23.02,62.23 -25.91,64.88 -28.74,67.41 -31.52,69.82 -34.24,72.09 -36.89,74.22 -39.47,76.21 -41.98,78.06 -44.41,79.76 -46.75,81.30 -49.00,82.69 -51.17,83.93 -53.23,85.00 -55.19,85.91 -57.05,86.66 -58.80,87.25 -60.43,87.67 -61.96,87.92 -63.36,88.00 -64.64,87.92 -65.80,87.67 -66.84,87.25 -67.75,86.66 -68.52,85.91 -69.17,85.00 -69.69,83.93 -70.07,82.69 -70.32,81.30 -70.44,79.76 -70.42,78.06 -70.27,76.21 -69.99,74.22 -69.57,72.09 -69.02,69.82 -68.33,67.41 -67.52,64.88 -66.58,62.23 -65.51,59.45 -64.32,56.57 -63.01,53.57 -61.57,50.47 -60.02,47.28 -58.35,44.00 -56.58,40.63 -54.69,37.19 -52.70,33.68 -50.61,30.10 -48.43,26.46 -46.15,22.78 -43.78,19.05 -41.33,15.28 -38.81,11.49 -36.20,7.67 -33.53,3.84 -30.80,0.00" stroke="#80e6d5" stroke-width="4"/>
+    <path d="M-66.0 84.47999999999999L66.0 -84.47999999999999" stroke="#a8c9c4" stroke-dasharray="4 4"/>
+    <path d="M-66.0 84.47999999999999V120" stroke="#ffd483" stroke-width="1.5" stroke-dasharray="4 5"/>
+    <path d="M-110 120H110" stroke="#517b7c" stroke-width="3"/>
+    <path d="M-66.0 120H110" stroke="#ffd483" stroke-width="5"/>
+  </g>
+  <circle cx="66.0" cy="-84.47999999999999" r="6.5" fill="#0c3034" stroke="#e8f3ec" stroke-width="2.5"/>
+  <circle cx="-66.0" cy="84.47999999999999" r="9" fill="#ffd483" stroke="#0c3034" stroke-width="2.5"/>
+  <text y="165" fill="#ffd483" font-size="28" font-weight="700">80%</text>
+</g>
+</g>
+</svg>
+
+        <figcaption>One loop swaps the foci. The gold bar measures from the right edge, in diameters. Predict what happens if you enclose both points.</figcaption>
+      </figure>
+    </article>
+    <div class="routes" role="navigation" aria-label="Three routes through eight labs">
+      <section><h2><span>01</span> Predict a return</h2><ol><li><a href="field-loops.html">Field loops</a><p>Which focus comes back?</p></li><li><a href="polar-motion.html">Winding &amp; motion</a><p>Can the square root remember a loop?</p></li><li><a href="lab.html">Two modes</a><p>Can energy move while the total stays fixed?</p></li></ol></section>
+<section><h2><span>02</span> Change coordinates</h2><ol><li><a href="projective-paths.html">Through the pole</a><p>What survives a vanishing denominator?</p></li><li><a href="four-bar.html">Four bars</a><p>Which velocity can the mechanism follow?</p></li><li><a href="five-experiments.html">Five experiments</a><p>What disappears when you project?</p></li></ol></section>
+<section><h2><span>03</span> Measure a field</h2><ol><li><a href="maxwell.html">Linked light</a><p>Does a local energy peak travel with the field?</p></li><li><a href="five-experiments.html#light">Stokes parameters</a><p>Can a phase be measured?</p></li><li><a href="impact-lab.html">Engineering lab</a><p>Which measurement distinguishes two parameters?</p></li></ol></section>
+    </div>
+  </main>
+  <footer>
+    <span>Ultracomplex Math v0.7.0 · Each lab runs offline in a single HTML file.</span>
+    <a href="https://github.com/hoechp/ultracomplexmath/tree/master/docs/gallery">Sources &amp; derivations on GitHub ↗</a>
+  </footer>
+</body>
+</html>

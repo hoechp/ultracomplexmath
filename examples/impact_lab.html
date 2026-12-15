@@ -29,7 +29,8 @@
 <div class="metrics" id="optical-metrics" aria-live="polite"></div></div>
 <div class="card"><h3>Reflected power across the spectrum</h3><div class="legend"><span style="--c:var(--cyan)">s polarization</span><span style="--c:var(--purple)">p polarization</span><span style="--c:var(--gold)">nominal, unpolarized</span></div><svg id="optical-chart" class="chart" role="img" aria-label="Reflectance versus wavelength"></svg></div>
 <div class="card"><h3>Prediction for the next thickness setting</h3><div class="legend"><span style="--c:var(--gold)">recomputed next setting</span><span style="--c:var(--pink)">first-order prediction</span></div><svg id="optical-tangent-chart" class="chart" role="img" aria-label="Reflection change due to a thickness increment"></svg><p class="note" id="optical-prediction"></p></div>
-</div><details><summary>Model, units and limits</summary><p>Air → n=1.22 layer → n=1.38 layer → n=1.52 glass. Nominal thicknesses are 550/(4n) nm; only the first varies. All indices are real, isotropic and nondispersive. s/p are tangential electric-field polarizations. The score averages the sampled 400–1000 nm range at 0°, 30° and 60° with equal polarization weights. It is not a solar-yield estimate. No absorption, roughness, diffuse scattering or rear surface is modeled. Controls select computed samples; they do not interpolate a new physical solution.</p></details>
+__HOLDOUT_PANEL__
+</div><details><summary>Model, units and limits</summary><p>Air → n=1.22 layer → n=1.38 layer → n=1.52 glass. Nominal thicknesses are 550/(4n) nm; the first two charts vary the first layer alone. The third-reading experiment also tests drift in the second layer. All indices are real, isotropic and nondispersive. s/p are tangential electric-field polarizations. The score averages the sampled 400–1000 nm range at 0°, 30° and 60° with equal polarization weights. It is not a solar-yield estimate. No absorption, roughness, diffuse scattering or rear surface is modeled. Controls select computed samples; they do not interpolate a new physical solution.</p></details>
 </section>
 
 <section class="panel" id="panel-circuit" role="tabpanel" aria-labelledby="tab-circuit" hidden>
@@ -117,6 +118,7 @@ $('band').addEventListener('change',circuit);$('frequency').addEventListener('in
 $('critical').addEventListener('click',()=>{$('damping').value=DATA.damping.critical;damping()});$('fd-step').addEventListener('input',formulas);
 window.addEventListener("resize",()=>{const active=tabs.find(t=>t.getAttribute("aria-selected")==="true");draws[active.dataset.panel]()});
 optics();
+__HOLDOUT_SCRIPT__
 </script>
 </body>
 </html>

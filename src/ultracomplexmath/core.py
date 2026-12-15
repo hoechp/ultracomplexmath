@@ -12,6 +12,8 @@ from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, fields
 from typing import TYPE_CHECKING, Literal
 
+from . import _dyadic, _elementary
+
 if TYPE_CHECKING:
     from .polar import PolarForm, UltraRoots
 
@@ -31,6 +33,7 @@ class NonFiniteError(ArithmeticError):
 type Channel = tuple[complex, complex]
 type Scalar = "Ultra | int | float | complex"
 type ComplexFunction = Callable[[complex], complex]
+type Variation = Callable[[complex, complex], complex]
 BASIS = ("1", "j", "i", "i*j", "eps", "eps*j", "eps*i", "eps*i*j")
 
 
@@ -51,7 +54,7 @@ def _half_sum(a: float, b: float) -> float:
 
 
 def _integer_channel_quotient(
-    numerator: list[int], divisor: list[int], sign: int
+    numerator: tuple[int, ...], divisor: tuple[int, ...], sign: int
 ) -> tuple[tuple[int, int, int, int], int]:
     """Four integer numerators over one denominator for a complex-dual quotient.
 
@@ -219,15 +222,10 @@ class Ultra:
             value = self.coerce(other)
         except TypeError:
             return NotImplemented
-        # Coefficient multiplication avoids unnecessary channel cancellation.
-        terms: list[list[float]] = [[] for _ in range(8)]
-        for a, x in enumerate(self):
-            for b, y in enumerate(value):
-                common = a & b
-                if common & 4 or x == 0 or y == 0:  # eps² = 0
-                    continue
-                terms[a ^ b].append((-1 if common & 2 else 1) * x * y)
-        return Ultra(*(math.fsum(term) for term in terms))
+        try:
+            return Ultra(*_dyadic.product(self.coefficients, value.coefficients))
+        except OverflowError as error:
+            raise NonFiniteError("Product coefficient exceeds binary64") from error
 
     __rmul__ = __mul__
 
@@ -275,9 +273,7 @@ class Ultra:
 
         # All binary64 denominators are powers of two. A common scale cancels
         # from the quotient, so channel arithmetic needs only Python integers.
-        ratios = [x.as_integer_ratio() for x in (*self, *value)]
-        scale_bits = max(d.bit_length() for _, d in ratios)
-        scaled = [n << (scale_bits - d.bit_length()) for n, d in ratios]
+        scaled, _ = _dyadic.integers((*self, *value))
         numerator, divisor = scaled[:8], scaled[8:]
         plus, dp = _integer_channel_quotient(numerator, divisor, 1)
         minus, dm = _integer_channel_quotient(numerator, divisor, -1)
@@ -295,10 +291,16 @@ class Ultra:
         return self.coerce(other) / self
 
     def __pow__(self, exponent: Scalar) -> Ultra:
+        """Raise to a scalar power, preserving the parity of integer exponents.
+
+        Zero exponents return one. Negative integers require a unit.
+        The real half power uses sqrt. Other nonintegral powers use
+        exp(log(self) * exponent) with the two principal phases.
+        """
         # An exact Python integer must never pass through binary64: parity and
         # the exponent itself may be lost, even for bounded results such as i**n.
-        if type(exponent) is int:
-            return self._integer_power(exponent)
+        if isinstance(exponent, int) and not isinstance(exponent, bool):
+            return self._integer_power(int(exponent))
         power = self.coerce(exponent)
         if not any(power.coefficients[1:]) and power.real.is_integer():
             return self._integer_power(int(power.real))
@@ -331,13 +333,13 @@ class Ultra:
 
     def determinant(self) -> float:
         """Determinant of the real 8×8 map y -> self*y (not Java's det())."""
-        (zp, _), (zm, _) = self.channels()
-        if zp == 0 or zm == 0:
-            return 0.0
-        result = (abs(zp) * abs(zm)) ** 4
-        if not math.isfinite(result):
-            raise NonFiniteError("Determinant overflow")
-        return result
+        (a, b, c, d), scale = _dyadic.integers(self.coefficients[:4])
+        plus = (a + b) ** 2 + (c + d) ** 2
+        minus = (a - b) ** 2 + (c - d) ** 2
+        try:
+            return (plus * minus) ** 2 / scale**8
+        except OverflowError as error:
+            raise NonFiniteError("Determinant overflow") from error
 
     @property
     def primal(self) -> Ultra:
@@ -379,7 +381,18 @@ class Ultra:
             else:
                 derivative = (z.real / radius) * w.real + (z.imag / radius) * w.imag
                 result.append((_finite(complex(radius)), _finite(complex(derivative))))
-        return Ultra.from_channels(result[0], result[1])
+        out = Ultra.from_channels(result[0], result[1])
+        if not out.real or abs(out.j) > out.real / 2:
+            return out
+        # The odd radius is Re(conj(A) B) divided by the even radius.
+        odd = _dyadic.real_dot_over(complex(self.real, self.i), complex(self.j, self.ij), out.real)
+        if not self.tangent:
+            return Ultra(out.real, odd)
+        try:
+            u, v = _dyadic.amplitude_seed(self.coefficients, out.real, odd)
+            return Ultra(out.real, odd, eps=u, eps_j=v)
+        except OverflowError as error:
+            raise NonFiniteError("Amplitude variation exceeds binary64") from error
 
     def phase(self) -> Ultra:
         """Per-mode principal phase and local unwrapped derivative Im(dz/z).
@@ -387,20 +400,17 @@ class Ultra:
         At the negative real cut the value is +pi; the tangent describes a
         continuous local lift, not the discontinuous principal-value map.
         """
-        result: list[Channel] = []
-        for z, w in self.channels():
-            if not z:
-                raise DomainError("Phase is undefined at a zero body channel")
-            result.append((complex(math.atan2(z.imag, z.real)), _finite(complex((w / z).imag))))
-        return Ultra.from_channels(result[0], result[1])
+        return self.log().imag_part()
 
-    def _lift(self, name: str, function: ComplexFunction, derivative: ComplexFunction) -> Ultra:
+    def _lift(self, name: str, function: ComplexFunction, variation: Variation) -> Ultra:
         result = []
         for label, (z, w) in zip(("+", "-"), self.channels(), strict=True):
             try:
                 body = _finite(function(z))
                 # sqrt(0) and asin(1) exist when no tangent is requested.
-                tangent = _finite(w * derivative(z)) if w != 0 else 0j
+                tangent = _finite(variation(z, w)) if w else 0j
+            except OverflowError as error:
+                raise NonFiniteError(f"{name} overflow in {label} channel") from error
             except (ValueError, ZeroDivisionError) as error:
                 raise DomainError(
                     f"{name} undefined in {label} channel at {z}, tangent {w}"
@@ -417,6 +427,11 @@ class Ultra:
         Scaled real factors also avoid an overflowing cosh(b) when a is
         sufficiently negative that the complete result is representable.
         """
+        if abs(self.real) + abs(self.j) > 680:
+            try:
+                return Ultra(*_elementary.extreme_exp(self.coefficients))
+            except OverflowError as error:
+                raise NonFiniteError("Exponential exceeds binary64") from error
         if abs(self.j) < 0.5:
             scale = math.exp(self.real)
             even = scale * math.cosh(self.j)
@@ -434,10 +449,28 @@ class Ultra:
         return body.with_tangent(body * self.tangent)
 
     def log(self, base: Scalar | None = None, *, branches: tuple[int, int] = (0, 0)) -> Ultra:
-        """Channelwise logarithm; independent integer branches for + and - channels."""
+        """Logarithm with integer turns in positive and negative channel order.
+
+        Add 2π times each branch index to the respective principal phase
+        in radians. A vanishing body channel raises DomainError. With a
+        base, divide by its principal logarithm, which must be a unit.
+        """
         if len(branches) != 2 or any(type(k) is not int for k in branches):
             raise ValueError("branches must contain two integers")
-        result = self._lift("log", cmath.log, lambda z: 1 / z)
+        (p, _), (m, _) = self.primal.channels()
+        if not p or not m:
+            raise DomainError("Logarithm undefined at a zero body channel")
+        parts = _elementary.log_coordinates(
+            complex(self.real, self.i),
+            complex(self.j, self.ij),
+            p,
+            m,
+            cmath.phase(p),
+            cmath.phase(m),
+        )
+        result = Ultra(*parts)
+        if self.tangent:
+            result = result.with_tangent(self.tangent / self.primal)
         if branches != (0, 0):
             result += Ultra.from_channels(
                 (2j * math.pi * branches[0], 0j), (2j * math.pi * branches[1], 0j)
@@ -447,30 +480,62 @@ class Ultra:
     ln = log
 
     def sqrt(self) -> Ultra:
-        """Principal channel roots; reject nonzero nilpotent tangents at zero."""
-        return self._lift("sqrt", cmath.sqrt, lambda z: 0.5 / cmath.sqrt(z))
+        """Choose the principal complex square root in each body channel.
+
+        At a zero body, a nonzero variation raises DomainError. The zero
+        channel gets the zero representative of its free tangent family.
+        Regular tangents use the derivative on the selected sheet.
+        """
+        if not self.is_invertible:
+            return self._lift(
+                "sqrt", cmath.sqrt, lambda z, w: _elementary.quotient(w, 2 * cmath.sqrt(z))
+            )
+        (p, _), (m, _) = self.primal.channels()
+        left, right = cmath.sqrt(p), cmath.sqrt(m)
+        u, v = (left + right) / 2, (left - right) / 2
+        # 2uv = B. On opposite sides of the cut the small component
+        # can be the even one. Recover it using the larger denominator.
+        b = complex(self.j, self.ij)
+        if abs(u) >= abs(v):
+            v = _elementary.quotient(b, 2 * u)
+        else:
+            u = _elementary.quotient(b, 2 * v)
+        result = Ultra(u.real, v.real, u.imag, v.imag)
+        if not self.tangent:
+            return result
+        return result.with_tangent(self.tangent / (2 * result))
 
     def polar(self, *, previous: PolarForm | None = None) -> PolarForm:
-        """Decompose a unit; optionally continue both phases from the previous sample."""
+        """Decompose a unit and optionally lift both phases from the last sample.
+
+        Each true phase increment must be smaller than π in magnitude.
+        A zero body channel or a half turn within four ulps of π raises
+        DomainError. An entire missed turn cannot be detected from endpoints.
+        """
         from .polar import PolarForm
 
         return PolarForm.from_value(self, previous=previous)
 
     def roots(self, degree: int = 2) -> UltraRoots:
-        """Describe all roots, including empty and free tangent families."""
+        """Describe all roots for a positive integer degree without enumerating them.
+
+        Above degree one, a nonzero pure tangent channel makes the set
+        empty. A zero channel admits any complex tangent. Use count, strata
+        and at to distinguish these cases before enumerating representatives.
+        """
         from .polar import UltraRoots
 
         return UltraRoots(self, degree)
 
     def _trig(self, cosine: bool) -> Ultra:
         # sin(a+j*b) = sin(a)cos(b) + j*cos(a)sin(b), and likewise for cos.
-        # Keep the original channel path for large split angles (argument
-        # reduction) or imaginary parts close to the hyperbolic overflow range.
+        # Reduce the real arguments separately, even at very different scales.
+        # Only the hyperbolic factors can overflow.
         a, b = complex(self.real, self.i), complex(self.j, self.ij)
-        if max(abs(b.real), abs(b.imag)) > 0.5 or abs(a.imag) > 700:
+        if abs(a.imag) + abs(b.imag) > 700:
             if cosine:
-                return self._lift("cos", cmath.cos, lambda z: -cmath.sin(z))
-            return self._lift("sin", cmath.sin, cmath.cos)
+                return self._lift("cos", cmath.cos, lambda z, w: -w * cmath.sin(z))
+            return self._lift("sin", cmath.sin, lambda z, w: w * cmath.cos(z))
         sa, ca, sb, cb = cmath.sin(a), cmath.cos(a), cmath.sin(b), cmath.cos(b)
         s, sj = sa * cb, ca * sb
         c, cj = ca * cb, -sa * sb
@@ -487,16 +552,18 @@ class Ultra:
         return self._trig(True)
 
     def tan(self) -> Ultra:
-        return self._lift("tan", cmath.tan, lambda z: 1 + cmath.tan(z) ** 2)
+        return self._lift(
+            "tan", cmath.tan, lambda z, w: _elementary.tanh_seed(complex(-z.imag, z.real), w)
+        )
 
     def sinh(self) -> Ultra:
-        return self._lift("sinh", cmath.sinh, cmath.cosh)
+        return self._lift("sinh", cmath.sinh, lambda z, w: w * cmath.cosh(z))
 
     def cosh(self) -> Ultra:
-        return self._lift("cosh", cmath.cosh, cmath.sinh)
+        return self._lift("cosh", cmath.cosh, lambda z, w: w * cmath.sinh(z))
 
     def tanh(self) -> Ultra:
-        return self._lift("tanh", cmath.tanh, lambda z: 1 - cmath.tanh(z) ** 2)
+        return self._lift("tanh", cmath.tanh, _elementary.tanh_seed)
 
     def sec(self) -> Ultra:
         return self.cos().inverse()
@@ -517,28 +584,26 @@ class Ultra:
         return self.cosh() / self.sinh()
 
     def asin(self) -> Ultra:
-        return self._lift("asin", cmath.asin, lambda z: 1 / (cmath.sqrt(1 - z) * cmath.sqrt(1 + z)))
+        """Principal arcsine, with the local inverse tangent on the selected sheet."""
+        return self._lift("asin", cmath.asin, _elementary.asin_seed)
 
     def acos(self) -> Ultra:
-        return self._lift(
-            "acos", cmath.acos, lambda z: -1 / (cmath.sqrt(1 - z) * cmath.sqrt(1 + z))
-        )
+        """Principal arccosine. A nonzero seed at either endpoint is singular."""
+        return self._lift("acos", cmath.acos, lambda z, w: -_elementary.asin_seed(z, w))
 
     def atan(self) -> Ultra:
-        return self._lift("atan", cmath.atan, lambda z: 1 / (1 + z * z))
+        return self._lift("atan", cmath.atan, _elementary.atan_seed)
 
     def asinh(self) -> Ultra:
-        return self._lift(
-            "asinh", cmath.asinh, lambda z: 1 / (cmath.sqrt(1 - 1j * z) * cmath.sqrt(1 + 1j * z))
-        )
+        """Principal inverse hyperbolic sine, retaining the chosen cut side."""
+        return self._lift("asinh", cmath.asinh, _elementary.asinh_seed)
 
     def acosh(self) -> Ultra:
-        return self._lift(
-            "acosh", cmath.acosh, lambda z: 1 / (cmath.sqrt(z - 1) * cmath.sqrt(z + 1))
-        )
+        """Principal inverse hyperbolic cosine and its local inverse tangent."""
+        return self._lift("acosh", cmath.acosh, _elementary.acosh_seed)
 
     def atanh(self) -> Ultra:
-        return self._lift("atanh", cmath.atanh, lambda z: 1 / (1 - z * z))
+        return self._lift("atanh", cmath.atanh, _elementary.atanh_seed)
 
     def asec(self) -> Ultra:
         return self.inverse().acos()

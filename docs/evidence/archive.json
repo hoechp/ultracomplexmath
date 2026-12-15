@@ -1,0 +1,228 @@
+{
+  "schema": 1,
+  "review_base": "f76a0c3af13ddbfad9881394cdeeca92431774c8",
+  "reports": [
+    {
+      "record": "docs/gallery/verification.json",
+      "revision": "41dfe65a414cffc0889541e84bc41891a2e8dcdd",
+      "scope": "Mode evolution, conservation, nine roots and local linearization",
+      "entrypoint": "examples.gallery",
+      "environment_keys": [],
+      "parameter_keys": [
+        "closed_form_max_error",
+        "intensity_conservation_max_error",
+        "nine_roots_max_residual",
+        "linearization_error_ratio_when_delta_halves",
+        "newton"
+      ],
+      "artifacts": [
+        "docs/gallery/assets/angle-surfaces.png",
+        "docs/gallery/assets/cosine-atlas.png",
+        "docs/gallery/assets/coupled-modes.gif",
+        "docs/gallery/assets/coupled-sensitivity.png",
+        "docs/gallery/assets/eight-dimensional-flow.png",
+        "docs/gallery/assets/euler-triptych.png",
+        "docs/gallery/assets/newton-nine-roots.png",
+        "docs/gallery/lab.html"
+      ],
+      "sha256": "f1e2434b6cbc4b14f8eddb5d23845702456342ad51df616ff8b76b7e72a24675",
+      "source_status": "no-source-hashes-declared",
+      "source_count": 0,
+      "changed_at_review": []
+    },
+    {
+      "record": "docs/gallery/applications-verification.json",
+      "revision": "2a3caeffb29244e6f0289f0b0ea01d131c557155",
+      "scope": "Wave, robot and interference examples",
+      "entrypoint": "examples.applications",
+      "environment_keys": [],
+      "parameter_keys": [
+        "wave_channel_and_derivative_max_error",
+        "robot_position_and_jacobian_max_error",
+        "interference_intensity_and_gradient_max_error",
+        "trigonometry",
+        "waves",
+        "robot",
+        "interference"
+      ],
+      "artifacts": [
+        "docs/gallery/assets/cosine-atlas.png",
+        "docs/gallery/assets/interference-inverse-design.png",
+        "docs/gallery/assets/robot-inverse-kinematics.png",
+        "docs/gallery/assets/robot-path.gif",
+        "docs/gallery/assets/travelling-waves.gif",
+        "docs/gallery/assets/trigonometry-slices.png",
+        "docs/gallery/assets/wave-propagation.png"
+      ],
+      "sha256": "fe9efc63ad5ab8a6262fb71bae62cfe4c2b635672b0d987ad90356c684395457",
+      "source_status": "no-source-hashes-declared",
+      "source_count": 0,
+      "changed_at_review": []
+    },
+    {
+      "record": "docs/gallery/assets/impact-report.json",
+      "revision": "9493efa07c3473ec62f1af2f980f5bd305656c4c",
+      "scope": "Two-layer optics, impedance, damping and packed derivatives",
+      "entrypoint": "examples.impact",
+      "environment_keys": [
+        "python",
+        "numpy",
+        "matplotlib"
+      ],
+      "parameter_keys": [
+        "quick",
+        "demos"
+      ],
+      "artifacts": [
+        "docs/gallery/assets/impact-damping.png",
+        "docs/gallery/assets/impact-impedance.png",
+        "docs/gallery/assets/impact-optics.png",
+        "docs/gallery/assets/impact-formulas.png",
+        "docs/gallery/impact-lab.html"
+      ],
+      "sha256": "6ec175e3b139f0f75f7c7dd91358620ce3c15cfdaaa3e74403476a48496c00d1",
+      "source_status": "matched-at-revision",
+      "source_count": 9,
+      "changed_at_review": [
+        "src/ultracomplexmath/core.py",
+        "src/ultracomplexmath/exact.py",
+        "src/ultracomplexmath/transformations.py"
+      ]
+    },
+    {
+      "record": "docs/gallery/assets/ultrafield-report.json",
+      "revision": "8fb8f1ad854ac6afe0db94b71983fcf546327d1a",
+      "scope": "Wave and surface grids, animation and seams",
+      "entrypoint": "examples.fields --animate",
+      "environment_keys": [
+        "environment"
+      ],
+      "parameter_keys": [
+        "wave_formula",
+        "wave_parameters",
+        "wave_grid",
+        "wave_bounds",
+        "wave_slice",
+        "surface_grid",
+        "surface_time",
+        "surface_formulas",
+        "seam_checks",
+        "torus_area_absolute_error",
+        "animation_frames",
+        "animation_preview",
+        "animation_time_interval"
+      ],
+      "artifacts": [
+        "docs/gallery/assets/ultrafield-slices.png",
+        "docs/gallery/assets/ultrafield-surfaces.png",
+        "docs/gallery/assets/ultrafield-time.gif"
+      ],
+      "sha256": "ac612db9aca4983590de8eb3bebc5b4937def65a9a9b3e3342a7d898e538660f",
+      "source_status": "matched-at-revision",
+      "source_count": 4,
+      "changed_at_review": [
+        "src/ultracomplexmath/core.py"
+      ]
+    },
+    {
+      "record": "docs/research/verification.json",
+      "revision": "fee69d99a90198b0b02945f897f0d84b06dfb122",
+      "scope": "Function identities and API inventory at 0.4.0",
+      "entrypoint": "tools.research_probe",
+      "environment_keys": [
+        "evaluated_package_version"
+      ],
+      "parameter_keys": [
+        "absolute_error_limit",
+        "current_observations",
+        "hensel_example",
+        "max_absolute_errors",
+        "minimum_root_separation",
+        "operator_samples",
+        "tangent_ideal_zero_products",
+        "unit_cube_roots"
+      ],
+      "artifacts": [],
+      "sha256": "6962fa3b79d3907a7cf542c7abea640aa04bddafd0cbea6412a15d4e29374d56",
+      "source_status": "no-source-hashes-declared",
+      "source_count": 0,
+      "changed_at_review": []
+    },
+    {
+      "record": "docs/research/frontier-verification.json",
+      "revision": "c28132ef1314a96465bb55279e35ebe8d578965f",
+      "scope": "Characteristic two, exact motion, derivatives and roots",
+      "entrypoint": "tools.frontier_probe",
+      "environment_keys": [
+        "package_version"
+      ],
+      "parameter_keys": [
+        "characteristic_two",
+        "exact_motion",
+        "mixed_derivatives",
+        "rational_cube_root_of_eight"
+      ],
+      "artifacts": [],
+      "sha256": "7c11040ce8f6b5dee604fe932f9ea7d6d32023a3cbbd63a59d7cf6f4ccf1f360",
+      "source_status": "matched-at-revision",
+      "source_count": 4,
+      "changed_at_review": [
+        "src/ultracomplexmath/exact.py"
+      ]
+    },
+    {
+      "record": "docs/research/geometric-verification.json",
+      "revision": "88dc78733910bc0a63239a051817c411dcd3eed7",
+      "scope": "Geometry, optical cells, polarization and analytic equations",
+      "entrypoint": "tools.geometric_structure_probe",
+      "environment_keys": [
+        "package_version"
+      ],
+      "parameter_keys": [
+        "analytic_field_equations",
+        "finite_dual_motion",
+        "optical_cells",
+        "polarization",
+        "projective_quadric",
+        "quadratic_dynamics",
+        "unit_polar_form"
+      ],
+      "artifacts": [],
+      "sha256": "225a4caf2ad7a7fb1245671e14bd7ab574a9116b13d9859b79ed2ed119db006e",
+      "source_status": "matched-at-revision",
+      "source_count": 5,
+      "changed_at_review": [
+        "src/ultracomplexmath/core.py",
+        "src/ultracomplexmath/exact.py",
+        "src/ultracomplexmath/transformations.py"
+      ]
+    },
+    {
+      "record": "docs/research/novelty-verification.json",
+      "revision": "c28132ef1314a96465bb55279e35ebe8d578965f",
+      "scope": "Rank grids, critical jets and reciprocal comparisons",
+      "entrypoint": "tools.novelty_probe --full",
+      "environment_keys": [
+        "package_version"
+      ],
+      "parameter_keys": [
+        "source_review_date",
+        "higher_power_source_review_date",
+        "paper_version",
+        "full",
+        "rank",
+        "higher_power_rank",
+        "equal_size_even_powers",
+        "critical_jet",
+        "reciprocal"
+      ],
+      "artifacts": [],
+      "sha256": "af00a736940b1dad69a5ae88eab7ab3bbbae6f4f84a1b00d90fae657914596df",
+      "source_status": "matched-at-revision",
+      "source_count": 8,
+      "changed_at_review": [
+        "src/ultracomplexmath/exact.py"
+      ]
+    }
+  ]
+}

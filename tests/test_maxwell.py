@@ -223,10 +223,18 @@ def test_shipped_maxwell_lab(tmp_path):
 
     page = tmp_path / "maxwell.html"
     render(page)
-    assert (
-        page.read_bytes()
-        == (Path(__file__).resolve().parents[1] / "docs/gallery/maxwell.html").read_bytes()
-    )
+    import json
+
+    shipped = Path(__file__).resolve().parents[1] / "docs/gallery/maxwell.html"
+    text = page.read_text(encoding="utf-8")
+    assert b"\r" not in page.read_bytes()
+    assert text == shipped.read_text(encoding="utf-8")
+    payload = text.split('<script id="lab-data" type="application/json">', 1)[1]
+    data = json.loads(payload.split("</script>", 1)[0])
+    assert data["modes"]["standing"][0][0] == [1, 0, 0]
+    assert data["modes"]["traveling"][0][0] == [0, 0, 1]
+    assert len(data["modes"]["crossing"]) == 3
+    assert all(abs(n) == 1 for n in data["links"])
 
 
 def test_rapid_observer_retains_a_redshifted_null_wave():
