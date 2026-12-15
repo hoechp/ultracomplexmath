@@ -40,3 +40,22 @@ def test_signatures_boundaries_and_source_links_are_current():
     assert OUTPUT.read_text(encoding="utf-8") == render(), (
         "Run python -m tools.api_reference --write"
     )
+
+
+@pytest.mark.parametrize(
+    "broken",
+    [
+        "a degree-$s$ monomial",
+        "the $D$th roots",
+        "a display follows\n$$\na+b\n$$\n",
+        r"$$X_{i<a}$$",
+    ],
+)
+def test_github_formula_regressions(tmp_path, broken):
+    (tmp_path / "docs").mkdir()
+    page = tmp_path / "docs/README.md"
+    page.write_text(broken, encoding="utf-8")
+    with pytest.raises(SystemExit):
+        check_pages(tmp_path)
+    page.write_text("A monomial of degree $s$.\n\n$$\nX_{i\\lt a}\n$$\n", encoding="utf-8")
+    check_pages(tmp_path)

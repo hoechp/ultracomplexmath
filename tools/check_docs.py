@@ -46,6 +46,23 @@ def pages(root: Path):
     return sorted(root.glob("*.md")) + sorted((root / "docs").rglob("*.md"))
 
 
+def math_issues(text: str):
+    """Catch source patterns that left visible dollar signs or broken formulas on GitHub."""
+    for match in re.finditer(r"\$\$(.*?)\$\$|\$([^\n$]+)\$", text, flags=re.S):
+        before = text[: match.start()]
+        after = text[match.end() :]
+        if match[1] is not None:
+            if "\n" in match[1] and (
+                (before.strip() and not before.endswith("\n\n"))
+                or (after.strip() and not after.startswith("\n\n"))
+            ):
+                yield "put a blank line on each side of a multiline display"
+            if re.search(r"_\{[^}\n]*<[a-zA-Z]", match[1]):
+                yield r"use \lt for a less-than sign next to a letter in a display subscript"
+        elif before[-1:].isalpha() or before.endswith("-") or after[:1].isalpha():
+            yield "separate an inline formula from adjacent words"
+
+
 def check_pages(root: Path):
     sources = {p: p.read_text(encoding="utf-8") for p in pages(root)}
     edges = {p: set() for p in sources}
@@ -54,6 +71,7 @@ def check_pages(root: Path):
     for page, source in sources.items():
         name = page.relative_to(root)
         text = without_fences(source)
+        errors.extend(f"{name}: {issue}" for issue in math_issues(text))
         plain = re.sub(r"`[^`\n]+`", "", text)
         if re.search(r"\\(?:\[|\]|\(|\))", plain):
             errors.append(f"{name}: use GitHub math delimiters")
